@@ -73,6 +73,23 @@ const createNewsSchema = Joi.object({
         .iso()
         .allow(null)
         .optional(),
+
+    read_time_minutes: Joi.number().integer().min(1).max(120).allow(null).optional().messages({
+        "number.base": "Read time must be a whole number of minutes.",
+        "number.min": "Read time must be at least 1 minute.",
+        "number.max": "Read time can be at most 120 minutes.",
+    }),
+    // Only with a low end, and never below it.
+    read_time_max_minutes: Joi.when("read_time_minutes", {
+        is: Joi.number().required(),
+        then: Joi.number().integer().min(Joi.ref("read_time_minutes")).max(120).allow(null),
+        otherwise: Joi.valid(null),
+    }).optional().messages({
+        "number.base": "The read time range must end in a whole number of minutes.",
+        "number.min": "The read time range must not end below where it starts.",
+        "number.max": "Read time can be at most 120 minutes.",
+        "any.only": "A read time range needs a starting number.",
+    }),
 });
 
 /* ================= UPDATE NEWS ================= */
@@ -100,6 +117,23 @@ const updateNewsSchema = Joi.object({
         .iso()
         .allow(null)
         .optional(),
+
+    read_time_minutes: Joi.number().integer().min(1).max(120).allow(null).optional().messages({
+        "number.base": "Read time must be a whole number of minutes.",
+        "number.min": "Read time must be at least 1 minute.",
+        "number.max": "Read time can be at most 120 minutes.",
+    }),
+    // Only with a low end, and never below it.
+    read_time_max_minutes: Joi.when("read_time_minutes", {
+        is: Joi.number().required(),
+        then: Joi.number().integer().min(Joi.ref("read_time_minutes")).max(120).allow(null),
+        otherwise: Joi.valid(null),
+    }).optional().messages({
+        "number.base": "The read time range must end in a whole number of minutes.",
+        "number.min": "The read time range must not end below where it starts.",
+        "number.max": "Read time can be at most 120 minutes.",
+        "any.only": "A read time range needs a starting number.",
+    }),
 });
 
 /* ================= MIDDLEWARES ================= */

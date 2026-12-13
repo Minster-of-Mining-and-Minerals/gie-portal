@@ -23,6 +23,7 @@ import {
     TIMEZONE_LABEL,
 } from "@/utils/datetime";
 import { NewsMediaField, getCoverId, type NewsMediaItem } from "@/features/news/components/NewsMediaField";
+import { ReadTimeField, isReadTimeValid, toReadTimePayload } from "@/features/news/components/ReadTimeField";
 // Dynamic import for Quill
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 
@@ -316,6 +317,7 @@ const CreateNews = () => {
     const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
     const [status, setStatus] = useState<"draft" | "published" | "archived">("draft");
     const [publishedAt, setPublishedAt] = useState(() => toDatetimeLocalInput(new Date().toISOString()));
+    const [readTime, setReadTime] = useState("");
 
     const coverId = getCoverId(mediaItems);
     const [createNews] = useCreateNewsMutation();
@@ -325,6 +327,10 @@ const CreateNews = () => {
         e.preventDefault();
         if (!title || !author || !contentHtml) {
             alert("Please fill required fields");
+            return;
+        }
+        if (!isReadTimeValid(readTime)) {
+            alert("Read time must be a number like 4 or a range like 3-5 (1 to 120), or empty");
             return;
         }
         try {
@@ -343,12 +349,13 @@ const CreateNews = () => {
                 ],
                 status,
                 published_at: status === "published" ? fromDatetimeLocalInput(publishedAt) ?? undefined : undefined,
+                ...toReadTimePayload(readTime),
             }).unwrap();
 
             alert("News Created Successfully!");
             // Reset form
             setTitle(""); setAuthor(""); setTags(""); setContent(""); setContentDelta(null);
-            setContentHtml("");
+            setContentHtml(""); setReadTime("");
             setNewsAttachments([]); setMediaItems([]); setFooterFiles([]); setCurrentMediaIndex(0);
         } catch (error) {
             console.error(error);
@@ -416,6 +423,7 @@ const CreateNews = () => {
 
                     <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Title *" />
                     <Input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author *" />
+                    <ReadTimeField value={readTime} onChange={setReadTime} contentHtml={contentHtml} />
                     <div className="w-full space-y-2">
                         <Label className="text-sm font-medium text-[#094C81]">
                             Tags <span className="text-red-500">*</span>

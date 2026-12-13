@@ -7,6 +7,7 @@ import { ResourcePageSkeleton } from "@/components/skeletons";
 import { getFileUrl } from "@/utils/fileUrl";
 import PublicEmptyState from "@/components/common/PublicEmptyState";
 import { useTranslations } from "next-intl";
+import { documentDisplayName } from "@/utils/documentName";
 import {
     PetroleumRegulation,
     PetroleumDirective,
@@ -192,7 +193,7 @@ function AttachmentsBlock({ attachments }: { attachments: PetroleumRegulationAtt
                             className="group flex items-center justify-between p-3 rounded-xl border border-transparent hover:border-blue-100 hover:bg-blue-50 transition-all gap-3"
                         >
                             <span className="text-sm font-medium text-gray-800 leading-snug group-hover:text-[#094C81]">
-                                {att.label || att.attachment?.original_name || "Document"}
+                                {documentDisplayName(att.label, att.attachment?.file_name ?? att.attachment?.original_name)}
                             </span>
                             <span className="flex-shrink-0 text-xs font-bold uppercase tracking-wide text-gray-400 group-hover:text-[#094C81]">
                                 {att.attachment?.mime_type?.split("/")[1]?.toUpperCase() || "FILE"}

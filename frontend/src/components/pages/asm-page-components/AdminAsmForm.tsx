@@ -10,6 +10,7 @@ import { useGetASMsQuery, useCreateASMMutation, useUpdateASMMutation } from "@/r
 import { AdminAsmObjectivesPanel } from "./AdminAsmObjectivesPanel";
 import { AdminAsmAttachmentsPanel } from "./AdminAsmAttachmentsPanel";
 import { AdminAsmPreviewsPanel } from "./AdminAsmPreviewsPanel";
+import { documentDisplayName } from "@/utils/documentName";
 import { ASMObjective, ASMAttachment, ASMPreview, CreateASMPayload } from "@/redux/types/asm";
 
 export default function AdminAsmForm() {
@@ -36,7 +37,7 @@ export default function AdminAsmForm() {
             setAttachments(
                 (asm.attachments || []).map((a: any) => ({
                     attachment_id: a.attachment_id || a.attachment?.attachment_id,
-                    label: a.label || "Document",
+                    label: documentDisplayName(a.label, a.attachment?.file_name),
                 }))
             );
             setHeadlines(asm.headlines || []);

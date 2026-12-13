@@ -2,36 +2,64 @@
 
 import { useState, useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Edit, Eye, Plus, Trash, FileText } from "lucide-react";
+import { Edit, Eye, Plus, Trash, Trash2, FolderOpen, Pencil } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useGetResourcesQuery, useDeleteResourceMutation } from "@/redux/api/resourceApi";
 import { Resource } from "@/redux/types/resource";
 import { DataTable } from "@/features/template/component/DataTable";
 import { TableLayout } from "@/features/template/component/TableLayout";
 import type { FilterField, ActionButton } from "@/types/tableLayout";
 import { ComponentGuard } from "@/components/auth/ComponentGuard";
+import type { PermissionKey } from "@/lib/permissions";
+import { PreviewListLayout } from "@/components/common/PreviewListLayout";
+import { ScaledPreview } from "@/components/common/ScaledPreview";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { ResourceCategoryCard, toResourceCategories } from "@/components/pages/sector/ResourceCategoryCard";
+import ResourceEditor from "./ResourceEditor";
 
 /* ----------------------------------
    COMPONENT
 ----------------------------------- */
 interface ResourceListProps {
     sector: string;
+    /** Open the editor straight away (the old /create?id= address). */
+    openEditor?: boolean;
 }
-export default function ResourceList({ sector }: ResourceListProps) {
+export default function ResourceList({ sector, openEditor = false }: ResourceListProps) {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const enumValue = sector == "geothermal" ? "geology" : sector;
-    const routePath = `/admin/sectors/${sector}/resources/create`;
     const title = sector.charAt(0).toUpperCase() + sector.slice(1);
     const description = `Manage ${title} resources`;
     const permPrefix = sector ? sector.toUpperCase() : "MINING";
+    // The public library is called "Geology" for the geothermal sector.
+    const libraryName = sector === "geothermal" ? "Geology" : title;
 
     /* API */
     const { data = [], isLoading } = useGetResourcesQuery({ sector: enumValue });
     const [deleteResource] = useDeleteResourceMutation();
 
     /* View mode */
-    const [viewMode, setViewMode] = useState<"table" | "card">("table");
+    const [viewMode, setViewMode] = useState<"table" | "card">("card");
+
+    /* Delete confirmation (preview view) */
+    const [toDelete, setToDelete] = useState<Resource | null>(null);
+
+    /* Editing happens in place of the list, next to a live preview */
+    const [editing, setEditing] = useState<string | null>(openEditor ? searchParams.get("id") ?? "new" : null);
+    const [lastEdited, setLastEdited] = useState<string | undefined>();
+    const startEditing = (id: string) => {
+        setEditing(id);
+        window.scrollTo({ top: 0 });
+    };
+    const closeEditor = (savedId?: string) => {
+        if (openEditor) return router.push(`/admin/sectors/${sector}/resources`);
+        if (savedId) setLastEdited(savedId);
+        else if (editing && editing !== "new") setLastEdited(editing);
+        setEditing(null);
+    };
 
     /* Pagination */
     const [pageIndex, setPageIndex] = useState(0);
@@ -52,7 +80,7 @@ export default function ResourceList({ sector }: ResourceListProps) {
             type: "text",
             placeholder: "Search by title...",
             value: search,
-            onChange: setSearch,
+            onChange: (v) => { setSearch(v); setPageIndex(0); },
         },
     ];
 
@@ -112,17 +140,17 @@ export default function ResourceList({ sector }: ResourceListProps) {
                 const id = row.original.resource_id;
                 return (
                     <div className="flex items-center gap-1">
-                        <ComponentGuard anyPermissions={[`${permPrefix}_RESOURCES:UPDATE` as any]}>
+                        <ComponentGuard anyPermissions={[`${permPrefix}_RESOURCES:UPDATE` as PermissionKey]}>
                             <Button
                                 variant="ghost"
                                 size="icon"
                                 title="Edit"
-                                onClick={() => router.push(`/admin/sectors/mining/resources/create?id=${id}`)}
+                                onClick={() => startEditing(id)}
                             >
                                 <Eye className="h-4 w-4 text-[#094C81]" />
                             </Button>
                         </ComponentGuard>
-                        <ComponentGuard anyPermissions={[`${permPrefix}_RESOURCES:DELETE` as any]}>
+                        <ComponentGuard anyPermissions={[`${permPrefix}_RESOURCES:DELETE` as PermissionKey]}>
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -151,60 +179,38 @@ export default function ResourceList({ sector }: ResourceListProps) {
             label: "Add Resource",
             icon: <Plus className="h-4 w-4" />,
             variant: "default",
-            onClick: () => router.push(routePath),
-            permissions: [`${permPrefix}_RESOURCES:CREATE` as any],
+            onClick: () => startEditing("new"),
+            permissions: [`${permPrefix}_RESOURCES:CREATE` as PermissionKey],
         },
     ];
 
     /* ----------------------------------
-       CARD VIEW
+       PREVIEW VIEW
     ----------------------------------- */
-    const ResourceCard = ({ item }: { item: Resource }) => {
-        return (
-            <div className="bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group">
-                <div className="h-40 bg-gradient-to-br from-[#094C81]/10 to-[#094C81]/5 relative overflow-hidden flex items-center justify-center">
-                    <FileText className="h-16 w-16 text-[#094C81] opacity-20" />
-                </div>
-                <div className="p-4">
-                    <h3 className="font-semibold text-[#094C81] truncate">{item.title}</h3>
-                    <p className="text-xs text-gray-500 mt-1">
-                        Created: {item.created_at ? new Date(item.created_at).toLocaleDateString() : "—"}
-                    </p>
-                    <div className="flex gap-2 mt-3">
-                        <ComponentGuard anyPermissions={[`${permPrefix}_RESOURCES:UPDATE` as any]}>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="flex-1 border-[#094C81] text-[#094C81] hover:bg-[#094C81] hover:text-white text-xs"
-                                onClick={() => router.push(`/admin/sectors/mining/resources/create?id=${item.resource_id}`)}
-                            >
-                                <Edit className="h-3 w-3 mr-1" /> Edit
-                            </Button>
-                        </ComponentGuard>
-                        <ComponentGuard anyPermissions={[`${permPrefix}_RESOURCES:DELETE` as any]}>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="border-red-200 text-red-600 hover:bg-red-50 text-xs"
-                                onClick={async () => {
-                                    if (confirm("Delete this resource?")) {
-                                        await deleteResource(item.resource_id);
-                                    }
-                                }}
-                            >
-                                <Trash className="h-3 w-3" />
-                            </Button>
-                        </ComponentGuard>
-                    </div>
-                </div>
-            </div>
-        );
-    };
+    const previewActions = (item: Resource) => (
+        <>
+            <ComponentGuard anyPermissions={[`${permPrefix}_RESOURCES:UPDATE` as PermissionKey]}>
+                <Button onClick={() => startEditing(item.resource_id)}>
+                    <Pencil className="mr-1 h-4 w-4" /> Edit
+                </Button>
+            </ComponentGuard>
+            <ComponentGuard anyPermissions={[`${permPrefix}_RESOURCES:DELETE` as PermissionKey]}>
+                <Button variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setToDelete(item)}>
+                    <Trash2 className="mr-1 h-4 w-4" /> Delete
+                </Button>
+            </ComponentGuard>
+        </>
+    );
 
     /* ----------------------------------
        RENDER
     ----------------------------------- */
+    if (editing) {
+        return <ResourceEditor id={editing} sector={enumValue as Resource["sector"]} libraryName={libraryName} onClose={closeEditor} />;
+    }
+
     return (
+        <>
         <TableLayout
             title={`Manage ${title} Resources`}
             description={`View and manage all documents, reports, and assets for ${title}`}
@@ -224,12 +230,47 @@ export default function ResourceList({ sector }: ResourceListProps) {
                     currentIndex={pageIndex}
                 />
             ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {paginatedData.map((item) => (
-                        <ResourceCard key={item.resource_id} item={item} />
-                    ))}
-                </div>
+                <PreviewListLayout
+                    items={filteredData}
+                    isLoading={isLoading}
+                    emptyText={search ? "No folders match your search." : "No resources yet."}
+                    previewNote={`${libraryName} Resources Library · folder`}
+                    initialSelectedId={lastEdited}
+                    getId={(r) => r.resource_id}
+                    getRow={(r) => {
+                        const n = r.attachments?.length ?? 0;
+                        return {
+                            title: r.title,
+                            meta: `${n} file${n === 1 ? "" : "s"}${r.created_at ? ` · ${new Date(r.created_at).toLocaleDateString()}` : ""}`,
+                            icon: <FolderOpen className="h-4 w-4" />,
+                        };
+                    }}
+                    renderPreview={(r) => (
+                        <ScaledPreview width={620}>
+                            <ResourceCategoryCard category={toResourceCategories([r])[0]} onDownload={() => {}} />
+                        </ScaledPreview>
+                    )}
+                    renderActions={previewActions}
+                />
             )}
         </TableLayout>
+
+        <ConfirmDialog
+            open={!!toDelete}
+            onOpenChange={(o) => !o && setToDelete(null)}
+            title="Delete this folder?"
+            description={`“${toDelete?.title ?? ""}” and its files will be removed from the ${libraryName} Resources Library.`}
+            onConfirm={async () => {
+                if (!toDelete) return;
+                try {
+                    await deleteResource(toDelete.resource_id).unwrap();
+                    toast.success("Folder deleted");
+                } catch (e) {
+                    toast.error("Could not delete the folder. Please try again.");
+                    throw e;
+                }
+            }}
+        />
+        </>
     );
 }

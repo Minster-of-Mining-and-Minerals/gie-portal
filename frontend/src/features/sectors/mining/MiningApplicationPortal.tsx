@@ -10,6 +10,7 @@ import { getImageUrl } from '@/utils/fileUrl';
 import PublicEmptyState from '@/components/common/PublicEmptyState';
 import { SectorSnapshotSkeleton } from '@/components/skeletons';
 import { useTranslations } from 'next-intl';
+import type { MiningApplicationProcess, MiningApplicationType } from '@/redux/types/miningApplicationProcess';
 
 const DynamicIcon = ({ name, className }: { name: string; className?: string }) => {
     const IconComponent = (LucideIcons as any)[name];
@@ -18,7 +19,7 @@ const DynamicIcon = ({ name, className }: { name: string; className?: string }) 
 };
 
 // Hero Slider Component
-const HeroSlider = ({ attachments }: { attachments: any[] }) => {
+export const HeroSlider = ({ attachments }: { attachments: any[] }) => {
     const [currentSlide, setCurrentSlide] = useState(0);
 
     const nextSlide = () => {
@@ -136,30 +137,17 @@ const MiningApplicationPortal = () => {
         );
     }
 
+    return <MiningApplicationPortalView process={process} />;
+};
+
+/** The Application Portal page body. Also used for the admin preview. */
+export const MiningApplicationPortalView = ({ process }: { process: MiningApplicationProcess }) => {
     return (
         <div className='min-h-screen bg-gradient-to-b from-gray-50 to-white'>
             <div className='max-w-7xl mx-auto px-6 py-12'>
                 {/* Portal Overview */}
                 <div className='grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20'>
-                    <div className='flex flex-col justify-center'>
-                        <div className='mb-8'>
-                            <h1 className='text-4xl md:text-5xl font-extrabold text-[#073954] mb-6 leading-tight'>
-                                {process.title}
-                            </h1>
-                            <div className='text-lg text-gray-600 leading-relaxed space-y-4' dangerouslySetInnerHTML={{ __html: process.description || "" }} />
-                        </div>
-
-                        {process.objectives && process.objectives.length > 0 && (
-                            <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                                {process.objectives.map((objective, index) => (
-                                    <div key={index} className='flex items-start gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow'>
-                                        <CheckCircle className='w-5 h-5 text-green-500 flex-shrink-0 mt-0.5' />
-                                        <p className='text-sm font-medium text-gray-700'>{objective}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                    <PortalIntro process={process} />
 
                     {/* Hero Slider using attachments */}
                     <HeroSlider attachments={process.attachments || []} />
@@ -178,70 +166,7 @@ const MiningApplicationPortal = () => {
                         </div>
                         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8'>
                             {process.application_types.map((type, index) => (
-                                <div
-                                    key={index}
-                                    className='group flex flex-col bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2'
-                                >
-                                    <div className='h-3' style={{ backgroundColor: type.color || '#094C81' }} />
-                                    <div className='p-8 flex-grow flex flex-col'>
-                                        <div className='flex items-center gap-4 mb-6'>
-                                            <div
-                                                className='p-3 rounded-xl text-white shadow-lg bg-golden-dark'
-                                            >
-                                                <DynamicIcon name={type.icon} className="w-6 h-6" />
-                                            </div>
-                                            <h3 className='text-xl font-bold text-gray-900'>{type.title}</h3>
-                                        </div>
-
-                                        <div className='space-y-6 flex-grow min-h-[220px]'>
-                                            {/* Requirements */}
-                                            {type.requirements && type.requirements.length > 0 && (
-                                                <div>
-                                                    <p className='text-xs font-bold uppercase tracking-wider text-gray-400 mb-3'>Key Requirements</p>
-                                                    <div className='space-y-2'>
-                                                        {type.requirements.slice(0, 3).map((req, idx) => (
-                                                            <div key={idx} className='flex items-center gap-2 text-sm text-gray-600'>
-                                                                <div className='w-1.5 h-1.5 rounded-full bg-green-500 shrink-0' />
-                                                                <span className='line-clamp-1'>{req}</span>
-                                                            </div>
-                                                        ))}
-                                                        {type.requirements.length > 3 && (
-                                                            <p className='text-xs text-blue-600 font-medium pl-3'>+{type.requirements.length - 3} more requirements</p>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {/* Steps */}
-                                            {type.steps && type.steps.length > 0 && (
-                                                <div>
-                                                    <p className='text-xs font-bold uppercase tracking-wider text-gray-400 mb-3'>Process Steps</p>
-                                                    <div className='space-y-3'>
-                                                        {type.steps.map((step, idx) => (
-                                                            <div key={idx} className='flex items-start gap-3'>
-                                                                <div className='w-5 h-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 border border-blue-100'>
-                                                                    {idx + 1}
-                                                                </div>
-                                                                <span className='text-xs text-gray-600 leading-tight'>{step}</span>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {type.action_url && (
-                                            <Link href={type.action_url} className='block mt-auto pt-8'>
-                                                <Button
-                                                    className='w-full text-white py-6 rounded-xl font-bold transition-all shadow-md hover:shadow-lg'
-                                                >
-                                                    {type.action_label || 'Start Application'}
-                                                    <ArrowRight className='w-4 h-4 ml-2' />
-                                                </Button>
-                                            </Link>
-                                        )}
-                                    </div>
-                                </div>
+                                <ApplicationTypeCard key={index} type={type} />
                             ))}
                         </div>
                     </div>
@@ -250,5 +175,95 @@ const MiningApplicationPortal = () => {
         </div>
     );
 };
+
+/** The title, introduction and objectives at the top left of the page. */
+export const PortalIntro = ({ process }: { process: Pick<MiningApplicationProcess, "title" | "description" | "objectives"> }) => (
+    <div className='flex flex-col justify-center'>
+        <div className='mb-8'>
+            <h1 className='text-4xl md:text-5xl font-extrabold text-[#073954] mb-6 leading-tight'>
+                {process.title}
+            </h1>
+            <div className='text-lg text-gray-600 leading-relaxed space-y-4' dangerouslySetInnerHTML={{ __html: process.description || "" }} />
+        </div>
+
+        {process.objectives && process.objectives.length > 0 && (
+            <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+                {process.objectives.map((objective, index) => (
+                    <div key={index} className='flex items-start gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow'>
+                        <CheckCircle className='w-5 h-5 text-green-500 flex-shrink-0 mt-0.5' />
+                        <p className='text-sm font-medium text-gray-700'>{objective}</p>
+                    </div>
+                ))}
+            </div>
+        )}
+    </div>
+);
+
+/** One application type card. */
+export const ApplicationTypeCard = ({ type }: { type: MiningApplicationType }) => (
+    <div
+        className='group flex flex-col bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2'
+    >
+        <div className='h-3' style={{ backgroundColor: type.color || '#094C81' }} />
+        <div className='p-8 flex-grow flex flex-col'>
+            <div className='flex items-center gap-4 mb-6'>
+                <div
+                    className='p-3 rounded-xl text-white shadow-lg bg-golden-dark'
+                >
+                    <DynamicIcon name={type.icon} className="w-6 h-6" />
+                </div>
+                <h3 className='text-xl font-bold text-gray-900'>{type.title}</h3>
+            </div>
+
+            <div className='space-y-6 flex-grow min-h-[220px]'>
+                {/* Requirements */}
+                {type.requirements && type.requirements.length > 0 && (
+                    <div>
+                        <p className='text-xs font-bold uppercase tracking-wider text-gray-400 mb-3'>Key Requirements</p>
+                        <div className='space-y-2'>
+                            {type.requirements.slice(0, 3).map((req, idx) => (
+                                <div key={idx} className='flex items-center gap-2 text-sm text-gray-600'>
+                                    <div className='w-1.5 h-1.5 rounded-full bg-green-500 shrink-0' />
+                                    <span className='line-clamp-1'>{req}</span>
+                                </div>
+                            ))}
+                            {type.requirements.length > 3 && (
+                                <p className='text-xs text-blue-600 font-medium pl-3'>+{type.requirements.length - 3} more requirements</p>
+                            )}
+                        </div>
+                    </div>
+                )}
+
+                {/* Steps */}
+                {type.steps && type.steps.length > 0 && (
+                    <div>
+                        <p className='text-xs font-bold uppercase tracking-wider text-gray-400 mb-3'>Process Steps</p>
+                        <div className='space-y-3'>
+                            {type.steps.map((step, idx) => (
+                                <div key={idx} className='flex items-start gap-3'>
+                                    <div className='w-5 h-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 border border-blue-100'>
+                                        {idx + 1}
+                                    </div>
+                                    <span className='text-xs text-gray-600 leading-tight'>{step}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {type.action_url && (
+                <Link href={type.action_url} className='block mt-auto pt-8'>
+                    <Button
+                        className='w-full text-white py-6 rounded-xl font-bold transition-all shadow-md hover:shadow-lg'
+                    >
+                        {type.action_label || 'Start Application'}
+                        <ArrowRight className='w-4 h-4 ml-2' />
+                    </Button>
+                </Link>
+            )}
+        </div>
+    </div>
+);
 
 export default MiningApplicationPortal;

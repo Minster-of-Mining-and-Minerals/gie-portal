@@ -38,7 +38,8 @@ type NewsCardProps = {
     status: "draft" | "published" | "archived";
     publishedAt?: string;
     category: string;
-    readingTime: (text: string) => number;
+    /** Text to show before " min read", e.g. "4" or "3–5". */
+    readingTime: (text: string) => number | string;
     feedbackCount?: number;
     pendingFeedbackCount?: number;
 };

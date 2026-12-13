@@ -40,6 +40,8 @@ const createNews = async (req, res) => {
                 content,
                 status: req.body.status || "draft",
                 published_at: req.body.published_at || (req.body.status === "published" ? new Date() : null),
+                read_time_minutes: req.body.read_time_minutes ?? null,
+                read_time_max_minutes: req.body.read_time_max_minutes ?? null,
                 created_at: new Date(),
                 updated_at: new Date(),
             },
@@ -291,6 +293,9 @@ const updateNews = async (req, res) => {
         }
 
         const newsData = { title, author, content, updated_at: new Date() };
+        // null clears it (back to automatic); leaving it out keeps the current value.
+        if (req.body.read_time_minutes !== undefined) newsData.read_time_minutes = req.body.read_time_minutes;
+        if (req.body.read_time_max_minutes !== undefined) newsData.read_time_max_minutes = req.body.read_time_max_minutes;
 
         if (req.body.status) {
             newsData.status = req.body.status;

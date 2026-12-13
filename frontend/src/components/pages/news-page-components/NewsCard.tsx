@@ -17,7 +17,8 @@ type NewsCardProps = {
     date: string;
     category: string;
     tags: string[];
-    readingTime: (text: string) => number;
+    /** Text to show before " min read", e.g. "4" or "3–5". */
+    readingTime: (text: string) => number | string;
 };
 
 const NewsCard = ({

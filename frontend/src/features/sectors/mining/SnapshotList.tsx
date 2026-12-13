@@ -2,9 +2,9 @@
 
 import { useState, useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Edit, Eye, Plus, Trash, CheckCircle2, XCircle } from "lucide-react";
+import { Edit, Plus, Trash, Trash2, CheckCircle2, XCircle, ImageIcon, Pencil, Send, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useGetSnapshotsQuery, useDeleteSnapshotMutation, usePublishSnapshotMutation } from "@/redux/api/snapshotApi";
 import { Snapshot } from "@/redux/types/snapshot";
 import { DataTable } from "@/features/template/component/DataTable";
@@ -12,15 +12,24 @@ import { TableLayout } from "@/features/template/component/TableLayout";
 import { toast } from "sonner";
 import type { FilterField, ActionButton } from "@/types/tableLayout";
 import { ComponentGuard } from "@/components/auth/ComponentGuard";
+import type { PermissionKey } from "@/lib/permissions";
+import { PreviewListLayout, PreviewNotice } from "@/components/common/PreviewListLayout";
+import { ScaledPreview } from "@/components/common/ScaledPreview";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import SectorSnapshotView from "@/components/pages/sector/SectorSnapshotView";
+import SnapshotEditor from "./SnapshotEditor";
 
 /* ----------------------------------
    COMPONENT
 ----------------------------------- */
 interface SnapshotListProps {
     sector: string;
+    /** Open the editor straight away (the old /create?id= address). */
+    openEditor?: boolean;
 }
-export default function SnapshotList({ sector }: SnapshotListProps) {
+export default function SnapshotList({ sector, openEditor = false }: SnapshotListProps) {
     const router = useRouter();
+    const searchParams = useSearchParams();
 
     /* API */
     const { data = [], isLoading } = useGetSnapshotsQuery({ sector: sector || "mining" });
@@ -29,10 +38,22 @@ export default function SnapshotList({ sector }: SnapshotListProps) {
 
     const permPrefix = sector ? sector.toUpperCase() : "MINING";
 
-    let sectorRoute = sector;
-    if (sector === "geothermal") {
-        sectorRoute = "geology";
-    }
+    const sectorRoute = sector || "mining";
+    const sectorName = sectorRoute.charAt(0).toUpperCase() + sectorRoute.slice(1);
+
+    /* Editing happens in place of the list, next to a live preview */
+    const [editing, setEditing] = useState<string | null>(openEditor ? searchParams.get("id") ?? "new" : null);
+    const [lastEdited, setLastEdited] = useState<string | undefined>();
+    const startEditing = (id: string) => {
+        setEditing(id);
+        window.scrollTo({ top: 0 });
+    };
+    const closeEditor = (savedId?: string) => {
+        if (openEditor) return router.push(`/admin/sectors/${sectorRoute}/snapshots`);
+        if (savedId) setLastEdited(savedId);
+        else if (editing && editing !== "new") setLastEdited(editing);
+        setEditing(null);
+    };
     const handleTogglePublish = async (id: string, currentStatus: boolean) => {
         try {
             await publishSnapshot(id).unwrap();
@@ -43,7 +64,10 @@ export default function SnapshotList({ sector }: SnapshotListProps) {
     };
 
     /* View mode */
-    const [viewMode, setViewMode] = useState<"table" | "card">("table");
+    const [viewMode, setViewMode] = useState<"table" | "card">("card");
+
+    /* Delete confirmation (preview view) */
+    const [toDelete, setToDelete] = useState<Snapshot | null>(null);
 
     /* Pagination */
     const [pageIndex, setPageIndex] = useState(0);
@@ -64,7 +88,7 @@ export default function SnapshotList({ sector }: SnapshotListProps) {
             type: "text",
             placeholder: "Search by title...",
             value: search,
-            onChange: setSearch,
+            onChange: (v) => { setSearch(v); setPageIndex(0); },
         },
     ];
 
@@ -121,7 +145,7 @@ export default function SnapshotList({ sector }: SnapshotListProps) {
                 const isPublished = row.getValue("is_published") as boolean;
                 const id = row.original.snapshot_id;
                 return (
-                    <ComponentGuard anyPermissions={[`${permPrefix}_SNAPSHOTS:UPDATE` as any]}>
+                    <ComponentGuard anyPermissions={[`${permPrefix}_SNAPSHOTS:UPDATE` as PermissionKey]}>
                         <Button
                             variant="ghost"
                             size="sm"
@@ -154,17 +178,17 @@ export default function SnapshotList({ sector }: SnapshotListProps) {
                 const id = row.original.snapshot_id;
                 return (
                     <div className="flex items-center gap-1">
-                        <ComponentGuard anyPermissions={[`${permPrefix}_SNAPSHOTS:UPDATE` as any]}>
+                        <ComponentGuard anyPermissions={[`${permPrefix}_SNAPSHOTS:UPDATE` as PermissionKey]}>
                             <Button
                                 variant="ghost"
                                 size="icon"
                                 title="Edit"
-                                onClick={() => router.push(`/admin/sectors/${sectorRoute}/snapshots/create?id=${id}`)}
+                                onClick={() => startEditing(id)}
                             >
                                 <Edit className="h-4 w-4 text-[#094C81]" />
                             </Button>
                         </ComponentGuard>
-                        <ComponentGuard anyPermissions={[`${permPrefix}_SNAPSHOTS:DELETE` as any]}>
+                        <ComponentGuard anyPermissions={[`${permPrefix}_SNAPSHOTS:DELETE` as PermissionKey]}>
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -192,32 +216,109 @@ export default function SnapshotList({ sector }: SnapshotListProps) {
             label: "Add Snapshot",
             icon: <Plus className="h-4 w-4" />,
             variant: "default",
-            onClick: () => router.push(`/admin/sectors/${sectorRoute}/snapshots/create`),
-            permissions: [`${permPrefix}_SNAPSHOTS:CREATE` as any],
+            onClick: () => startEditing("new"),
+            permissions: [`${permPrefix}_SNAPSHOTS:CREATE` as PermissionKey],
         },
     ];
 
     /* ----------------------------------
+       PREVIEW VIEW
+    ----------------------------------- */
+    const previewActions = (item: Snapshot) => (
+        <>
+            <ComponentGuard anyPermissions={[`${permPrefix}_SNAPSHOTS:UPDATE` as PermissionKey]}>
+                <Button onClick={() => startEditing(item.snapshot_id)}>
+                    <Pencil className="mr-1 h-4 w-4" /> Edit
+                </Button>
+                <Button variant="outline" onClick={() => handleTogglePublish(item.snapshot_id, item.is_published)}>
+                    {item.is_published ? <EyeOff className="mr-1 h-4 w-4" /> : <Send className="mr-1 h-4 w-4" />}
+                    {item.is_published ? "Unpublish" : "Publish"}
+                </Button>
+            </ComponentGuard>
+            <ComponentGuard anyPermissions={[`${permPrefix}_SNAPSHOTS:DELETE` as PermissionKey]}>
+                <Button variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setToDelete(item)}>
+                    <Trash2 className="mr-1 h-4 w-4" /> Delete
+                </Button>
+            </ComponentGuard>
+        </>
+    );
+
+    /* ----------------------------------
        RENDER
     ----------------------------------- */
+    if (editing) {
+        return <SnapshotEditor id={editing} sector={sectorRoute as Snapshot["sector"]} onClose={closeEditor} />;
+    }
+
     return (
+        <>
         <TableLayout
-            title="Manage Mining Snapshots"
-            description="View and manage content for the public Mining page"
+            title={`Manage ${sectorName} Snapshots`}
+            description={`View and manage content for the public ${sectorName} page`}
             actions={actions}
             filters={filters}
             filterColumnsPerRow={1}
             viewMode={viewMode}
             onViewModeChange={setViewMode}
         >
-            <DataTable
-                columns={columns}
-                data={paginatedData}
-                totalPageCount={Math.ceil(filteredData.length / pageSize)}
-                handlePagination={handlePagination}
-                tablePageSize={pageSize}
-                currentIndex={pageIndex}
-            />
+            {viewMode === "table" ? (
+                <DataTable
+                    columns={columns}
+                    data={paginatedData}
+                    totalPageCount={Math.ceil(filteredData.length / pageSize)}
+                    handlePagination={handlePagination}
+                    tablePageSize={pageSize}
+                    currentIndex={pageIndex}
+                />
+            ) : (
+                <PreviewListLayout
+                    items={filteredData}
+                    isLoading={isLoading}
+                    emptyText={search ? "No snapshots match your search." : "No snapshots yet."}
+                    previewNote={`${sectorName} page · snapshot section`}
+                    initialSelectedId={lastEdited}
+                    getId={(s) => s.snapshot_id}
+                    getRow={(s) => ({
+                        title: s.title,
+                        meta: s.updated_at ? `Updated ${new Date(s.updated_at).toLocaleDateString()}` : undefined,
+                        icon: <ImageIcon className="h-4 w-4" />,
+                        badge: s.is_published ? (
+                            <span className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700">Published</span>
+                        ) : (
+                            <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600">Offline</span>
+                        ),
+                    })}
+                    renderPreview={(s) => (
+                        <>
+                            {!s.is_published && <PreviewNotice>Offline. Visitors don’t see this snapshot until it is published.</PreviewNotice>}
+                            <ScaledPreview width={1200}>
+                                <div className="py-6">
+                                    <SectorSnapshotView snapshot={s} imageFit={sectorRoute === "geothermal" ? "fill" : "natural"} />
+                                </div>
+                            </ScaledPreview>
+                        </>
+                    )}
+                    renderActions={previewActions}
+                />
+            )}
         </TableLayout>
+
+        <ConfirmDialog
+            open={!!toDelete}
+            onOpenChange={(o) => !o && setToDelete(null)}
+            title="Delete this snapshot?"
+            description={`“${toDelete?.title ?? ""}” will be removed from the ${sectorName} page.`}
+            onConfirm={async () => {
+                if (!toDelete) return;
+                try {
+                    await deleteSnapshot(toDelete.snapshot_id).unwrap();
+                    toast.success("Snapshot deleted");
+                } catch (e) {
+                    toast.error("Could not delete the snapshot. Please try again.");
+                    throw e;
+                }
+            }}
+        />
+        </>
     );
 }

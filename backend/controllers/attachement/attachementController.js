@@ -9,6 +9,7 @@ const {
     toAttachmentPayload,
 } = require("../../utils/imageProcessor");
 const { moveFileSync } = require("../../utils/fileMove");
+const { storedUploadName } = require("../../utils/uploadName");
 
 const uploadFiles = async (req, res) => {
     try {
@@ -27,6 +28,8 @@ const uploadFiles = async (req, res) => {
         const uploadedFiles = [];
 
         for (const file of req.files) {
+            // The real name, Amharic included; the file on disk keeps a safe ASCII name.
+            const originalName = storedUploadName(file.originalname);
             const recordData = {
                 created_at: new Date(),
             };
@@ -40,7 +43,7 @@ const uploadFiles = async (req, res) => {
                 const processed = await processImage(
                     file.path,
                     attachmentId,
-                    file.originalname,
+                    originalName,
                 );
 
                 Object.assign(recordData, processed, { attachment_id: attachmentId });
@@ -52,7 +55,7 @@ const uploadFiles = async (req, res) => {
                 const newPath = path.join(uploadDir, file.filename);
                 moveFileSync(file.path, newPath);
 
-                recordData.file_name = file.filename;
+                recordData.file_name = originalName;
                 recordData.file_path = newPath.replace(/\\/g, "/");
                 recordData.mime_type = file.mimetype;
             }

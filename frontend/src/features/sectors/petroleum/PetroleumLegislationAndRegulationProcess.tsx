@@ -3,6 +3,7 @@ import React from "react";
 import { FileText, Download } from "lucide-react";
 import { useGetPetroleumRegulationProcessesQuery } from "@/redux/api/petroleumRegulationProcessApi";
 import { getFileUrl } from "@/utils/fileUrl";
+import { documentDisplayName } from "@/utils/documentName";
 import { ResourcePageSkeleton } from "@/components/skeletons";
 
 type BulletPoint = string | { text?: string };
@@ -195,7 +196,7 @@ const PetroleumLegislationAndRegulationProcess = () => {
                                             >
                                                 <div className="flex items-start justify-between gap-3">
                                                     <span className="text-sm font-medium text-gray-800 leading-snug group-hover:text-golden-dark">
-                                                        {doc.label}
+                                                        {documentDisplayName(doc.label, doc.attachment?.file_name)}
                                                     </span>
                                                     <div className="flex-shrink-0 p-2 rounded-lg bg-gray-100 group-hover:bg-golden-dark text-gray-500 group-hover:text-white transition-colors">
                                                         <Download className="w-4 h-4" />

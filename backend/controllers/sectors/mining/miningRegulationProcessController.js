@@ -15,6 +15,37 @@ const {
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 
+/**
+ * Save times that always go up, even within one millisecond, so parts saved
+ * together (the files of a guideline, the cards of a service) keep the order
+ * they were sent in.
+ */
+let lastStamp = 0;
+const nextStamp = () => {
+    lastStamp = Math.max(Date.now(), lastStamp + 1);
+    return new Date(lastStamp);
+};
+
+/**
+ * Parts come back in the order they were saved. The id breaks ties between
+ * rows saved in the same millisecond before nextStamp existed, so the page
+ * order is at least the same every time.
+ */
+const FRAMEWORKS = { model: MiningFramework, as: "frameworks" };
+const GUIDELINES = { model: MiningGuideline, as: "guidelines" };
+const CONTENTS = { model: MiningGuidelineContent, as: "contents" };
+const FILES = { model: MiningGuidelineAttachment, as: "attachments" };
+const SERVICES = { model: MiningService, as: "services" };
+const CARDS = { model: MiningServiceCard, as: "service_cards" };
+const PARTS_ORDER = [
+    [FRAMEWORKS, "created_at", "ASC"], [FRAMEWORKS, "mining_framework_id", "ASC"],
+    [GUIDELINES, "created_at", "ASC"], [GUIDELINES, "mining_guideline_id", "ASC"],
+    [GUIDELINES, CONTENTS, "created_at", "ASC"], [GUIDELINES, CONTENTS, "mining_guideline_content_id", "ASC"],
+    [GUIDELINES, FILES, "created_at", "ASC"], [GUIDELINES, FILES, "mining_guideline_attachment_id", "ASC"],
+    [SERVICES, "created_at", "ASC"], [SERVICES, "mining_service_id", "ASC"],
+    [SERVICES, CARDS, "created_at", "ASC"], [SERVICES, CARDS, "mining_service_card_id", "ASC"],
+];
+
 /* ===========================
    CREATE REGULATION PROCESS
 =========================== */
@@ -45,7 +76,7 @@ const createMiningRegulationProcess = async (req, res) => {
                 title,
                 description,
                 publish: publish !== undefined ? publish : false,
-                created_at: new Date(),
+                created_at: nextStamp(),
                 updated_at: new Date(),
             },
             { transaction: t }
@@ -62,7 +93,7 @@ const createMiningRegulationProcess = async (req, res) => {
                 attachment_id: fw.attachment_id || null,
                 attachment_overlay_text: fw.attachment_overlay_text || "Mining Framework",
                 attachment_overlay_color: fw.attachment_overlay_color || "#ffffff",
-                created_at: new Date(),
+                created_at: nextStamp(),
                 updated_at: new Date(),
             }));
 
@@ -79,7 +110,7 @@ const createMiningRegulationProcess = async (req, res) => {
                         icon: guideline.icon || null,
                         title: guideline.title,
                         description: guideline.description || null,
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                         updated_at: new Date(),
                     },
                     { transaction: t }
@@ -96,7 +127,7 @@ const createMiningRegulationProcess = async (req, res) => {
                         stamp: content.stamp || null,
                         title: content.title,
                         description: content.description || null,
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                         updated_at: new Date(),
                     }));
 
@@ -110,7 +141,7 @@ const createMiningRegulationProcess = async (req, res) => {
                         mining_guideline_id: newGuideline.mining_guideline_id,
                         attachment_id: att.attachment_id,
                         label: att.label,
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                     }));
 
                     await MiningGuidelineAttachment.bulkCreate(attachmentRows, { transaction: t });
@@ -127,7 +158,7 @@ const createMiningRegulationProcess = async (req, res) => {
                         mining_regulation_process_id: process.mining_regulation_process_id,
                         title: service.title,
                         description: service.description || null,
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                         updated_at: new Date(),
                     },
                     { transaction: t }
@@ -144,7 +175,7 @@ const createMiningRegulationProcess = async (req, res) => {
                         icon: card.icon || null,
                         description: card.description,
                         requirements: card.requirements || [],
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                         updated_at: new Date(),
                     }));
 
@@ -234,7 +265,7 @@ const getAllMiningRegulationProcesses = async (req, res) => {
                     ],
                 },
             ],
-            order: [["created_at", "DESC"]],
+            order: [["created_at", "DESC"], ["mining_regulation_process_id", "ASC"], ...PARTS_ORDER],
         });
 
         return res.status(200).json({
@@ -307,6 +338,7 @@ const getMiningRegulationProcessById = async (req, res) => {
                     ],
                 },
             ],
+            order: PARTS_ORDER,
         });
 
         if (!process) {
@@ -394,7 +426,7 @@ const updateMiningRegulationProcess = async (req, res) => {
                 attachment_id: fw.attachment_id || null,
                 attachment_overlay_text: fw.attachment_overlay_text || "Mining Framework",
                 attachment_overlay_color: fw.attachment_overlay_color || "#ffffff",
-                created_at: new Date(),
+                created_at: nextStamp(),
                 updated_at: new Date(),
             }));
 
@@ -411,7 +443,7 @@ const updateMiningRegulationProcess = async (req, res) => {
                         icon: guideline.icon || null,
                         title: guideline.title,
                         description: guideline.description || null,
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                         updated_at: new Date(),
                     },
                     { transaction: t }
@@ -427,7 +459,7 @@ const updateMiningRegulationProcess = async (req, res) => {
                         stamp: content.stamp || null,
                         title: content.title,
                         description: content.description || null,
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                         updated_at: new Date(),
                     }));
 
@@ -440,7 +472,7 @@ const updateMiningRegulationProcess = async (req, res) => {
                         mining_guideline_id: newGuideline.mining_guideline_id,
                         attachment_id: att.attachment_id,
                         label: att.label,
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                     }));
 
                     await MiningGuidelineAttachment.bulkCreate(attachmentRows, { transaction: t });
@@ -457,7 +489,7 @@ const updateMiningRegulationProcess = async (req, res) => {
                         mining_regulation_process_id: id,
                         title: service.title,
                         description: service.description || null,
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                         updated_at: new Date(),
                     },
                     { transaction: t }
@@ -473,7 +505,7 @@ const updateMiningRegulationProcess = async (req, res) => {
                         icon: card.icon || null,
                         description: card.description,
                         requirements: card.requirements || [],
-                        created_at: new Date(),
+                        created_at: nextStamp(),
                         updated_at: new Date(),
                     }));
 

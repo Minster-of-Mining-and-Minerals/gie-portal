@@ -30,6 +30,9 @@ interface ImageUploadFieldProps {
     labelClass?: string;
     fieldClass?: string;
     category?: "headline" | "footer" | "profile";
+    /** Keep the old file on the server when the image is replaced or removed,
+        so an edit can still be cancelled. The change takes effect on Save. */
+    deferDelete?: boolean;
 }
 
 export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
@@ -43,6 +46,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
     labelClass = "",
     fieldClass = "",
     category = "profile",
+    deferDelete = false,
 }) => {
     const [uploadAttachments, { isLoading: isUploading }] =
         useUploadAttachmentsMutation();
@@ -105,7 +109,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
                 };
 
                 // If there's an existing image, delete it first
-                if (currentImage) {
+                if (currentImage && !deferDelete) {
                     try {
                         await deleteAttachment(currentImage.attachment_id).unwrap();
                     } catch (error) {
@@ -130,7 +134,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
         if (!currentImage) return;
 
         try {
-            await deleteAttachment(currentImage.attachment_id).unwrap();
+            if (!deferDelete) await deleteAttachment(currentImage.attachment_id).unwrap();
 
             // Cleanup preview URL
             if (currentImage.previewUrl) {
@@ -140,7 +144,7 @@ export const ImageUploadField: React.FC<ImageUploadFieldProps> = ({
             setCurrentImage(null);
             // Pass empty arrays to parent
             onChange([], []);
-            toast.success("Image removed successfully");
+            if (!deferDelete) toast.success("Image removed successfully");
         } catch {
             toast.error("Failed to delete image");
         }

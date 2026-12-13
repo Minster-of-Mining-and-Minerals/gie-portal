@@ -104,8 +104,69 @@ export function extractAllHeadlineAttachments(attachments: any[]) {
 export const extractTags = (tagLinks: any[]) =>
     tagLinks?.map(t => t.tag?.name).filter(Boolean) || [];
 
-export const calculateReadingTime = (text: string) =>
-    Math.max(1, Math.ceil(text.split(" ").length / 200));
+/** A typical reader, and a slow one (or someone reading in a second language). */
+const WORDS_PER_MINUTE = 200;
+const SLOW_WORDS_PER_MINUTE = 100;
+const SECONDS_PER_VIDEO = 30;
+
+/** Counts the pictures and videos placed inside the article body (not the header slider). */
+const countEmbeds = (content: unknown) => {
+    if (typeof content === "string" && !(content.trim().startsWith("{") && content.includes('"ops"'))) {
+        return {
+            images: (content.match(/<img\b/gi) ?? []).length,
+            videos: (content.match(/<(iframe|video)\b/gi) ?? []).length,
+        };
+    }
+    let delta: unknown = content;
+    if (typeof content === "string") {
+        try {
+            delta = JSON.parse(content);
+        } catch {
+            return { images: 0, videos: 0 };
+        }
+    }
+    const ops = (delta as { ops?: { insert?: unknown }[] } | null)?.ops ?? [];
+    const embed = (key: string) =>
+        ops.filter((op) => typeof op.insert === "object" && op.insert !== null && key in op.insert).length;
+    return { images: embed("image"), videos: embed("video") };
+};
+
+export type ReadingTimeEstimate = {
+    /** Minutes for a typical reader. */
+    minutes: number;
+    /** Minutes for a slow reader; never less than `minutes`. */
+    slowMinutes: number;
+    words: number;
+    images: number;
+    videos: number;
+};
+
+/**
+ * Predicts how long an article takes to read:
+ * - words at about 200 a minute (100 for a slow reader);
+ * - pictures in the body: 12 s for the first, 1 s less for each next one, never under 3 s;
+ * - each embedded video: 30 s, since its real length isn't known.
+ * Whole minutes, between 1 and 120: the typical time is rounded to the nearest
+ * minute, the slow one is rounded up, so 61 s counts as 2 min for a slow reader.
+ * Pass the full content (Quill Delta, HTML or plain text), not the card excerpt.
+ */
+export const estimateReadingTime = (content: unknown): ReadingTimeEstimate => {
+    const text = extractExcerpt(content, Number.POSITIVE_INFINITY);
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const { images, videos } = countEmbeds(content);
+    let mediaSeconds = videos * SECONDS_PER_VIDEO;
+    for (let i = 0; i < images; i++) mediaSeconds += Math.max(3, 12 - i);
+    const toMinutes = (wpm: number, round: (minutes: number) => number) =>
+        Math.min(120, Math.max(1, round(((words / wpm) * 60 + mediaSeconds) / 60)));
+    // The small allowance keeps exactly 60 s at 1 min despite floating-point error.
+    const roundUp = (minutes: number) => Math.ceil(minutes - 1e-9);
+    const minutes = toMinutes(WORDS_PER_MINUTE, Math.round);
+    const slowMinutes = Math.max(minutes, toMinutes(SLOW_WORDS_PER_MINUTE, roundUp));
+    return { minutes, slowMinutes, words, images, videos };
+};
+
+/** Minutes for a typical reader; see estimateReadingTime. */
+export const calculateReadingTime = (content: unknown) => estimateReadingTime(content).minutes;
 /**
  * The attachment to show on a card: the one marked as cover, else the first
  * image. Returns the attachment row (with `.attachment`), or null.
@@ -119,3 +180,24 @@ export function getCoverAttachment<T extends { is_cover?: boolean; attachment?: 
         /\.(jpe?g|png|gif|webp|svg|bmp|avif)$/i.test(a.attachment?.file_path ?? "");
     return withFile.find((a) => a.is_cover && isImage(a)) ?? withFile.find(isImage) ?? null;
 }
+
+/** "3–5", or "3" when both ends are the same. Put " min read" after it. */
+export const formatReadingRange = (e: Pick<ReadingTimeEstimate, "minutes" | "slowMinutes">) =>
+    e.slowMinutes > e.minutes ? `${e.minutes}\u2013${e.slowMinutes}` : String(e.minutes);
+
+type ReadTimeFields = { read_time_minutes?: number | null; read_time_max_minutes?: number | null };
+
+/** The read time an editor set, as "4" or "3–5"; "" when none was set. */
+export const formatSetReadTime = (news: ReadTimeFields) => {
+    const min = news.read_time_minutes;
+    if (!min || min < 1) return "";
+    const max = news.read_time_max_minutes;
+    return formatReadingRange({ minutes: min, slowMinutes: max && max > min ? max : min });
+};
+
+/**
+ * What a news card shows before " min read": what the editor set ("4" or "3–5"),
+ * otherwise a range from a typical reader to a slow one, e.g. "3–5".
+ */
+export const getReadingTime = (news: { content?: unknown } & ReadTimeFields) =>
+    formatSetReadTime(news) || formatReadingRange(estimateReadingTime(news.content));

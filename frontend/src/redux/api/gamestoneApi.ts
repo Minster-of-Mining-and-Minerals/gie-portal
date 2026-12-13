@@ -80,6 +80,34 @@ export const gamestoneApi = baseApi.injectEndpoints({
         }),
 
         /** ---------------------------
+         * REORDER: siblings in their new order.
+         * The list updates at once and rolls back if saving fails.
+         * --------------------------- */
+        reorderGamestones: builder.mutation<{ message: string }, string[]>({
+            query: (ids) => ({
+                url: "/gamestones/reorder",
+                method: "PUT",
+                body: { ids },
+            }),
+            async onQueryStarted(ids, { dispatch, queryFulfilled }) {
+                const patch = dispatch(
+                    gamestoneApi.util.updateQueryData("getGamestones", undefined, (draft) => {
+                        for (const g of draft) {
+                            const i = ids.indexOf(g.gamestone_id);
+                            if (i >= 0) g.sort_order = i;
+                        }
+                    })
+                );
+                try {
+                    await queryFulfilled;
+                } catch {
+                    patch.undo();
+                }
+            },
+            invalidatesTags: ["Gamestone"],
+        }),
+
+        /** ---------------------------
          * DELETE GAMESTONE (soft delete)
          * --------------------------- */
         deleteGamestone: builder.mutation<
@@ -104,4 +132,5 @@ export const {
     useCreateGamestoneMutation,
     useUpdateGamestoneMutation,
     useDeleteGamestoneMutation,
+    useReorderGamestonesMutation,
 } = gamestoneApi;

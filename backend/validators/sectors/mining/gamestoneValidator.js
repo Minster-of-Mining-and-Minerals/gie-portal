@@ -60,7 +60,29 @@ const updateGamestoneSchema = Joi.object({
         .optional(),
 });
 
+/* ================= REORDER ================= */
+
+const reorderGamestonesSchema = Joi.object({
+    ids: Joi.array().items(uuidSchema.required()).min(1).unique().required(),
+});
+
 /* ================= MIDDLEWARE ================= */
+
+exports.validateReorderGamestones = (req, res, next) => {
+    const { error } = reorderGamestonesSchema.validate(req.body, {
+        abortEarly: true,
+        allowUnknown: false,
+    });
+
+    if (error) {
+        return res.status(400).json({
+            success: false,
+            message: error.details[0].message,
+        });
+    }
+
+    next();
+};
 
 exports.validateCreateGamestone = (req, res, next) => {
     const { error } = createGamestoneSchema.validate(req.body, {

@@ -76,6 +76,13 @@ module.exports = (sequelize, DataTypes) => {
                 allowNull: true,
             },
 
+            // Position on the public page, among its siblings (0 first)
+            sort_order: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 0,
+            },
+
             created_at: {
                 type: DataTypes.DATE,
                 defaultValue: DataTypes.NOW,

@@ -1,11 +1,8 @@
-import SnapshotForm from "@/features/sectors/mining/SnapshotForm";
+"use client";
 
-const SnapshotCreatePage = () => {
-    return (
-        <div>
-            <SnapshotForm sector="geothermal" />
-        </div>
-    );
-};
+import SnapshotList from "@/features/sectors/mining/SnapshotList";
 
-export default SnapshotCreatePage;
+// Opens the geothermal snapshots list with the editor showing (?id= edits a snapshot).
+export default function SnapshotEditPage() {
+    return <SnapshotList sector="geothermal" openEditor />;
+}

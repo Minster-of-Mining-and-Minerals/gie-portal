@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Edit, Plus, Trash, Globe } from "lucide-react";
+import { Edit, Plus, Trash, Globe, Trash2, Pencil, Send, EyeOff, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import {
@@ -16,6 +16,10 @@ import { TableLayout } from "@/features/template/component/TableLayout";
 import { toast } from "sonner";
 import type { FilterField, ActionButton } from "@/types/tableLayout";
 import { ComponentGuard } from "@/components/auth/ComponentGuard";
+import { PreviewListLayout, PreviewNotice } from "@/components/common/PreviewListLayout";
+import { ScaledPreview } from "@/components/common/ScaledPreview";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { MiningRegulationProcessView } from "./MiningLegislationAndRegulationProcess";
 
 export default function MiningRegulationProcessList() {
     const router = useRouter();
@@ -26,7 +30,20 @@ export default function MiningRegulationProcessList() {
     const [togglePublish] = useTogglePublishStatusMutation();
 
     /* View mode */
-    const [viewMode, setViewMode] = useState<"table" | "card">("table");
+    const [viewMode, setViewMode] = useState<"table" | "card">("card");
+
+    /* Delete confirmation (preview view) */
+    const [toDelete, setToDelete] = useState<MiningRegulationProcess | null>(null);
+
+    const setPublished = async (item: MiningRegulationProcess, publish: boolean) => {
+        try {
+            await togglePublish({ id: item.mining_regulation_process_id, data: { publish } }).unwrap();
+            toast.success(publish ? "Published" : "Moved to drafts");
+        } catch (err) {
+            const message = (err as { data?: { message?: string } })?.data?.message;
+            toast.error(message || `Failed to ${publish ? "publish" : "unpublish"} process`);
+        }
+    };
 
     /* Pagination */
     const [pageIndex, setPageIndex] = useState(0);
@@ -47,7 +64,7 @@ export default function MiningRegulationProcessList() {
             type: "text",
             placeholder: "Search list...",
             value: search,
-            onChange: setSearch,
+            onChange: (v) => { setSearch(v); setPageIndex(0); },
         },
     ];
 
@@ -209,7 +226,30 @@ export default function MiningRegulationProcessList() {
         },
     ];
 
+    /* ----------------------------------
+       PREVIEW VIEW
+    ----------------------------------- */
+    const previewActions = (item: MiningRegulationProcess) => (
+        <>
+            <ComponentGuard anyPermissions={["MINING_REGULATION_PROCESSES:UPDATE"]}>
+                <Button onClick={() => router.push(`/admin/sectors/mining/regulation-processes/create?id=${item.mining_regulation_process_id}`)}>
+                    <Pencil className="mr-1 h-4 w-4" /> Edit
+                </Button>
+                <Button variant="outline" onClick={() => setPublished(item, !item.publish)}>
+                    {item.publish ? <EyeOff className="mr-1 h-4 w-4" /> : <Send className="mr-1 h-4 w-4" />}
+                    {item.publish ? "Unpublish" : "Publish"}
+                </Button>
+            </ComponentGuard>
+            <ComponentGuard anyPermissions={["MINING_REGULATION_PROCESSES:DELETE"]}>
+                <Button variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setToDelete(item)}>
+                    <Trash2 className="mr-1 h-4 w-4" /> Delete
+                </Button>
+            </ComponentGuard>
+        </>
+    );
+
     return (
+        <>
         <TableLayout
             title="Mining Regulation Processes"
             description="Manage regulation processes, related frameworks, guidelines, and services."
@@ -220,14 +260,61 @@ export default function MiningRegulationProcessList() {
             onViewModeChange={setViewMode}
             isLoading={isLoading}
         >
-            <DataTable
-                columns={columns}
-                data={paginatedData}
-                totalPageCount={Math.ceil(filteredData.length / pageSize)}
-                handlePagination={handlePagination}
-                tablePageSize={pageSize}
-                currentIndex={pageIndex}
-            />
+            {viewMode === "table" ? (
+                <DataTable
+                    columns={columns}
+                    data={paginatedData}
+                    totalPageCount={Math.ceil(filteredData.length / pageSize)}
+                    handlePagination={handlePagination}
+                    tablePageSize={pageSize}
+                    currentIndex={pageIndex}
+                />
+            ) : (
+                <PreviewListLayout
+                    items={filteredData}
+                    isLoading={isLoading}
+                    emptyText={search ? "No processes match your search." : "No processes yet."}
+                    previewNote="Licensing and Legislations page"
+                    getId={(p) => p.mining_regulation_process_id}
+                    getRow={(p) => ({
+                        title: p.title,
+                        meta: `${p.frameworks?.length ?? 0} framework · ${p.guidelines?.length ?? 0} document groups · ${p.services?.length ?? 0} services`,
+                        icon: <Scale className="h-4 w-4" />,
+                        badge: p.publish ? (
+                            <span className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700">Published</span>
+                        ) : (
+                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">Draft</span>
+                        ),
+                    })}
+                    renderPreview={(p) => (
+                        <>
+                            {!p.publish && <PreviewNotice>Draft. Visitors don’t see this until it is published.</PreviewNotice>}
+                            <ScaledPreview width={1280}>
+                                <MiningRegulationProcessView processData={p} />
+                            </ScaledPreview>
+                        </>
+                    )}
+                    renderActions={previewActions}
+                />
+            )}
         </TableLayout>
+
+        <ConfirmDialog
+            open={!!toDelete}
+            onOpenChange={(o) => !o && setToDelete(null)}
+            title="Delete this process?"
+            description={`“${toDelete?.title ?? ""}” will be removed from the Licensing and Legislations page.`}
+            onConfirm={async () => {
+                if (!toDelete) return;
+                try {
+                    await deleteProcess(toDelete.mining_regulation_process_id).unwrap();
+                    toast.success("Process deleted");
+                } catch (e) {
+                    toast.error("Could not delete the process. Please try again.");
+                    throw e;
+                }
+            }}
+        />
+        </>
     );
 }

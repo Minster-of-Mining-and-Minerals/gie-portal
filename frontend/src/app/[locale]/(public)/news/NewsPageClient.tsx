@@ -9,7 +9,7 @@ import { useGetPaginatedNewsQuery } from "@/redux/api/newsApi";
 import { useGetTagsQuery } from "@/redux/api/tagApi";
 import NewsCard from "@/components/pages/news-page-components/NewsCard";
 import {
-    calculateReadingTime,
+    getReadingTime,
     extractExcerpt,
     extractHeadlineImage,
     extractTags,
@@ -219,7 +219,7 @@ export default function NewsPageClient() {
                                     date={formatDate(item.created_at)}
                                     category={tags[0] || "General"}
                                     tags={tags}
-                                    readingTime={() => calculateReadingTime(excerpt)}
+                                    readingTime={() => getReadingTime(item)}
                                 />
                             );
                         })

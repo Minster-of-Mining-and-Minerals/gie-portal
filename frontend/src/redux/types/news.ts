@@ -32,6 +32,10 @@ export interface News {
     user_reaction?: "like" | "dislike" | null;
     status: "draft" | "published" | "archived";
     published_at?: string;
+    /** Set by an editor; null or missing means work it out from the text. */
+    read_time_minutes?: number | null;
+    /** High end of a set range ("3–5 min read"); null for a single number. */
+    read_time_max_minutes?: number | null;
     /** Only on the single-article response. */
     relatedNews?: News[];
 }
@@ -54,6 +58,10 @@ export interface CreateNewsPayload {
     tags?: string[];
     status?: "draft" | "published" | "archived";
     published_at?: string;
+    /** Set by an editor; null or missing means work it out from the text. */
+    read_time_minutes?: number | null;
+    /** High end of a set range ("3–5 min read"); null for a single number. */
+    read_time_max_minutes?: number | null;
 }
 
 export interface UpdateNewsPayload {
@@ -68,6 +76,10 @@ export interface UpdateNewsPayload {
     tag_ids?: string[];
     status?: "draft" | "published" | "archived";
     published_at?: string;
+    /** Set by an editor; null or missing means work it out from the text. */
+    read_time_minutes?: number | null;
+    /** High end of a set range ("3–5 min read"); null for a single number. */
+    read_time_max_minutes?: number | null;
 }
 
 export interface NewsReactionPayload {

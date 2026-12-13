@@ -24,7 +24,7 @@ import {
     extractExcerpt,
     extractHeadlineImage,
     extractTags,
-    calculateReadingTime,
+    getReadingTime,
 } from "@/utils/newsMapper";
 
 /* ----------------------------------
@@ -253,7 +253,7 @@ export default function NewsList() {
                                 publishedAt={item.published_at}
                                 category={tags[0] || "General"}
                                 tags={tags}
-                                readingTime={() => calculateReadingTime(excerpt)}
+                                readingTime={() => getReadingTime(item)}
                                 feedbackCount={feedbackStats.get(item.news_id)?.total ?? 0}
                                 pendingFeedbackCount={feedbackStats.get(item.news_id)?.pending ?? 0}
                             />

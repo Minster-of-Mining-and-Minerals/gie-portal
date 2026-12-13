@@ -4,6 +4,7 @@ const router = express.Router();
 const {
     validateCreateGamestone,
     validateUpdateGamestone,
+    validateReorderGamestones,
 } = require("../../../validators/sectors/mining/gamestoneValidator");
 
 const { authenticateToken } = require("../../../middlewares/authMiddleware");
@@ -14,6 +15,7 @@ const {
     getGamestoneById,
     updateGamestone,
     deleteGamestone,
+    reorderGamestones,
 } = require("../../../controllers/sectors/mining/gamestoneController");
 
 // ===========================
@@ -21,6 +23,8 @@ const {
 // ===========================
 router.post("/", authenticateToken, validateCreateGamestone, createGamestone);
 router.get("/", getAllGamestones);
+// Before "/:id" so "reorder" isn't read as an id.
+router.put("/reorder", authenticateToken, validateReorderGamestones, reorderGamestones);
 router.get("/:id", getGamestoneById);
 router.put("/:id", authenticateToken, validateUpdateGamestone, updateGamestone);
 router.delete("/:id", authenticateToken, deleteGamestone);

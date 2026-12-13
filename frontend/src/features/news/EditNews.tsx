@@ -11,6 +11,8 @@ import {
     useDeleteAttachmentMutation,
 } from "@/redux/api/attachementApi";
 import { getFileUrl, getImageUrl } from "@/utils/fileUrl";
+import { ReadTimeField, isReadTimeValid, toReadTimePayload } from "@/features/news/components/ReadTimeField";
+import { formatSetReadTime } from "@/utils/newsMapper";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import "quill/dist/quill.snow.css";
@@ -68,6 +70,7 @@ const EditNews = () => {
     const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
     const [status, setStatus] = useState<"draft" | "published" | "archived">("draft");
     const [publishedAt, setPublishedAt] = useState("");
+    const [readTime, setReadTime] = useState("");
 
     const { data: tagsData = [] } = useGetTagsQuery();
 
@@ -78,6 +81,7 @@ const EditNews = () => {
 
         setTitle(news.title || "");
         setAuthor(news.author || "");
+        setReadTime(formatSetReadTime(news));
 
         // Set tags from tag_links
         if (news.tag_links && news.tag_links.length > 0) {
@@ -189,6 +193,10 @@ const EditNews = () => {
             toast.error("Please fill all required fields");
             return;
         }
+        if (!isReadTimeValid(readTime)) {
+            toast.error("Read time must be a number like 4 or a range like 3-5 (1 to 120), or empty");
+            return;
+        }
 
         // Show loading toast
         const loadingToast = toast.loading("Updating news...");
@@ -211,6 +219,7 @@ const EditNews = () => {
                 tag_ids: selectedTags,
                 status,
                 published_at: status === "published" ? fromDatetimeLocalInput(publishedAt) ?? undefined : undefined,
+                ...toReadTimePayload(readTime),
             };
 
             console.log("Submitting payload:", payload);
@@ -327,6 +336,8 @@ const EditNews = () => {
                         onChange={e => setAuthor(e.target.value)}
                         placeholder="Author *"
                     />
+
+                    <ReadTimeField value={readTime} onChange={setReadTime} contentHtml={contentHtml} />
 
                     {/* Tags Popover */}
                     <div className="w-full space-y-2">

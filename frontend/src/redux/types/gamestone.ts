@@ -10,6 +10,8 @@ export interface Gamestone {
     attachment_id?: string | null;
     discovered_date?: string | null;
     parent_id?: string | null;
+    /** Position among its siblings on the public page (0 first). */
+    sort_order?: number;
 
     attachment?: any; // main image
     attachments?: {

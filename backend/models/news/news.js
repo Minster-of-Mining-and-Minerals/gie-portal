@@ -75,6 +75,16 @@ module.exports = (sequelize, DataTypes) => {
                 type: DataTypes.DATE,
                 allowNull: true,
             },
+            // Set by hand in the news form; null means work it out from the text.
+            read_time_minutes: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+            },
+            // High end of a hand-set range ("3–5 min read"); null for a single number.
+            read_time_max_minutes: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+            },
             deleted_at: {
                 type: DataTypes.DATE,
                 allowNull: true,
