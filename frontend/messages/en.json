@@ -117,5 +117,15 @@
         "filter_description": "Try adjusting your search or filters.",
         "related_news_title": "No related news available",
         "related_events_title": "No related events available"
+    },
+    "not_found": {
+        "eyebrow": "Error 404",
+        "title": "We couldn't find that page",
+        "description": "The page you are looking for may have been moved, renamed or is no longer available. Check the address, or continue to one of the sections below.",
+        "home": "Back to home",
+        "contact": "Contact us",
+        "popular": "Popular pages",
+        "ministry": "Ministry of Mines",
+        "country": "Federal Democratic Republic of Ethiopia"
     }
 }
