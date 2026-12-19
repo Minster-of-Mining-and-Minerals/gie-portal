@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Trash2, Upload, Loader2, Eye, X } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -55,6 +55,11 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
     const [uploadAttachments, { isLoading: isUploading }] =
         useUploadAttachmentsMutation();
     const [deleteAttachment] = useDeleteAttachmentMutation();
+    // IDs of files uploaded while this form is open. Only these are deleted from
+    // the server when removed: nothing saved uses them yet. A file that is already
+    // saved with the record is only taken off the form; the record drops it when
+    // the form is saved, so leaving without saving keeps the published file.
+    const uploadedThisSession = useRef<Set<string>>(new Set());
     const { data: attachmentsResponse } = useGetAttachmentsQuery();
 
     const [files, setFiles] = useState<UploadedFileInfo[]>([]);
@@ -115,6 +120,7 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
         const uploadedFiles = (await Promise.all(uploadPromises)).filter(
             Boolean
         ) as UploadedFileInfo[];
+        uploadedFiles.forEach((f) => uploadedThisSession.current.add(f.attachment_id));
 
         if (uploadedFiles.length > 0) {
             const updatedFiles = [...files, ...uploadedFiles];
@@ -127,7 +133,10 @@ export const FileUploadField: React.FC<FileUploadFieldProps> = ({
 
     const handleDelete = async (attachment_id: string) => {
         try {
-            await deleteAttachment(attachment_id).unwrap();
+            if (uploadedThisSession.current.has(attachment_id)) {
+                await deleteAttachment(attachment_id).unwrap();
+                uploadedThisSession.current.delete(attachment_id);
+            }
             const updatedFiles = files.filter(
                 (f) => f.attachment_id !== attachment_id
             );

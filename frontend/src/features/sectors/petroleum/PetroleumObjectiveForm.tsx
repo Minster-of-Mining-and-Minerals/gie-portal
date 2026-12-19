@@ -147,11 +147,13 @@ const FileUploadField: React.FC<FileUploadFieldProps> = ({
     const handleDelete = async (attachment_id: string) => {
         try {
             const fileToDelete = files.find(f => f.attachment_id === attachment_id);
-            if (!fileToDelete?.isBlob) {
+            // Only a file uploaded in this session (isBlob) is deleted from the server:
+            // nothing saved refers to it yet. A file already saved with the record
+            // is only taken off the form; the record drops it when the form is saved,
+            // so leaving without saving keeps the published file intact.
+            if (fileToDelete?.isBlob) {
                 await deleteAttachment(attachment_id).unwrap();
-            }
-            if (fileToDelete?.previewUrl && fileToDelete.isBlob) {
-                URL.revokeObjectURL(fileToDelete.previewUrl);
+                if (fileToDelete.previewUrl) URL.revokeObjectURL(fileToDelete.previewUrl);
             }
             const updatedFiles = files.filter((f) => f.attachment_id !== attachment_id);
             setFiles(updatedFiles);
@@ -258,11 +260,19 @@ export default function PetroleumObjectiveForm() {
             return;
         }
 
-        // We map attachments to the required format (attachment_id and label)
-        // Since the UI now uses simplified attachments, we use file name as label
-        const attachments = attachmentFiles.map(f => ({
-            attachment_id: f.attachment_id,
-            label: f.file_name,
+        // Built from attachmentIds, which starts from the saved record, so an
+        // untouched list is sent back unchanged and an emptied list clears it.
+        // Saved labels are kept; new files are labelled with their file name.
+        const savedLabels = new Map(
+            (existing?.attachments ?? []).map((a) => [a.attachment_id, a.label])
+        );
+        const attachments = attachmentIds.map((id) => ({
+            attachment_id: id,
+            label: (
+                savedLabels.get(id) ||
+                attachmentFiles.find((f) => f.attachment_id === id)?.file_name ||
+                "Attachment"
+            ).slice(0, 100),
         }));
 
         const payload = {
@@ -271,7 +281,7 @@ export default function PetroleumObjectiveForm() {
             description: title.trim(), // mapping title to description as well for list view
             content: contentHtml,
             objectives: [], // simplified: no bullets for now as per "only one content" request
-            attachments: attachments.length ? attachments : undefined,
+            attachments,
         };
 
         try {

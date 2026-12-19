@@ -251,8 +251,11 @@ const EditNews = () => {
         try {
             const fileToDelete = footerFiles.find(f => f.attachment_id === attachmentId);
 
-            // Only call API for non-blob files
-            if (!fileToDelete?.isBlob) {
+            // Only a document uploaded in this session (isBlob) is deleted from the
+            // server: nothing saved uses it yet. A document already saved with the
+            // article is only unlinked, and that happens when the article is saved,
+            // so leaving without saving keeps the published file.
+            if (fileToDelete?.isBlob) {
                 await deleteAttachment(attachmentId).unwrap();
             }
 

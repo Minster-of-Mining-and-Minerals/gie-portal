@@ -171,10 +171,9 @@ const FileUploadField: React.FC<FileUploadFieldProps> = ({
         try {
             const fileToDelete = files.find(f => f.attachment_id === attachment_id);
 
-            // Only call API for non-blob files (already uploaded to server)
-            if (!fileToDelete?.isBlob) {
-                await deleteAttachment(attachment_id).unwrap();
-            }
+            // The article is not saved yet, so every file here was uploaded for it
+            // in this session and nothing else uses it: delete it from the server.
+            await deleteAttachment(attachment_id).unwrap();
 
             // Clean up blob URL if it exists
             if (fileToDelete?.previewUrl && fileToDelete.isBlob) {

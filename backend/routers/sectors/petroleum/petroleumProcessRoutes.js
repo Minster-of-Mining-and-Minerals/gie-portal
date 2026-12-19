@@ -6,7 +6,10 @@ const {
     validateUpdatePetroleumProcess,
 } = require("../../../validators/sectors/petroleum/petroleumProcessValidator");
 
-const { authenticateToken } = require("../../../middlewares/authMiddleware");
+const {
+    authenticateToken,
+    checkPermission,
+} = require("../../../middlewares/authMiddleware");
 
 const {
     createPetroleumProcess,
@@ -24,6 +27,7 @@ const {
 router.post(
     "/",
     authenticateToken,
+    checkPermission("petroleum_processes", "create"),
     validateCreatePetroleumProcess,
     createPetroleumProcess
 );
@@ -35,6 +39,7 @@ router.get("/:id", getPetroleumProcessById);
 router.put(
     "/:id",
     authenticateToken,
+    checkPermission("petroleum_processes", "update"),
     validateUpdatePetroleumProcess,
     updatePetroleumProcess
 );
@@ -42,9 +47,15 @@ router.put(
 router.put(
     "/:id/publish",
     authenticateToken,
+    checkPermission("petroleum_processes", "publish"),
     togglePublishPetroleumProcess
 );
 
-router.delete("/:id", authenticateToken, deletePetroleumProcess);
+router.delete(
+    "/:id",
+    authenticateToken,
+    checkPermission("petroleum_processes", "delete"),
+    deletePetroleumProcess
+);
 
 module.exports = router;
