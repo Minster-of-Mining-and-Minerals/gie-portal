@@ -20,18 +20,22 @@ const HeaderBody = ({ title, icon, description, align = 'center' }: Pick<PageHea
     <div className={`flex mt-10 mb-10 flex-col justify-center gap-4 ${align === 'left' ? 'items-start' : 'items-center px-4'}`}>
         {/* Icon */}
         {icon ? (
-            <span className="font-bold border rounded-xl border-gray-500 bg-gray-500/40 text-golden-dark w-[72px] h-[72px] flex items-center justify-center text-3xl sm:text-4xl md:text-5xl">
+            <span className="font-bold border rounded-xl border-[rgba(228,180,83,0.45)] bg-[rgba(57,35,20,0.6)] text-golden-classic w-[72px] h-[72px] flex items-center justify-center text-3xl sm:text-4xl md:text-5xl">
                 {icon}
             </span>
         ) : null}
 
         {/* Title */}
-        <h1 className={`text-2xl md:3xl lg:text-5xl font-bold text-golden-classic ${align === 'left' ? 'text-left' : 'text-center'}`}>
-            {title}
-        </h1>
+        {/* Title in the logo's cream, with a short gold bar like the home page section headings */}
+        <div className={`flex flex-col gap-3 ${align === 'left' ? 'items-start' : 'items-center'}`}>
+            <h1 className={`text-2xl md:text-3xl lg:text-5xl font-bold text-[#FAF4EA] ${align === 'left' ? 'text-left' : 'text-center'}`}>
+                {title}
+            </h1>
+            <span aria-hidden="true" className="h-1 w-20 rounded-full bg-golden-classic" />
+        </div>
 
-        {/* Description */}
-        <p className={`text-sm md:text-lg lg:text-xl text-golden-soft max-w-3xl ${align === 'left' ? 'text-left' : 'text-center'}`}>
+        {/* Description, in warm sand */}
+        <p className={`text-sm md:text-lg lg:text-xl text-[#E8D9C0] max-w-3xl ${align === 'left' ? 'text-left' : 'text-center'}`}>
             {description}
         </p>
     </div>
@@ -51,7 +55,7 @@ const PageHeader = ({ title, icon, description, breadcrumb, tabs, tabsLabel }: P
         <InteractiveGrid contentClassName="self-stretch py-0 pt-10 md:pt-12">
             <div className="flex flex-1 flex-col w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {breadcrumb?.length ? (
-                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-xs md:text-sm text-slate-400">
+                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-xs md:text-sm text-[#CDB894]">
                         {breadcrumb.map((crumb, i) => {
                             const isLast = i === breadcrumb.length - 1
                             return (
@@ -89,7 +93,7 @@ const PageHeader = ({ title, icon, description, breadcrumb, tabs, tabsLabel }: P
                                 className={`shrink-0 whitespace-nowrap rounded-t-lg px-4 md:px-5 py-3 text-sm transition-colors ${
                                     tab.active
                                         ? 'bg-slate-50 text-golden-dark font-semibold border-t-2 border-golden-dark'
-                                        : 'text-slate-300 hover:text-golden-classic hover:bg-white/5'
+                                        : 'text-[#D9C7A6] hover:text-golden-classic hover:bg-white/5'
                                 }`}
                             >
                                 {tab.label}

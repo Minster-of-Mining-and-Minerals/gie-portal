@@ -1,8 +1,44 @@
-# MoM Website
+# GIE Portal
 
-Ministry of Mines public website and admin CMS: **PostgreSQL**, **Node.js/Express API**, and **Next.js** frontend.
+Public website and admin CMS of the **Geological Institute of Ethiopia (GIE)**: **PostgreSQL**, **Node.js/Express API**, and **Next.js** frontend, in English and Amharic.
+
+The portal started from the Ministry of Mines (MoM) website codebase and borrows ideas from the MIDI portal; it has its own database (`gie_portal`), branding and content modules.
 
 You can run everything with **Docker Compose** or run **backend** and **frontend** locally against a Postgres instance.
+
+---
+
+## What's in the site
+
+### Public pages
+
+| Section | URL (prefix `/en` or `/am`) | Content comes from |
+|---|---|---|
+| Home | `/` | Hero slides, latest news, banner card, partners (admin) |
+| About GIE | `/about` | One page: who we are, history, leadership, mission, vision and values |
+| Services | `/services/drilling`, `/laboratory`, `/geoscience-data`, `/consultancy` | Service pages (admin → Service pages) |
+| Products | `/products/publications`, `/products/geological-maps`, `/products/reports` | Publications, maps and reports modules (admin) |
+| Geological research | `/research/[department]` | Research department pages |
+| News | `/news` | News (admin) |
+| Contact | `/contact` | Contact form and map; tenders and vacancies are linked from the footer Quick Links |
+
+Publications open in their own page with an online reader ("Read online"); geological maps open in a modal viewer.
+
+### Admin (`/en/admin`)
+
+Hero section (home slides), news, about (backgrounds, leadership, strategies), service pages, publications, maps, reports, contacts, footer, tenders, vacancies, users and system settings.
+
+### Branding
+
+| File | Use |
+|---|---|
+| `frontend/public/gie-logo.png`, `gie-logo-192.png` | GIE logo (navbar, social previews) |
+| `frontend/src/app/favicon.ico`, `frontend/public/favicon.ico` | Browser-tab icon: the centre of the logo (map and "GIE") so it stays readable at 16–48px |
+| `frontend/src/app/icon.png`, `apple-icon.png` | Larger icons with the full logo (home screens) |
+
+Files in `frontend/src/app/` take priority over those in `public/` for the icons Next.js links in the page head.
+
+Colours follow the logo palette (golden and earth tones), defined as Tailwind tokens (`golden-dark`, `golden-classic`, `golden-soft`, `earth-dark`, …). They are HSL CSS variables, so Tailwind's opacity modifier (`bg-golden-classic/40`) does not work on them; use an arbitrary colour such as `bg-[rgba(228,180,83,0.4)]`.
 
 ---
 
@@ -24,8 +60,9 @@ You can run everything with **Docker Compose** or run **backend** and **frontend
 ## Project structure
 
 ```
-website/
+gie-portal/
 ├── backend/          # Express API, uploads, Sequelize
+│   └── seeders-sample/   # dev/demo sample content (never in production)
 ├── frontend/         # Next.js app (public site + admin)
 ├── docker-compose.yml
 ├── .env.example      # Docker Compose overrides (root)
@@ -141,8 +178,9 @@ Migrations run automatically when the backend container starts. To run manually:
 ```bash
 docker exec -it gie_backend npm run migrate
 docker exec -it gie_backend npm run seed
-docker exec -it gie_backend npm run seed:sample   # optional GIE sample content (dev/demo only)
 ```
+
+For sample content, see [Sample data](#sample-data-devdemo-only).
 
 ### Image reprocessing (Docker)
 
@@ -167,9 +205,10 @@ cd backend
 npm install
 npm run migrate
 npm run seed          # optional initial data
-npm run seed:sample   # optional GIE sample content for dev/demo (undo: npm run seed:sample:undo)
 npm run dev           # http://localhost:4000
 ```
+
+For sample content, see [Sample data](#sample-data-devdemo-only).
 
 ### 3. Frontend
 
@@ -187,6 +226,23 @@ With Postgres running and migrations applied:
 cd backend
 npm run reprocess-attachments
 ```
+
+---
+
+## Sample data (dev/demo only)
+
+Sample seeders live in `backend/seeders-sample/` and are **never** run in production.
+
+| Command | What it does |
+|---|---|
+| `npm run seed:sample:library` | Adds sample publications and reports (with small sample PDFs) so the Products pages can be seen working. Re-running replaces only these rows. |
+| `npm run seed:sample:library:undo` | Removes exactly those sample rows and PDFs. |
+| `npm run seed:sample` | Runs **every** sample seeder, including the home page sample content. |
+| `npm run seed:sample:undo` | Undoes every sample seeder. |
+
+> **Warning:** `npm run seed:sample` replaces home page content (sliders, cards and similar rows). If anyone has edited that content in the admin, those edits are lost. To add only publications and reports, use `seed:sample:library`.
+
+Sample entries are invented: their reference and report numbers start with `SAMPLE-`, no authors are named, and every PDF says "Sample document". **Run `npm run seed:sample:library:undo` before going live.**
 
 ---
 
@@ -254,9 +310,13 @@ npm run dev                  # development server
 npm run migrate              # apply Sequelize migrations
 npm run migrate:undo         # undo last migration
 npm run seed                 # run seeders
-npm run seed:sample          # load GIE sample content (backend/seeders-sample, never in production)
-npm run seed:sample:undo     # remove the sample content
+npm run seed:production      # production permissions seeder only
+npm run admin                # create the admin user (admin-seeder.js)
+npm run seed:sample:library  # sample publications and reports (see Sample data)
+npm run seed:sample:library:undo
 npm run reprocess-attachments  # build WebP variants for existing images
+npm run db:export            # export the database (scripts/db-export.js)
+npm run db:import            # import a database dump (scripts/db-import.js)
 ```
 
 ### Frontend
@@ -265,6 +325,7 @@ npm run reprocess-attachments  # build WebP variants for existing images
 npm run dev                  # development server
 npm run build                # production build
 npm run start                # production server (after build)
+npm run lint                 # ESLint
 ```
 
 ---
@@ -273,7 +334,9 @@ npm run start                # production server (after build)
 
 See **[DEPLOY.md](./DEPLOY.md)** for the full server rollout.
 
-**Quick summary**
+> **Note:** DEPLOY.md and the summary below were written for the Ministry of Mines server (`www.mom.gov.et`, branch `website-update`). Update the domain, branch and snapshot steps for the GIE server before deploying.
+
+**Quick summary (MoM rollout)**
 
 1. **Git:** push/pull `website-update` — includes upgraded `backend/db-snapshot.sql`.
 2. **SCP:** copy `backend/deploy-uploads.tar.gz` (~1.8 GB) to the server separately (too large for GitHub).
@@ -286,7 +349,8 @@ Uploads persist via `./backend/uploads` volume mount in `docker-compose.yml`.
 ## Production notes
 
 - Set strong `JWT_SECRET`, `AUTH_SECRET`, and `DB_PASSWORD` via server env or secrets manager — never use placeholder values.
-- Ensure `NEXT_PUBLIC_*` URLs match your public domain (e.g. `https://www.mom.gov.et`).
+- Ensure `NEXT_PUBLIC_*` URLs match the GIE public domain.
+- Remove the sample library first: `npm run seed:sample:library:undo`.
 - After deploy, run migrations and `reprocess-attachments` once if upgrading from a version without image variants.
 - Uploads are served from `/uploads` with long-lived cache headers for images.
 
@@ -300,5 +364,8 @@ Uploads persist via `./backend/uploads` volume mount in `docker-compose.yml`.
 | Images still slow | Run `reprocess-attachments`; confirm network loads `.webp` not huge `.jpg` |
 | Migration fails | Postgres running; `DB_*` in `backend/.env` correct |
 | Sharp error in Docker | Rebuild backend image after dependency changes |
+| Images from the API don't show (400 from `/_next/image`) | Next.js 16 won't optimise images from `localhost:4000`; use `unoptimized` on `next/image` (the backend already serves resized WebP) |
+| Old tab icon still showing | Browsers cache favicons; hard refresh (Ctrl+F5) |
+| API crashes with `EADDRINUSE` after a nodemon restart | The old process still holds port 4000; save any backend file (e.g. touch `app.js`) to restart again, or stop the old process |
 
 For full env templates, see `backend/example.env`, `frontend/example.env`, and `.env.example`.

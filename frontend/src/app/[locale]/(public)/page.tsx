@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import HeroSection from '@/components/pages/home-page-components/HeroSection'
 import LatestNewsSection from '@/components/pages/home-page-components/LatestNewsSection'
+import ServicesSection from '@/components/pages/home-page-components/ServicesSection'
 import CardSection from '@/components/pages/home-page-components/CardSection'
 import PartnersSection from '@/components/pages/home-page-components/PartnersSection'
 import { OrganizationJsonLd } from '@/components/seo/OrganizationJsonLd'
@@ -29,6 +30,7 @@ const page = () => {
             <OrganizationJsonLd />
             <HeroSection />
             <LatestNewsSection />
+            <ServicesSection />
             <CardSection />
             <PartnersSection />
         </div>
