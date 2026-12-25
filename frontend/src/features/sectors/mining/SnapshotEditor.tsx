@@ -248,7 +248,7 @@ function SnapshotEditorForm({
                 <button
                     type="button"
                     onClick={() => set("sections", [...draft.sections, { title: "", content: "" }])}
-                    className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-[#E2CF8C] text-sm font-bold text-[#6B5108] hover:bg-[#FBF6E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+                    className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-[#E8CC96] text-sm font-bold text-[#7A5418] hover:bg-[#FAF3E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
                 >
                     <Plus className="h-4 w-4" aria-hidden /> Add highlight
                 </button>

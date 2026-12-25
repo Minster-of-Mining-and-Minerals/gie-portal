@@ -76,6 +76,13 @@ export const baseApi = createApi({
     "Tender",
     "Vacancy",
     "Route",
+    "ServicePage",
+    "Publication",
+    "PublicationCategory",
+    "GeoMap",
+    "MapType",
+    "Report",
+    "ReportType",
   ],
   endpoints: () => ({}),
 });

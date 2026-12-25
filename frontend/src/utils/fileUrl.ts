@@ -65,3 +65,6 @@ export const getFileType = (fileName: string): string => {
         return "other";
     }
 };
+
+/** A page image path: an upload ("uploads/...") lives on the API server; a site path ("/...") is used as-is. */
+export const resolveSiteImage = (src: string) => (src.startsWith("uploads/") ? getFileUrl(src) : src);

@@ -13,6 +13,12 @@ const {
 const { v4: uuidv4, validate: isUuid } = require("uuid");
 const { Op } = require("sequelize");
 
+// Process steps are read back in the order they were saved; each step's tasks by their "order".
+const STEP_ORDER = [
+    [{ model: ProcessStep, as: "process_steps" }, "created_at", "ASC"],
+    [{ model: ProcessStep, as: "process_steps" }, { model: Step, as: "steps" }, "order", "ASC"],
+];
+
 /* ===========================
    CREATE PROCESS
 =========================== */
@@ -43,7 +49,8 @@ const createPetroleumProcess = async (req, res) => {
 
         /* ========= PROCESS STEPS ========= */
         if (Array.isArray(process_steps)) {
-            for (const ps of process_steps) {
+            const stepTime = Date.now();
+            for (const [psIndex, ps] of process_steps.entries()) {
                 const processStep = await ProcessStep.create(
                     {
                         process_step_id: uuidv4(),
@@ -51,7 +58,8 @@ const createPetroleumProcess = async (req, res) => {
                         title: ps.title,
                         description: ps.description,
                         content: ps.content,
-                        created_at: new Date(),
+                        // Steps have no order column: creation time keeps them in the order given.
+                        created_at: new Date(stepTime + psIndex),
                         updated_at: new Date(),
                     },
                     { transaction: t }
@@ -173,7 +181,7 @@ const getAllPetroleumProcesses = async (req, res) => {
                     ],
                 },
             ],
-            order: [["created_at", "DESC"]],
+            order: [["created_at", "DESC"], ...STEP_ORDER],
         });
 
         return res.status(200).json({
@@ -238,6 +246,7 @@ const getPetroleumProcessById = async (req, res) => {
                     ],
                 },
             ],
+            order: STEP_ORDER,
         });
 
         if (!process) {
@@ -322,7 +331,8 @@ const updatePetroleumProcess = async (req, res) => {
 
         /* ========= RECREATE STEPS ========= */
         if (Array.isArray(process_steps)) {
-            for (const ps of process_steps) {
+            const stepTime = Date.now();
+            for (const [psIndex, ps] of process_steps.entries()) {
                 const newPS = await ProcessStep.create(
                     {
                         process_step_id: uuidv4(),
@@ -330,7 +340,8 @@ const updatePetroleumProcess = async (req, res) => {
                         title: ps.title,
                         description: ps.description,
                         content: ps.content,
-                        created_at: new Date(),
+                        // Steps have no order column: creation time keeps them in the order given.
+                        created_at: new Date(stepTime + psIndex),
                         updated_at: new Date(),
                     },
                     { transaction: t }

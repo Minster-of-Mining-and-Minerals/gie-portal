@@ -69,7 +69,7 @@ const PublicAsmPage = () => {
                     {/* History & Context */}
                     <section className="space-y-6">
                         <div className="flex flex-row items-center gap-3">
-                            <div className="p-2 text-teal-600 bg-teal-50 rounded-lg">
+                            <div className="p-2 text-earth bg-earth-light rounded-lg">
                                 <TrendingUp className="w-6 h-6" />
                             </div>
                             <div className="text-3xl flex font-bold text-gray-900 tracking-tight">
@@ -85,7 +85,7 @@ const PublicAsmPage = () => {
                     {economicImpact.length > 0 && (
                         <section className="bg-slate-50 rounded-2xl p-8 border border-slate-100">
                             <h3 className="text-xl font-bold mb-8 text-gray-800 flex items-center gap-2">
-                                <div className="text-teal-600 mb-1">
+                                <div className="text-earth mb-1">
                                     <RenderIcon name={economicImpact[0].icon} className="w-5 h-5" />
                                 </div>
                                 {economicImpact[0].title}
@@ -93,7 +93,7 @@ const PublicAsmPage = () => {
                             {impactContribution.length > 0 && <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                                 {impactContribution.map((stat: any, idx: number) => (
                                     <div key={idx} className="space-y-2">
-                                        <div className="text-teal-600 mb-1">
+                                        <div className="text-earth mb-1">
                                             <RenderIcon name={stat.icon} className="w-5 h-5" />
                                         </div>
                                         <div className="text-3xl font-bold text-gray-900">{stat.title}</div>
@@ -121,7 +121,7 @@ const PublicAsmPage = () => {
                                     <Card key={idx} className="border-none shadow-sm bg-white hover:shadow-md transition-shadow group">
                                         <CardContent className="p-6">
                                             <div className="mb-4 duration-300">
-                                                <RenderIcon name={obj.icon} className="w-8 h-8 text-teal-600" />
+                                                <RenderIcon name={obj.icon} className="w-8 h-8 text-earth" />
                                             </div>
                                             <h4 className="text-xl font-bold mb-2 text-gray-900">{obj.title}</h4>
                                             <p className="text-gray-600 text-sm leading-relaxed">{obj.description}</p>
@@ -174,11 +174,11 @@ const PublicAsmPage = () => {
                                             className="bg-golden-dark10 rounded-xl p-6 border relative overflow-hidden"
                                         >
                                             <div className="relative z-10">
-                                                <h3 className="font-bold text-teal-900 mb-2">
+                                                <h3 className="font-bold text-earth-dark mb-2">
                                                     {preview.title}
                                                 </h3>
 
-                                                <p className="text-sm text-teal-800/80 leading-relaxed mb-4">
+                                                <p className="text-sm text-earth/80 leading-relaxed mb-4">
                                                     {preview.description}
                                                 </p>
 
@@ -186,13 +186,13 @@ const PublicAsmPage = () => {
                                                     <img
                                                         src={getImageUrl(preview.attachment, "large")}
                                                         alt={preview.title}
-                                                        className="rounded-lg shadow-sm border border-teal-200/50 w-full"
+                                                        className="rounded-lg shadow-sm border border-earth/20/50 w-full"
                                                     />
                                                 )}
                                             </div>
 
                                             <div className="absolute -right-8 -bottom-8 opacity-10">
-                                                <Gem className="w-32 h-32 text-teal-900" />
+                                                <Gem className="w-32 h-32 text-earth-dark" />
                                             </div>
                                         </section>
                                     );
@@ -232,7 +232,7 @@ const PublicAsmPage = () => {
                     {sidebarDocs.length > 0 && (
                         <section className="bg-gray-50 rounded-xl p-6 border border-gray-100">
                             <h3 className="text-lg font-bold mb-6 flex items-center gap-2">
-                                <FileText className="w-5 h-5 text-teal-700" />
+                                <FileText className="w-5 h-5 text-earth" />
                                 Important Documents
                             </h3>
 
@@ -246,17 +246,17 @@ const PublicAsmPage = () => {
                                         href={getFileUrl(doc.attachment?.file_path || doc.file_path || "#")}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="group block p-4 bg-white rounded-lg border border-gray-200 hover:border-teal-500 hover:shadow-sm transition-all"
+                                        className="group block p-4 bg-white rounded-lg border border-gray-200 hover:border-earth hover:shadow-sm transition-all"
                                     >
                                         <div className="flex items-start justify-between gap-4">
                                             <div className="space-y-1">
-                                                <p className="text-sm font-semibold text-gray-900 group-hover:text-teal-700 transition-colors">
+                                                <p className="text-sm font-semibold text-gray-900 group-hover:text-earth transition-colors">
                                                     {doc.label || "Document"}
                                                 </p>
                                                 <div className="flex items-center gap-2 text-[10px] text-gray-500 font-bold uppercase tracking-wider">
                                                     <Badge
                                                         variant="outline"
-                                                        className="text-[10px] px-1.5 py-0 group-hover:border-teal-200 group-hover:text-teal-700"
+                                                        className="text-[10px] px-1.5 py-0 group-hover:border-earth/20 group-hover:text-earth"
                                                     >
                                                         PDF
                                                     </Badge>
@@ -264,8 +264,8 @@ const PublicAsmPage = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="p-2 bg-gray-50 rounded-lg group-hover:bg-teal-50 transition-colors">
-                                                <FileText className="w-4 h-4 text-gray-400 group-hover:text-teal-600" />
+                                            <div className="p-2 bg-gray-50 rounded-lg group-hover:bg-earth-light transition-colors">
+                                                <FileText className="w-4 h-4 text-gray-400 group-hover:text-earth" />
                                             </div>
                                         </div>
                                     </a>

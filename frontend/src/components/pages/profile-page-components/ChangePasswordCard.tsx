@@ -38,7 +38,7 @@ function PasswordInput({
 }) {
     return (
         <div className="space-y-1.5">
-            <Label htmlFor={id} className="text-[13px] font-semibold text-[#0B2A40]">{label}</Label>
+            <Label htmlFor={id} className="text-[13px] font-semibold text-[#1C1F3F]">{label}</Label>
             <div className="relative">
                 <Input
                     id={id}
@@ -110,7 +110,7 @@ export default function ChangePasswordCard() {
 
     return (
         <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h3 className="text-[17px] font-semibold text-[#0B2A40]">Change password</h3>
+            <h3 className="text-[17px] font-semibold text-[#1C1F3F]">Change password</h3>
             <p className="mb-5 mt-1 text-[13px] text-slate-500">You will be signed out after changing it.</p>
             <form onSubmit={onSubmit} className="flex max-w-[560px] flex-col gap-4" noValidate>
                 <PasswordInput
@@ -168,7 +168,7 @@ export default function ChangePasswordCard() {
                     <Button
                         type="submit"
                         disabled={isLoading}
-                        className="h-11 rounded-[10px] bg-[#8C6A0A] px-5 font-semibold text-white hover:bg-[#6B5108]"
+                        className="h-11 rounded-[10px] bg-[#9A6B1F] px-5 font-semibold text-white hover:bg-[#7A5418]"
                     >
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Update password

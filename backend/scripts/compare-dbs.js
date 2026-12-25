@@ -25,6 +25,6 @@ async function checkDb(name) {
 
 (async () => {
   console.log("DB_NAME from env:", process.env.DB_NAME);
-  await checkDb("mom_website");
-  await checkDb("mom_website_migration_test");
+  await checkDb("gie_portal");
+  await checkDb("gie_portal_migration_test");
 })();

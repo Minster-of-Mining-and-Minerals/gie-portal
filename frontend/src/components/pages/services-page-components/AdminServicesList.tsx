@@ -212,8 +212,8 @@ export default function AdminServicesList() {
                                             showPreview(service);
                                         }
                                     }}
-                                    className={`flex cursor-pointer flex-col rounded-xl border bg-white p-4 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] ${
-                                        isSelected ? "border-[#E2CF8C] ring-1 ring-[#E2CF8C]" : "border-gray-100"
+                                    className={`flex cursor-pointer flex-col rounded-xl border bg-white p-4 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] ${
+                                        isSelected ? "border-[#E8CC96] ring-1 ring-[#E8CC96]" : "border-gray-100"
                                     }`}
                                 >
                                     <div className="flex items-start gap-3">

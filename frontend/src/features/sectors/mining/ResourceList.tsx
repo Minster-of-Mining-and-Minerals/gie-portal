@@ -110,7 +110,7 @@ export default function ResourceList({ sector, openEditor = false }: ResourceLis
             accessorKey: "title",
             header: "Title",
             cell: ({ row }) => (
-                <span className="font-medium text-[#094C81]">{row.getValue("title")}</span>
+                <span className="font-medium text-[#2E3679]">{row.getValue("title")}</span>
             ),
         },
         {
@@ -147,7 +147,7 @@ export default function ResourceList({ sector, openEditor = false }: ResourceLis
                                 title="Edit"
                                 onClick={() => startEditing(id)}
                             >
-                                <Eye className="h-4 w-4 text-[#094C81]" />
+                                <Eye className="h-4 w-4 text-[#2E3679]" />
                             </Button>
                         </ComponentGuard>
                         <ComponentGuard anyPermissions={[`${permPrefix}_RESOURCES:DELETE` as PermissionKey]}>

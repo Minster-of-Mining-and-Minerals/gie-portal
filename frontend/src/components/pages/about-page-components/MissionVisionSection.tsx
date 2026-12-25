@@ -82,12 +82,12 @@ export default function VisionMissionValues() {
 
                 {/* Page Header */}
                 <div className="text-center mb-12">
-                    <h1 className="text-2xl md:text-4xl font-bold text-teal-900">
+                    <h1 className="text-2xl md:text-4xl font-bold text-earth-dark">
                         <span className="text-golden-dark">{firstPart} </span>
-                        <span className="text-teal-900">{secondPart}</span>
+                        <span className="text-earth-dark">{secondPart}</span>
                     </h1>
                     <p className="text-gray-600 mt-3 max-w-3xl mx-auto">
-                        {strategy?.description || "Guiding principles that shape the strategic direction and operational excellence of the Ministry of Mines."}
+                        {strategy?.description || "Guiding principles that shape the strategic direction and operational excellence of the Geological Institute of Ethiopia."}
                     </p>
                 </div>
 
@@ -132,7 +132,7 @@ export default function VisionMissionValues() {
                                                     <span aria-hidden className="mt-2.5 h-2 w-2 flex-none rounded-full bg-golden-dark" />
                                                 )}
                                                 <span>
-                                                    <strong className="block text-teal-900">{value.name}</strong>
+                                                    <strong className="block text-earth-dark">{value.name}</strong>
                                                     {value.text && <span className="whitespace-pre-line">{value.text}</span>}
                                                 </span>
                                             </li>

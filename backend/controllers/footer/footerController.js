@@ -77,7 +77,12 @@ const getAllFooters = async (req, res) => {
         { model: FooterSection, as: "sections" },
         { model: Attachment, as: "attachment" },
       ],
-      order: [["created_at", "DESC"]],
+      // Sections in a stable order: oldest first, then by id (seeded sections share one timestamp)
+      order: [
+        ["created_at", "DESC"],
+        [{ model: FooterSection, as: "sections" }, "created_at", "ASC"],
+        [{ model: FooterSection, as: "sections" }, "footer_section_id", "ASC"],
+      ],
     });
 
     return res.status(200).json({
@@ -111,6 +116,10 @@ const getFooterById = async (req, res) => {
       include: [
         { model: FooterSection, as: "sections" },
         { model: Attachment, as: "attachment" },
+      ],
+      order: [
+        [{ model: FooterSection, as: "sections" }, "created_at", "ASC"],
+        [{ model: FooterSection, as: "sections" }, "footer_section_id", "ASC"],
       ],
     });
 

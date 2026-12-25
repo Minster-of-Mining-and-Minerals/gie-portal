@@ -31,7 +31,7 @@ export default function InfoCard({
                         height={150}
                         className="object-cover md:w-28 w-24"
                     />
-                    <h2 className="text-2xl font-bold text-teal-900">{title}</h2>
+                    <h2 className="text-2xl font-bold text-earth-dark">{title}</h2>
                 </div>
 
             </div>

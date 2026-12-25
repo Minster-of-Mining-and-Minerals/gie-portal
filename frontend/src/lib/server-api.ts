@@ -20,17 +20,45 @@ export async function fetchPublicNewsById(id: string) {
   }
 }
 
-export async function fetchPublicEventById(id: string) {
+/**
+ * One published report and up to three related ones, for /products/reports/[slug].
+ * Not cached, so a report saved in the admin shows at once. Returns null when it is missing or unpublished.
+ */
+export async function fetchPublicReport(slug: string) {
   const baseUrl = getApiBaseUrl();
-  if (!baseUrl) return null;
+  if (!baseUrl || !/^[a-z0-9-]{1,160}$/.test(slug)) return null;
 
   try {
-    const res = await fetch(`${baseUrl}/events/${id}`, {
-      next: { revalidate: 300 },
-    });
+    const res = await fetch(`${baseUrl}/reports/item/${slug}`, { cache: "no-store" });
     if (!res.ok) return null;
     const json = await res.json();
-    return json.data ?? null;
+    if (!json.data) return null;
+    return {
+      report: json.data as import("@/redux/types/report").ReportDetail,
+      related: (json.related ?? []) as import("@/redux/types/report").ReportListItem[],
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One published publication and up to four others from its series, for /products/publications/[slug].
+ * Not cached, so a title saved in the admin shows at once. Returns null when it is missing or unpublished.
+ */
+export async function fetchPublicPublication(slug: string) {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl || !/^[a-z0-9-]{1,160}$/.test(slug)) return null;
+
+  try {
+    const res = await fetch(`${baseUrl}/publications/item/${slug}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json.data) return null;
+    return {
+      publication: json.data as import("@/components/pages/publications/PublicationDetailView").PublicationDetail,
+      related: (json.related ?? []) as import("@/redux/types/publication").Publication[],
+    };
   } catch {
     return null;
   }

@@ -21,7 +21,7 @@ async function runExport() {
 
   if (!invoker) {
     console.error(
-      "pg_dump not available. Start Docker, install PostgreSQL client tools, or run mom_postgres container.",
+      "pg_dump not available. Start Docker, install PostgreSQL client tools, or run gie_postgres container.",
     );
     process.exit(1);
   }

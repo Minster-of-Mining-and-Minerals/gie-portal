@@ -1,5 +1,7 @@
 {
     "nav": {
+        "products": "Products",
+        "research": "Geological Research",
         "home": "Home",
         "sector": "Sector",
         "mining": "Mining",
@@ -16,11 +18,11 @@
     "hero": {
         "button": "Invest in Ethiopia",
         "button2": "Our Services",
-        "badge": "Ministry of Mines"
+        "badge": "Geological Institute of Ethiopia"
     },
     "services_page": {
         "title": "Our Services",
-        "subtitle": "The Ministry of Mines and Petroleum provides a range of services to support mineral and petroleum resource development in Ethiopia.",
+        "subtitle": "The Geological Institute of Ethiopia provides a range of services to support mineral and petroleum resource development in Ethiopia.",
         "items": {
             "licensing": {
                 "title": "Mineral Licensing",
@@ -49,7 +51,7 @@
         },
         "process": {
             "title": "How to Access Our Services",
-            "subtitle": "We've simplified our processes to make it easier for investors and stakeholders to engage with the Ministry.",
+            "subtitle": "We've simplified our processes to make it easier for investors and stakeholders to engage with the Institute.",
             "steps": [
                 {
                     "title": "Inquiry",
@@ -125,7 +127,26 @@
         "home": "Back to home",
         "contact": "Contact us",
         "popular": "Popular pages",
-        "ministry": "Ministry of Mines",
+        "ministry": "Geological Institute of Ethiopia",
         "country": "Federal Democratic Republic of Ethiopia"
+    },
+    "petroleum_process": {
+        "steps": "Steps",
+        "step_n": "Step {n}",
+        "documents": "Documents",
+        "steps_count": "{count, plural, one {# step} other {# steps}}",
+        "documents_count": "{count, plural, one {# document} other {# documents}}",
+        "overview_alt": "Overview of the application process"
+    },
+    "document_viewer": {
+        "download": "Download",
+        "open_new_tab": "Open in new tab",
+        "cannot_preview": "This file can't be shown here. Download it to open it.",
+        "document": "Document",
+        "close": "Close",
+        "view": "View",
+        "view_document": "View {name}",
+        "show_more": "Show {count} more",
+        "show_fewer": "Show fewer"
     }
 }

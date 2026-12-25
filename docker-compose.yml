@@ -1,12 +1,12 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: mom_postgres
+    container_name: gie_postgres
     restart: always
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-root}
-      POSTGRES_DB: ${DB_NAME:-mom_website}
+      POSTGRES_DB: ${DB_NAME:-gie_portal}
       TZ: UTC
     ports:
       - "5432:5432"
@@ -17,14 +17,14 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: mom_backend
+    container_name: gie_backend
     restart: always
     environment:
       - DB_HOST=db
       - DB_PORT=5432
       - DB_USER=${DB_USER:-postgres}
       - DB_PASSWORD=${DB_PASSWORD:-root}
-      - DB_NAME=${DB_NAME:-mom_website}
+      - DB_NAME=${DB_NAME:-gie_portal}
       - PORT=4000
       - JWT_SECRET=${JWT_SECRET}
       - FRONTEND_URL=https://www.mom.gov.et
@@ -45,7 +45,7 @@ services:
         - NEXT_PUBLIC_BASE_URL=https://www.mom.gov.et/api
         - NEXT_PUBLIC_BASE=https://www.mom.gov.et
         - NEXT_PUBLIC_TIMEZONE=Africa/Addis_Ababa
-    container_name: mom_frontend
+    container_name: gie_frontend
     restart: always
     environment:
       - NEXT_PUBLIC_BASE_URL=https://www.mom.gov.et/api
@@ -62,7 +62,7 @@ services:
 
   nginx:
     image: nginx:stable-alpine
-    container_name: mom_nginx
+    container_name: gie_nginx
     restart: always
     ports:
       - "80:80"
@@ -80,7 +80,7 @@ services:
 
   certbot:
     image: certbot/certbot:latest
-    container_name: mom_certbot
+    container_name: gie_certbot
     environment:
       - CERTBOT_EMAIL=${CERTBOT_EMAIL}
       - CERTBOT_DOMAIN=www.mom.gov.et

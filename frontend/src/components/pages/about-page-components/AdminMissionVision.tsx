@@ -160,7 +160,7 @@ export default function AdminMissionVision() {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center rounded-xl border border-[#E6E8EC] bg-white py-24">
-                <Loader2 className="h-6 w-6 animate-spin text-[#8C6A0A]" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#9A6B1F]" />
             </div>
         );
     }
@@ -204,7 +204,7 @@ export default function AdminMissionVision() {
                                 layout="icon"
                                 removable={false}
                             />
-                            <h2 className="text-lg font-bold text-[#0B2A40]">{label}</h2>
+                            <h2 className="text-lg font-bold text-[#1C1F3F]">{label}</h2>
                         </div>
                         <Textarea
                             aria-label={label}
@@ -229,10 +229,10 @@ export default function AdminMissionVision() {
                         removable={false}
                     />
                     <div className="min-w-[200px] flex-1">
-                        <h2 className="text-lg font-bold text-[#0B2A40]">Core values</h2>
+                        <h2 className="text-lg font-bold text-[#1C1F3F]">Core values</h2>
                         <p className="text-[13px] text-[#5B6672]">Pick a value to edit. Drag the chips to change the order.</p>
                     </div>
-                    <Button onClick={addValue} className="ml-auto bg-[#8C6A0A] text-white hover:bg-[#6B5108]">
+                    <Button onClick={addValue} className="ml-auto bg-[#9A6B1F] text-white hover:bg-[#7A5418]">
                         <Plus className="mr-1 h-4 w-4" /> Add value
                     </Button>
                 </div>
@@ -258,12 +258,12 @@ export default function AdminMissionVision() {
                                     type="button"
                                     onClick={() => setOpenKey(v.key)}
                                     aria-pressed={on}
-                                    className={`flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-sm font-bold text-[#0B2A40] ${
-                                        on ? "border-2 border-[#8C6A0A] bg-[#FBF6E6]" : "border border-[#D5D9DF] bg-white hover:bg-[#F7F8FA]"
+                                    className={`flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-sm font-bold text-[#1C1F3F] ${
+                                        on ? "border-2 border-[#9A6B1F] bg-[#FAF3E3]" : "border border-[#D5D9DF] bg-white hover:bg-[#F7F8FA]"
                                     }`}
                                 >
                                     <GripVertical className="h-4 w-4 cursor-grab text-[#9AA3AD]" aria-hidden />
-                                    <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#0B2A40] text-xs font-extrabold text-white">
+                                    <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#1C1F3F] text-xs font-extrabold text-white">
                                         {i + 1}
                                     </span>
                                     {v.name || "New value"}
@@ -275,7 +275,7 @@ export default function AdminMissionVision() {
                         <button
                             type="button"
                             onClick={addValue}
-                            className="rounded-full border-[1.5px] border-dashed border-[#D5D9DF] bg-white px-3.5 py-1.5 text-sm font-extrabold text-[#8C6A0A] hover:bg-[#FBF6E6]"
+                            className="rounded-full border-[1.5px] border-dashed border-[#D5D9DF] bg-white px-3.5 py-1.5 text-sm font-extrabold text-[#9A6B1F] hover:bg-[#FAF3E3]"
                         >
                             + Add
                         </button>
@@ -297,7 +297,7 @@ export default function AdminMissionVision() {
                                         value={current.name}
                                         placeholder="e.g. Integrity"
                                         onChange={(e) => setValue(current.key, { name: e.target.value })}
-                                        className="font-bold text-[#0B2A40]"
+                                        className="font-bold text-[#1C1F3F]"
                                     />
                                 </div>
                             </div>
@@ -339,11 +339,11 @@ export default function AdminMissionVision() {
                         <div className="min-w-0 flex-[1_1_260px]">
                             <div className="mb-2 text-xs font-extrabold tracking-wide text-[#5B6672]">ON THE PUBLIC PAGE</div>
                             <div className="flex gap-3.5 rounded-xl border border-[#E6E8EC] bg-[#FAFBFC] p-4">
-                                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-[#FBF6E6] text-[#8C6A0A]">
+                                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-[#FAF3E3] text-[#9A6B1F]">
                                     {createElement(iconFor(current.icon), { className: "h-5 w-5" })}
                                 </span>
                                 <span className="min-w-0">
-                                    <strong className="block text-base text-[#0B2A40]">{current.name || "Value name"}</strong>
+                                    <strong className="block text-base text-[#1C1F3F]">{current.name || "Value name"}</strong>
                                     <span className="mt-1.5 block whitespace-pre-line text-sm leading-relaxed text-[#3D4752]">
                                         {current.text || "What it means…"}
                                     </span>
@@ -357,7 +357,7 @@ export default function AdminMissionVision() {
             </section>
 
             {/* Save bar */}
-            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E8EC] bg-white px-5 py-3 shadow-[0_-4px_16px_rgba(11,42,64,.06)]">
+            <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E8EC] bg-white px-5 py-3 shadow-[0_-4px_16px_rgba(28,31,63,.06)]">
                 <span className="text-sm">
                     {changes.length ? (
                         <>
@@ -374,7 +374,7 @@ export default function AdminMissionVision() {
                     <Button variant="outline" onClick={() => setForm(saved)} disabled={!changes.length || saving}>
                         Discard
                     </Button>
-                    <Button onClick={save} disabled={!changes.length || saving} className="bg-[#8C6A0A] text-white hover:bg-[#6B5108]">
+                    <Button onClick={save} disabled={!changes.length || saving} className="bg-[#9A6B1F] text-white hover:bg-[#7A5418]">
                         {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
                         Save
                     </Button>

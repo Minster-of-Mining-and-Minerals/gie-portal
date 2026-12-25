@@ -60,7 +60,7 @@ const InvestigatingInEthiopiaPage = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                         <div className="space-y-8">
                             <div>
-                                <h2 className="text-3xl font-bold text-teal-900 mb-6 relative inline-block">
+                                <h2 className="text-3xl font-bold text-earth-dark mb-6 relative inline-block">
                                     {headline?.title}
                                     <span className="absolute -bottom-2 left-0 w-20 h-1 bg-golden-dark rounded-full"></span>
                                 </h2>
@@ -125,7 +125,7 @@ const InvestigatingInEthiopiaPage = () => {
                             </div>
 
                             {strategicPillars.map((pillar, idx) => (
-                                <div key={idx} className="p-8 bg-[#073954] text-white rounded-3xl shadow-lg">
+                                <div key={idx} className="p-8 bg-[#232A5E] text-white rounded-3xl shadow-lg">
                                     <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
                                         <DynamicIcon name={pillar.icon || "Leaf"} className="text-golden-light w-6 h-6" />
                                         {pillar.title}
@@ -179,7 +179,7 @@ const InvestigatingInEthiopiaPage = () => {
                 {actions.length > 0 ? (
                     <div className="space-y-6">
                         {actions.map((cta, idx) => (
-                            <div key={idx} className="max-w-7xl mx-auto p-12 bg-[#073954] rounded-[3rem] shadow-xl relative overflow-hidden group">
+                            <div key={idx} className="max-w-7xl mx-auto p-12 bg-[#232A5E] rounded-[3rem] shadow-xl relative overflow-hidden group">
                                 <div className="absolute top-0 right-0 w-64 h-64 bg-golden-dark/10 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-110 transition-transform duration-700"></div>
                                 <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                                     <div className="text-white text-center md:text-left">

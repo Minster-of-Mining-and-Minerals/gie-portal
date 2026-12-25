@@ -245,7 +245,7 @@ export function NewsMediaField({
                 <span className="text-xs text-gray-500">Images are cropped to 16:9</span>
             </div>
 
-            <div className="relative flex flex-col items-center justify-center rounded-md border border-dashed border-[#B1C9E3] p-3 hover:bg-gray-50">
+            <div className="relative flex flex-col items-center justify-center rounded-md border border-dashed border-[#C3C7E6] p-3 hover:bg-gray-50">
                 <input
                     id={inputId}
                     type="file"
@@ -324,7 +324,7 @@ export function NewsMediaField({
                                                         {loadingId === item.attachment_id ? (
                                                             <Loader2 className="h-4 w-4 animate-spin" />
                                                         ) : (
-                                                            <Crop className="h-4 w-4 text-[#094C81]" />
+                                                            <Crop className="h-4 w-4 text-[#2E3679]" />
                                                         )}
                                                     </Button>
                                                 </>
@@ -372,7 +372,7 @@ export function NewsMediaField({
                             type="button"
                             onClick={confirmCrop}
                             disabled={busy || !area}
-                            className="bg-[#094C81] hover:bg-[#073954]"
+                            className="bg-[#2E3679] hover:bg-[#232A5E]"
                         >
                             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             {job?.replaceId ? "Save crop" : "Crop & upload"}

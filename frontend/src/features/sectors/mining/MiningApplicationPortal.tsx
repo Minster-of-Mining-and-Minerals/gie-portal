@@ -49,7 +49,7 @@ export const HeroSlider = ({ attachments }: { attachments: any[] }) => {
                         />
 
                         {/* GRADIENT OVERLAY */}
-                        <div className='absolute inset-0 bg-gradient-to-t from-[#073954]/80 via-[#073954]/30 to-transparent' />
+                        <div className='absolute inset-0 bg-gradient-to-t from-[#232A5E]/80 via-[#232A5E]/30 to-transparent' />
 
                         {/* TEXT OVERLAY */}
                         <div className='absolute bottom-8 left-8 right-8 z-10'>
@@ -78,14 +78,14 @@ export const HeroSlider = ({ attachments }: { attachments: any[] }) => {
                         onClick={prevSlide}
                         className='absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow-lg transition-all z-20 opacity-0 group-hover:opacity-100'
                     >
-                        <ChevronLeft className='w-5 h-5 text-[#073954]' />
+                        <ChevronLeft className='w-5 h-5 text-[#232A5E]' />
                     </button>
 
                     <button
                         onClick={nextSlide}
                         className='absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow-lg transition-all z-20 opacity-0 group-hover:opacity-100'
                     >
-                        <ChevronRight className='w-5 h-5 text-[#073954]' />
+                        <ChevronRight className='w-5 h-5 text-[#232A5E]' />
                     </button>
 
                     {/* Dots Indicator */}
@@ -157,7 +157,7 @@ export const MiningApplicationPortalView = ({ process }: { process: MiningApplic
                 {process.application_types && process.application_types.length > 0 && (
                     <div className='mb-24'>
                         <div className='text-center mb-16'>
-                            <h2 className='text-3xl font-bold text-[#073954] mb-4'>
+                            <h2 className='text-3xl font-bold text-[#232A5E] mb-4'>
                                 Available Application Types
                             </h2>
                             <p className='text-gray-500 max-w-2xl mx-auto'>
@@ -180,7 +180,7 @@ export const MiningApplicationPortalView = ({ process }: { process: MiningApplic
 export const PortalIntro = ({ process }: { process: Pick<MiningApplicationProcess, "title" | "description" | "objectives"> }) => (
     <div className='flex flex-col justify-center'>
         <div className='mb-8'>
-            <h1 className='text-4xl md:text-5xl font-extrabold text-[#073954] mb-6 leading-tight'>
+            <h1 className='text-4xl md:text-5xl font-extrabold text-[#232A5E] mb-6 leading-tight'>
                 {process.title}
             </h1>
             <div className='text-lg text-gray-600 leading-relaxed space-y-4' dangerouslySetInnerHTML={{ __html: process.description || "" }} />
@@ -204,7 +204,7 @@ export const ApplicationTypeCard = ({ type }: { type: MiningApplicationType }) =
     <div
         className='group flex flex-col bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2'
     >
-        <div className='h-3' style={{ backgroundColor: type.color || '#094C81' }} />
+        <div className='h-3' style={{ backgroundColor: type.color || '#2E3679' }} />
         <div className='p-8 flex-grow flex flex-col'>
             <div className='flex items-center gap-4 mb-6'>
                 <div

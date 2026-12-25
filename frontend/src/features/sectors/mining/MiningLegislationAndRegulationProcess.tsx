@@ -1,9 +1,11 @@
 "use client";
+import { useState } from "react";
 import * as LucideIcons from "lucide-react";
-import { CheckCircle, Download, FileText, Scale } from "lucide-react";
+import { CheckCircle, Eye, FileText, Scale } from "lucide-react";
 import { useGetMiningRegulationProcessesQuery } from "@/redux/api/miningRegulationProcessApi";
-import { getFileUrl, getImageUrl } from "@/utils/fileUrl";
+import { getImageUrl } from "@/utils/fileUrl";
 import PublicEmptyState from "@/components/common/PublicEmptyState";
+import DocumentViewerDialog from "@/components/common/DocumentViewerDialog";
 import { ResourcePageSkeleton } from "@/components/skeletons";
 import { useTranslations } from "next-intl";
 import { documentDisplayName } from "@/utils/documentName";
@@ -12,7 +14,7 @@ import type { MiningFramework, MiningGuideline, MiningRegulationProcess, MiningS
 // Helper function for formatting bytes
 
 const DynamicIcon = ({ name, className }: { name: string; className?: string }) => {
-    const IconComponent = (LucideIcons as any)[name];
+    const IconComponent = (LucideIcons as unknown as Record<string, React.ComponentType<{ className?: string }> | undefined>)[name];
     if (!IconComponent) return <FileText className={className} />;
     return <IconComponent className={className} />;
 };
@@ -195,9 +197,9 @@ export const RegulationServiceGroup = ({ service }: { service: MiningService }) 
                             <div
                                 className="px-3 py-1 rounded-full text-xs font-bold tracking-wide border shadow-sm"
                                 style={{
-                                    backgroundColor: `${card.sub_title_color || '#094C81'}15`,
-                                    color: card.sub_title_color || '#094C81',
-                                    borderColor: `${card.sub_title_color || '#094C81'}30`
+                                    backgroundColor: `${card.sub_title_color || '#2E3679'}15`,
+                                    color: card.sub_title_color || '#2E3679',
+                                    borderColor: `${card.sub_title_color || '#2E3679'}30`
                                 }}
                             >
                                 {card.sub_title}
@@ -279,51 +281,73 @@ export const RegulationGuideline = ({ guideline }: { guideline: MiningGuideline 
         {/* Attachments - Now using same UI as top section */}
         {guideline.attachments && guideline.attachments.length > 0 && (
             <div className="mt-6 pt-6 border-t border-gray-100">
-                <div className="space-y-3 max-h-96 overflow-y-auto pr-1 custom-scrollbar">
-                    {guideline.attachments.slice(0, 5).map((attachment, idx) => {
-                        const filePath =
-                            attachment?.attachment?.file_path ||
-                            attachment?.attachment?.file_url;
-                        const ext = (attachment.attachment?.file_name || filePath || "").split(".").pop();
-                        return (
-                            <a
-                                key={attachment.mining_guideline_attachment_id || idx}
-                                href={filePath ? getFileUrl(filePath) : "#"}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group flex items-start justify-between p-3 rounded-xl hover:bg-gray-100 transition-all border border-gray-100 hover:border-golden-dark20"
-                            >
-                                <div className="space-y-1 flex-1">
-                                    <span className="text-sm font-semibold text-gray-800 group-hover:text-golden-dark transition-colors block">
-                                        {documentDisplayName(attachment.label, attachment.attachment?.file_name)}
-                                    </span>
-                                    {ext && (
-                                        <span className="text-[10px] text-gray-400 uppercase font-bold">{ext}</span>
-                                    )}
-                                </div>
-                                <div className="flex-shrink-0 ml-3 p-2 rounded-lg bg-gray-100 group-hover:bg-golden-dark text-gray-500 group-hover:text-white transition-all duration-300">
-                                    <Download className="w-4 h-4" />
-                                </div>
-                            </a>
-                        );
-                    })}
-                </div>
-                {guideline.attachments.length > 5 && (
-                    <div className="mt-3 text-center">
-                        <button
-                            onClick={() => {
-                                // You can implement a "View All" modal or expand functionality here
-                                console.log("View all attachments");
-                            }}
-                            className="text-xs text-golden-dark hover:text-golden-darker font-medium transition-colors"
-                        >
-                            + {guideline.attachments.length - 5} more attachments
-                        </button>
-                    </div>
-                )}
+                <GuidelineDocuments attachments={guideline.attachments} />
             </div>
         )}
     </div>
 );
+
+type GuidelineAttachment = NonNullable<MiningGuideline["attachments"]>[number];
+
+/** A guideline's documents: the first five, then the rest on request. Each opens in a viewer on the page. */
+function GuidelineDocuments({ attachments }: { attachments: GuidelineAttachment[] }) {
+    const t = useTranslations("document_viewer");
+    const [showAll, setShowAll] = useState(false);
+    const shown = showAll ? attachments : attachments.slice(0, 5);
+    return (
+        <>
+            <div className="space-y-3 max-h-96 overflow-y-auto pr-1 custom-scrollbar">
+                {shown.map((attachment, idx) => (
+                    <GuidelineDocumentRow key={attachment.mining_guideline_attachment_id || idx} attachment={attachment} />
+                ))}
+            </div>
+            {attachments.length > 5 && (
+                <div className="mt-3 text-center">
+                    <button
+                        type="button"
+                        onClick={() => setShowAll((v) => !v)}
+                        className="text-xs text-golden-dark hover:underline font-medium transition-colors"
+                    >
+                        {showAll ? t("show_fewer") : t("show_more", { count: attachments.length - 5 })}
+                    </button>
+                </div>
+            )}
+        </>
+    );
+}
+
+function GuidelineDocumentRow({ attachment }: { attachment: GuidelineAttachment }) {
+    const t = useTranslations("document_viewer");
+    const [open, setOpen] = useState(false);
+    const file = attachment.attachment;
+    const filePath = file?.file_path || (file as { file_url?: string } | undefined)?.file_url;
+    const ext = (file?.file_name || filePath || "").split(".").pop();
+    const name = documentDisplayName(attachment.label, file?.file_name);
+    return (
+        <>
+            <button
+                type="button"
+                disabled={!filePath}
+                onClick={() => setOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={t("view_document", { name })}
+                className="group flex w-full items-start justify-between p-3 rounded-xl text-left hover:bg-golden-dark10 transition-all border border-gray-100 hover:border-golden-dark20 focus-visible:outline-none focus-visible:border-golden-dark disabled:cursor-default"
+            >
+                <div className="space-y-1 flex-1">
+                    <span className="text-sm font-semibold text-gray-800 group-hover:text-golden-dark transition-colors block">{name}</span>
+                    {ext && <span className="text-[10px] text-gray-400 uppercase font-bold">{ext}</span>}
+                </div>
+                {filePath && (
+                    <div className="flex-shrink-0 ml-3 p-2 rounded-lg bg-golden-dark10 text-golden-dark group-hover:bg-golden-dark group-hover:text-white transition-all duration-300">
+                        <Eye className="w-4 h-4" aria-hidden />
+                    </div>
+                )}
+            </button>
+            {filePath && (
+                <DocumentViewerDialog open={open} onOpenChange={setOpen} name={name} attachment={{ ...file, file_path: filePath }} />
+            )}
+        </>
+    );
+}
 
 export default MiningLegislationAndRegulationProcess;

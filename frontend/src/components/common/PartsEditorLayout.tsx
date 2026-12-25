@@ -94,11 +94,11 @@ export function PartsEditorLayout({
                 type="button"
                 onClick={() => select(key)}
                 aria-current={active ? "true" : undefined}
-                className={`flex w-full min-w-0 items-center justify-between gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] ${
+                className={`flex w-full min-w-0 items-center justify-between gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] ${
                     sub ? "min-h-9 px-3 text-sm" : "min-h-11 px-3 text-sm font-bold"
                 } ${
                     active
-                        ? "bg-[#FBF6E6] text-[#6B5108] shadow-[inset_3px_0_0_#8C6A0A]"
+                        ? "bg-[#FAF3E3] text-[#7A5418] shadow-[inset_3px_0_0_#9A6B1F]"
                         : sub
                           ? "text-gray-600 hover:bg-gray-50"
                           : "text-gray-900 hover:bg-gray-50"
@@ -133,8 +133,8 @@ export function PartsEditorLayout({
                         type="button"
                         aria-pressed={whole === value}
                         onClick={() => setWhole(value as boolean)}
-                        className={`min-h-9 rounded-full px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] ${
-                            whole === value ? "border-2 border-[#8C6A0A] bg-[#FBF6E6] text-[#6B5108]" : "border border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
+                        className={`min-h-9 rounded-full px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] ${
+                            whole === value ? "border-2 border-[#9A6B1F] bg-[#FAF3E3] text-[#7A5418]" : "border border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
                         }`}
                     >
                         {label as string}
@@ -146,7 +146,7 @@ export function PartsEditorLayout({
                     <ScaledPreview width={wholePreview.width}>{wholePreview.node}</ScaledPreview>
                 ) : (
                     // The gold frame marks the part being edited; padding keeps it off the content.
-                    <div className="rounded-xl border-[3px] border-[#8C6A0A] bg-white p-3">
+                    <div className="rounded-xl border-[3px] border-[#9A6B1F] bg-white p-3">
                         <ScaledPreview width={partPreview.width}>{partPreview.node}</ScaledPreview>
                     </div>
                 )}
@@ -158,13 +158,13 @@ export function PartsEditorLayout({
         <div className="w-full space-y-5 py-2">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0">
-                    <h1 className="text-2xl font-bold text-[#0B2A40]">{heading}</h1>
+                    <h1 className="text-2xl font-bold text-[#1C1F3F]">{heading}</h1>
                     {subtitle && <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>}
                 </div>
                 <button
                     type="button"
                     onClick={leave}
-                    className="inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-sm font-bold text-[#8C6A0A] hover:text-[#6B5108] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+                    className="inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-sm font-bold text-[#9A6B1F] hover:text-[#7A5418] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
                 >
                     <ChevronLeft className="h-4 w-4" aria-hidden /> Back to list
                 </button>
@@ -188,7 +188,7 @@ export function PartsEditorLayout({
                                                 <button
                                                     type="button"
                                                     onClick={group.onAdd}
-                                                    className="flex min-h-9 w-full items-center gap-1.5 rounded-lg px-3 text-left text-sm font-semibold text-[#8C6A0A] hover:bg-[#FBF6E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+                                                    className="flex min-h-9 w-full items-center gap-1.5 rounded-lg px-3 text-left text-sm font-semibold text-[#9A6B1F] hover:bg-[#FAF3E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
                                                 >
                                                     <Plus className="h-3.5 w-3.5" aria-hidden /> {group.addLabel ?? "Add"}
                                                 </button>
@@ -205,7 +205,7 @@ export function PartsEditorLayout({
                     {/* Form for the chosen part */}
                     <section aria-label={partTitle} className="rounded-xl border border-gray-200 bg-white p-4">
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-lg font-bold text-[#0B2A40]">{partTitle}</h2>
+                            <h2 className="text-lg font-bold text-[#1C1F3F]">{partTitle}</h2>
                             <Button type="button" variant="outline" size="sm" className="lg:hidden" onClick={() => setPhonePreview(true)}>
                                 <Eye className="mr-1 h-4 w-4" aria-hidden /> Preview
                             </Button>
@@ -221,15 +221,15 @@ export function PartsEditorLayout({
             </div>
 
             {/* Save bar */}
-            <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2CF8C] bg-[#FBF6E6] px-4 py-3 shadow-[0_-4px_12px_rgba(11,42,64,0.06)]">
-                <span className="text-sm text-[#6B5108]" aria-live="polite">
+            <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E8CC96] bg-[#FAF3E3] px-4 py-3 shadow-[0_-4px_12px_rgba(28,31,63,0.06)]">
+                <span className="text-sm text-[#7A5418]" aria-live="polite">
                     {dirty ? <strong>Unsaved changes</strong> : "No changes yet"}
                 </span>
                 <span className="flex gap-2">
                     <Button type="button" variant="outline" onClick={leave} disabled={saving}>
                         Cancel
                     </Button>
-                    <Button type="button" onClick={onSave} disabled={saving || !dirty} className="bg-[#8C6A0A] text-white hover:bg-[#6B5108]">
+                    <Button type="button" onClick={onSave} disabled={saving || !dirty} className="bg-[#9A6B1F] text-white hover:bg-[#7A5418]">
                         {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden /> : <Save className="mr-1 h-4 w-4" aria-hidden />}
                         {saving ? "Saving…" : saveLabel}
                     </Button>
@@ -264,7 +264,7 @@ export function AddRowButton({ onClick, children }: { onClick: () => void; child
         <button
             type="button"
             onClick={onClick}
-            className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-[#E2CF8C] text-sm font-bold text-[#6B5108] hover:bg-[#FBF6E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+            className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-[#E8CC96] text-sm font-bold text-[#7A5418] hover:bg-[#FAF3E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
         >
             <Plus className="h-4 w-4" aria-hidden /> {children}
         </button>

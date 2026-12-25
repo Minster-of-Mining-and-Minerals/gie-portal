@@ -50,7 +50,7 @@ const GeothermalResourcesPage = () => {
             status: "Early Exploration",
             capacity: "Direct Use & Power Potential",
             description: "Hypersaline thermal systems with high enthalpy potential in the Danakil Depression.",
-            color: "bg-teal-100 text-teal-700",
+            color: "bg-earth-light text-earth",
             icon: Globe,
         },
         {
@@ -170,7 +170,7 @@ const GeothermalResourcesPage = () => {
                                         National Targets
                                     </h3>
                                     <p className="text-gray-700 mb-4">
-                                        The Ministry of Mines and Petroleum is committed to integrating 2,500 MW of geothermal capacity 
+                                        The Geological Institute of Ethiopia is committed to integrating 2,500 MW of geothermal capacity 
                                         into the national grid by 2030, reducing dependency on seasonal hydro resources.
                                     </p>
                                     <div className="flex flex-wrap gap-2">
@@ -253,7 +253,7 @@ const GeothermalResourcesPage = () => {
                     {activeTab === "investment" && (
                         <div className="bg-gradient-to-br from-golden-dark/5 to-white rounded-2xl shadow-lg p-8 border border-golden-dark/10">
                             <h2 className="text-2xl font-bold text-gray-900 mb-6">Ready for Investment</h2>
-                            <p className="text-gray-700 mb-8">The Ministry has identified several targets with mature data packages ready for private-public partnerships or independent power producing (IPP) agreements.</p>
+                            <p className="text-gray-700 mb-8">The Institute has identified several targets with mature data packages ready for private-public partnerships or independent power producing (IPP) agreements.</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
                                 {[
                                     "Stable Policy Framework",

@@ -4,7 +4,7 @@ const { Client } = require("pg");
 const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, "../.env") });
 
-const TEST_DB = "mom_website_migration_test";
+const TEST_DB = "gie_portal_migration_test";
 
 async function main() {
   const admin = new Client({

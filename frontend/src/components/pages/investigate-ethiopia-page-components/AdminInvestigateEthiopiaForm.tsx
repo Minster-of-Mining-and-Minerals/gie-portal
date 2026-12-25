@@ -97,7 +97,7 @@ export default function AdminInvestigateEthiopiaForm() {
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div className="flex flex-col gap-1">
-                    <h1 className="text-2xl font-bold text-[#073954]">Investigate Ethiopia CMS</h1>
+                    <h1 className="text-2xl font-bold text-[#232A5E]">Investigate Ethiopia CMS</h1>
                     <p className="text-gray-500 text-lg">
                         Manage all contents for the Investigate Ethiopia public page.
                     </p>

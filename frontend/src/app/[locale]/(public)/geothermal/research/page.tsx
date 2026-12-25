@@ -25,7 +25,7 @@ const GeothermalResearchPage = () => {
                             <div className="space-y-4">
                                 {[
                                     { title: "Stratigraphy & Heat Source Identification in Tendaho Graben", date: "Jan 2024", author: "GIE/UNU", tag: "Geology" },
-                                    { title: "Geochemical Signatures of Thermal Waters in Southern Rift Valley", date: "Nov 2023", author: "Ministry Research Team", tag: "Geochem" },
+                                    { title: "Geochemical Signatures of Thermal Waters in Southern Rift Valley", date: "Nov 2023", author: "GIE Research Team", tag: "Geochem" },
                                     { title: "Seismic Tomography for Geothermal Reservoir Imaging at Corbetti", date: "Aug 2023", author: "International Collaboration", tag: "Geophysics" },
                                 ].map((doc, i) => (
                                     <div key={i} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all flex justify-between items-center group">
@@ -106,7 +106,7 @@ const GeothermalResearchPage = () => {
                 <div className="text-center p-12 bg-gray-100/50 rounded-3xl border border-dashed border-gray-300">
                     <p className="text-gray-500 font-medium mb-4 italic">"Fostering knowledge is the first step to energy independence."</p>
                     <div className="flex justify-center gap-4">
-                        <span className="text-xs text-gray-400">© 2024 Ministry Research Dept.</span>
+                        <span className="text-xs text-gray-400">© 2024 GIE Research Dept.</span>
                         <span className="text-xs text-gray-400 hover:text-golden-dark cursor-pointer flex items-center gap-1">Open Data License <ExternalLink className="w-3 h-3" /></span>
                     </div>
                 </div>

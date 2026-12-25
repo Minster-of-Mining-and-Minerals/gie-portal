@@ -117,7 +117,7 @@ export default function UserList() {
             header: "Name",
             cell: ({ row }) => (
                 <div className="flex flex-col">
-                    <span className="font-medium text-[#094C81]">{row.getValue("full_name")}</span>
+                    <span className="font-medium text-[#2E3679]">{row.getValue("full_name")}</span>
                     <span className="text-xs text-gray-500">{row.original.email}</span>
                 </div>
             ),
@@ -131,7 +131,7 @@ export default function UserList() {
                     <div className="flex flex-wrap gap-1 max-w-[200px]">
                         {roles.length > 0 ? (
                             roles.map((role) => (
-                                <Badge key={role.role_id} variant="secondary" className="text-[10px] px-1 h-5 bg-[#094C81]/10 text-[#094C81] border-none">
+                                <Badge key={role.role_id} variant="secondary" className="text-[10px] px-1 h-5 bg-[#2E3679]/10 text-[#2E3679] border-none">
                                     {role.name}
                                 </Badge>
                             ))
@@ -186,7 +186,7 @@ export default function UserList() {
                             title="Edit User"
                             onClick={() => router.push(`/admin/users/edit/${id}`)}
                         >
-                            <Edit className="h-4 w-4 text-[#094C81]" />
+                            <Edit className="h-4 w-4 text-[#2E3679]" />
                         </Button>
                         <Button
                             variant="ghost"

@@ -99,7 +99,7 @@ export default function MiningRegulationProcessList() {
             accessorKey: "title",
             header: "Title",
             cell: ({ row }) => (
-                <div className="font-medium text-[#094C81]">{row.original.title}</div>
+                <div className="font-medium text-[#2E3679]">{row.original.title}</div>
             ),
         },
         {
@@ -185,7 +185,7 @@ export default function MiningRegulationProcessList() {
                                 title="Edit"
                                 onClick={() => router.push(`/admin/sectors/mining/regulation-processes/create?id=${id}`)}
                             >
-                                <Edit className="h-4 w-4 text-[#094C81]" />
+                                <Edit className="h-4 w-4 text-[#2E3679]" />
                             </Button>
                         </ComponentGuard>
                         <ComponentGuard anyPermissions={["MINING_REGULATION_PROCESSES:DELETE"]}>

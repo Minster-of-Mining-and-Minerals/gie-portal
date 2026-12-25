@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { cleanRichText } from "@/utils/richText";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -54,8 +55,8 @@ export default function VacancyForm({
       setPositions(
         initialData.positions != null ? String(initialData.positions) : "",
       );
-      setDescription(initialData.description || "");
-      setRequirements(initialData.requirements || "");
+      setDescription(cleanRichText(initialData.description || ""));
+      setRequirements(cleanRichText(initialData.requirements || ""));
       setPublishedDate(initialData.published_date?.split("T")[0] || "");
       setApplicationDeadline(
         initialData.application_deadline?.split("T")[0] || "",

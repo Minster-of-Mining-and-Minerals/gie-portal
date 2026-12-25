@@ -62,7 +62,7 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
           {title && description && (
             <div>
               {title && (
-                <h1 className="text-xl font-semibold text-[#073954]">
+                <h1 className="text-xl font-semibold text-[#232A5E]">
                   {title}
                 </h1>
               )}
@@ -157,7 +157,7 @@ export const TableLayout: React.FC<PageLayoutProps> = ({
         <div className="bg-white">
           {isLoading ? (
             <div className="flex justify-center py-16" role="status" aria-label="Loading">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#8C6A0A] border-t-transparent" />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#9A6B1F] border-t-transparent" />
             </div>
           ) : (
             children

@@ -14,8 +14,7 @@ const TenderAndVacanciesPage = () => {
       </h1>
 
       <p className="text-gray-600 mb-6 max-w-2xl">
-        Browse the latest tenders and job vacancies from the Ministry of
-        Mines and Petroleum.
+        Browse the latest tenders and job vacancies from the Geological Institute of Ethiopia.
       </p>
 
       <div className="flex gap-2 mb-8 overflow-x-auto whitespace-nowrap hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">

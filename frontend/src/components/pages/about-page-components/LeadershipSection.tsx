@@ -35,7 +35,7 @@ export default function LeadershipSection() {
     return (
         <div className="min-h-screen bg-gray-200 py-12 md:px-4 space-y-4">
             <div className="max-w-7xl mx-auto text-center">
-                <h1 className="md:text-4xl text-2xl mb-10 font-bold text-teal-900">
+                <h1 className="md:text-4xl text-2xl mb-10 font-bold text-earth-dark">
                     <span className="text-golden-dark">Minister</span> of Mines
                 </h1>
                 {/* <p className="text-gray-600 mt-2">

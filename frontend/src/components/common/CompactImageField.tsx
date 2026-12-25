@@ -59,7 +59,7 @@ export function CompactImageField({
     const radius = shape === "circle" ? "rounded-full" : "rounded-lg";
     const thumb = (
         <div
-            className={`${radius} relative flex flex-none items-center justify-center overflow-hidden border border-[#E6E8EC] bg-[#FBF6E6] text-[#8C6A0A]`}
+            className={`${radius} relative flex flex-none items-center justify-center overflow-hidden border border-[#E6E8EC] bg-[#FAF3E3] text-[#9A6B1F]`}
             style={{ width: size, height: size }}
         >
             {isLoading ? (
@@ -75,7 +75,7 @@ export function CompactImageField({
 
     const actions = (
         <div className="flex gap-3 text-[13px] font-bold">
-            <label htmlFor={inputId} className="cursor-pointer text-[#8C6A0A] hover:text-[#6B5108]">
+            <label htmlFor={inputId} className="cursor-pointer text-[#9A6B1F] hover:text-[#7A5418]">
                 {previewUrl ? "Replace" : "Upload"}
             </label>
             {previewUrl && removable && (

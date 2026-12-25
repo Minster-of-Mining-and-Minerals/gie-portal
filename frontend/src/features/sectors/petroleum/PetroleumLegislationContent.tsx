@@ -34,7 +34,7 @@ function RegulationCard({ reg, index }: { reg: PetroleumRegulation; index: numbe
         <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
             {/* Header */}
             <div className="flex items-start gap-4 p-6 border-b border-gray-50">
-                <span className="flex-shrink-0 w-9 h-9 rounded-full bg-[#094C81] flex items-center justify-center text-white font-bold text-sm shadow">
+                <span className="flex-shrink-0 w-9 h-9 rounded-full bg-[#2E3679] flex items-center justify-center text-white font-bold text-sm shadow">
                     {index + 1}
                 </span>
                 <div className="flex-1 min-w-0">
@@ -67,7 +67,7 @@ function RegulationCard({ reg, index }: { reg: PetroleumRegulation; index: numbe
                         <ul className="space-y-1.5">
                             {(reg.objectives as string[]).map((o, i) => (
                                 <li key={i} className="flex items-start gap-2 text-gray-700 text-sm">
-                                    <ChevronRight className="w-4 h-4 text-[#094C81] flex-shrink-0 mt-0.5" />
+                                    <ChevronRight className="w-4 h-4 text-[#2E3679] flex-shrink-0 mt-0.5" />
                                     <span>{o}</span>
                                 </li>
                             ))}
@@ -84,7 +84,7 @@ function RegulationCard({ reg, index }: { reg: PetroleumRegulation; index: numbe
                         <ul className="space-y-1.5">
                             {(reg.bullet_points as string[]).map((bp, i) => (
                                 <li key={i} className="flex items-start gap-2 text-gray-700 text-sm">
-                                    <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-[#094C81] mt-2" />
+                                    <span className="flex-shrink-0 w-1.5 h-1.5 rounded-full bg-[#2E3679] mt-2" />
                                     <span>{bp}</span>
                                 </li>
                             ))}
@@ -124,7 +124,7 @@ function DirectivesSection({ directives }: { directives: PetroleumDirective[] })
             {main.length > 0 && (
                 <div className="space-y-4">
                     {main.map((d) => (
-                        <div key={d.petroleum_directive_id} className="bg-[#094C81] text-white rounded-2xl p-6 shadow">
+                        <div key={d.petroleum_directive_id} className="bg-[#2E3679] text-white rounded-2xl p-6 shadow">
                             <h3 className="text-xl font-bold mb-2">{d.title}</h3>
                             {d.description && <p className="text-blue-100 leading-relaxed">{d.description}</p>}
                             {d.action_label && d.action && (
@@ -132,7 +132,7 @@ function DirectivesSection({ directives }: { directives: PetroleumDirective[] })
                                     href={d.action}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 mt-4 bg-white text-[#094C81] font-semibold text-sm px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors"
+                                    className="inline-flex items-center gap-2 mt-4 bg-white text-[#2E3679] font-semibold text-sm px-4 py-2 rounded-lg hover:bg-blue-50 transition-colors"
                                 >
                                     {d.action_label}
                                     <ExternalLink className="w-3.5 h-3.5" />
@@ -158,7 +158,7 @@ function DirectivesSection({ directives }: { directives: PetroleumDirective[] })
                                     href={d.action}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1.5 mt-3 text-[#094C81] font-medium text-sm hover:underline"
+                                    className="inline-flex items-center gap-1.5 mt-3 text-[#2E3679] font-medium text-sm hover:underline"
                                 >
                                     {d.action_label}
                                     <ExternalLink className="w-3.5 h-3.5" />
@@ -178,7 +178,7 @@ function AttachmentsBlock({ attachments }: { attachments: PetroleumRegulationAtt
     return (
         <div className="bg-white rounded-2xl shadow border border-gray-100 overflow-hidden">
             <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#094C81]" />
+                <FileText className="w-5 h-5 text-[#2E3679]" />
                 <h3 className="text-base font-bold text-gray-900">Downloads</h3>
             </div>
             <div className="p-4 space-y-2">
@@ -192,10 +192,10 @@ function AttachmentsBlock({ attachments }: { attachments: PetroleumRegulationAtt
                             rel="noopener noreferrer"
                             className="group flex items-center justify-between p-3 rounded-xl border border-transparent hover:border-blue-100 hover:bg-blue-50 transition-all gap-3"
                         >
-                            <span className="text-sm font-medium text-gray-800 leading-snug group-hover:text-[#094C81]">
+                            <span className="text-sm font-medium text-gray-800 leading-snug group-hover:text-[#2E3679]">
                                 {documentDisplayName(att.label, att.attachment?.file_name ?? att.attachment?.original_name)}
                             </span>
-                            <span className="flex-shrink-0 text-xs font-bold uppercase tracking-wide text-gray-400 group-hover:text-[#094C81]">
+                            <span className="flex-shrink-0 text-xs font-bold uppercase tracking-wide text-gray-400 group-hover:text-[#2E3679]">
                                 {att.attachment?.mime_type?.split("/")[1]?.toUpperCase() || "FILE"}
                             </span>
                         </a>
@@ -234,7 +234,7 @@ export default function PetroleumLegislationContent() {
             {regulations.length > 0 && (
                 <section className="space-y-6">
                     <div className="flex items-center gap-3">
-                        <div className="w-1 h-8 rounded-full bg-[#094C81]" />
+                        <div className="w-1 h-8 rounded-full bg-[#2E3679]" />
                         <h2 className="text-2xl font-bold text-gray-900">Regulations</h2>
                     </div>
                     <div className="grid md:grid-cols-2 gap-6">
@@ -251,7 +251,7 @@ export default function PetroleumLegislationContent() {
             {directives.length > 0 && (
                 <section className="space-y-6">
                     <div className="flex items-center gap-3">
-                        <div className="w-1 h-8 rounded-full bg-[#094C81]" />
+                        <div className="w-1 h-8 rounded-full bg-[#2E3679]" />
                         <h2 className="text-2xl font-bold text-gray-900">Directives</h2>
                     </div>
                     <DirectivesSection

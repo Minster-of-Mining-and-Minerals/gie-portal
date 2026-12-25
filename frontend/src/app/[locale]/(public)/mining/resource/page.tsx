@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useGetResourcesQuery, useRecordResourceAccessMutation } from '@/redux/api/resourceApi';
 import PublicEmptyState from '@/components/common/PublicEmptyState';
+import DocumentViewerDialog from '@/components/common/DocumentViewerDialog';
 import { FolderOpen } from 'lucide-react';
 import { ResourcePageSkeleton } from '@/components/skeletons';
 import { useTranslations } from 'next-intl';
@@ -24,6 +25,9 @@ const ResourcePage = () => {
 
     // Transform API data to match the UI structure
     const resourceCategories = useMemo(() => toResourceCategories(resources), [resources]);
+
+    // The file open in the on-page viewer, if any.
+    const [viewing, setViewing] = useState<ResourceFile | null>(null);
 
     // Handle download with tracking
     const handleDownload = async (file: ResourceFile) => {
@@ -81,9 +85,18 @@ const ResourcePage = () => {
             {/* Categories Grid - With independent heights */}
             <div className='max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 items-start'>
                 {resourceCategories.map((category) => (
-                    <ResourceCategoryCard key={category.id} category={category} onDownload={handleDownload} />
+                    <ResourceCategoryCard key={category.id} category={category} onDownload={handleDownload} onView={setViewing} />
                 ))}
             </div>
+
+            {viewing && (
+                <DocumentViewerDialog
+                    open
+                    onOpenChange={(open) => !open && setViewing(null)}
+                    name={viewing.description || viewing.name}
+                    attachment={{ file_path: viewing.filePath, file_name: viewing.name }}
+                />
+            )}
         </div>
     );
 };

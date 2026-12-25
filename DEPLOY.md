@@ -39,8 +39,8 @@ cd /path/to/website
 
 # 1. Backup live DB (optional but recommended)
 mkdir -p backups/manual
-docker exec -e PGPASSWORD="$DB_PASSWORD" mom_postgres \
-  pg_dump -U postgres -d mom_website --clean --if-exists --no-owner \
+docker exec -e PGPASSWORD="$DB_PASSWORD" gie_postgres \
+  pg_dump -U postgres -d gie_portal --clean --if-exists --no-owner \
   > backups/manual/pre-deploy-$(date +%Y%m%d).sql
 
 # 2. Pull latest code + db snapshot
@@ -97,7 +97,7 @@ To regenerate deploy artifacts from a fresh server export:
 ```bash
 # Place raw server files locally (gitignored):
 #   backend/db-snapshot.sql          (v1 export from server)
-#   backend/server-uploads.tar.gz  (docker cp from mom_backend:/app/uploads)
+#   backend/server-uploads.tar.gz  (docker cp from gie_backend:/app/uploads)
 
 cd backend
 npm run db:upgrade-from-server   # imports v1, migrates, reprocesses, exports v2

@@ -10,52 +10,60 @@
     --card-foreground: 0 0% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 3.9%;
-    --primary: 201 85% 18%;
+    /* GIE logo palette:
+       gold  (the ring)            #D6A352 · bright #E4B454 · text-safe #9A6B1F
+       blue  (the hammer handles)  #2E3679
+       earth (the Ethiopia map)    #785430 · dark #3B2414 */
+    --primary: 234 45% 33%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
+    --secondary: 40 45% 95%;
+    --secondary-foreground: 25 49% 15%;
     --muted: 0 0% 96.1%;
     --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
+    --accent: 40 45% 95%;
+    --accent-foreground: 25 49% 15%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
-    --ring: 45 80% 40%;
+    --ring: 37 66% 36%;
     --radius: 0.625rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --chart-1: 37 62% 58%;
+    --chart-2: 234 45% 33%;
+    --chart-3: 30 43% 33%;
+    --chart-4: 40 83% 66%;
+    --chart-5: 25 49% 15%;
 
-    --sidebar-primary: 201 85% 18%;
+    --sidebar-primary: 234 45% 33%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 201 85% 95%;
-    --sidebar-accent-foreground: 201 85% 18%;
+    --sidebar-accent: 234 45% 95%;
+    --sidebar-accent-foreground: 234 45% 33%;
     --sidebar-border: 0 0% 89.8%;
-    --sidebar-ring: 201 85% 18%;
+    --sidebar-ring: 234 45% 33%;
 
     --sidebar-background: 0 0% 100%;
     /* White */
-    --sidebar-foreground: 201 85% 18%;
-    /* golden colors */
-    --golden-dark: 45, 80%, 40%;
-    --golden-metallic: 43, 85%, 55%, 10%;
-    --golden-soft: 42, 90%, 60%;
-    --golden-classic: 45, 100%, 50%;
-    --golden-dark-hover: 45, 80%, 40%, 90%;
-    --golden-dark-light: 45, 80%, 40%, 50%;
-    --golden-dark-10: 45, 80%, 40%, 5%;
-    --golden-dark-20: 45, 80%, 40%, 20%;
-    --golden-dark-30: 45, 80%, 40%, 30%;
-    --golden-dark-40: 45, 80%, 40%, 40%;
-    --golden-dark-50: 45, 80%, 40%, 50%;
-    --golden-dark-60: 45, 80%, 40%, 60%;
-    --golden-dark-70: 45, 80%, 40%, 70%;
-    --golden-dark-80: 45, 80%, 40%, 80%;
-    --golden-dark-90: 45, 80%, 40%, 90%;
+    --sidebar-foreground: 234 45% 33%;
+    /* golden colors: the logo's ring. golden-dark is the darkest, used for text on white (4.7:1) */
+    --golden-dark: 37, 66%, 36%;
+    --golden-metallic: 37, 62%, 58%, 10%;
+    --golden-soft: 40, 83%, 66%;
+    --golden-classic: 40, 73%, 61%;
+    --golden-dark-hover: 37, 66%, 36%, 90%;
+    --golden-dark-light: 37, 66%, 36%, 50%;
+    --golden-dark-10: 37, 66%, 36%, 5%;
+    --golden-dark-20: 37, 66%, 36%, 20%;
+    --golden-dark-30: 37, 66%, 36%, 30%;
+    --golden-dark-40: 37, 66%, 36%, 40%;
+    --golden-dark-50: 37, 66%, 36%, 50%;
+    --golden-dark-60: 37, 66%, 36%, 60%;
+    --golden-dark-70: 37, 66%, 36%, 70%;
+    --golden-dark-80: 37, 66%, 36%, 80%;
+    --golden-dark-90: 37, 66%, 36%, 90%;
+    /* earth: the logo's Ethiopia map */
+    --earth: 30 43% 33%;
+    --earth-dark: 25 49% 15%;
+    --earth-light: 30 40% 95%;
   }
 
   /* previous bg */
@@ -68,8 +76,8 @@
     --card-foreground: 0 0% 98%;
     --popover: 0 0% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 201 70% 45%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 37 62% 58%;
+    --primary-foreground: 25 49% 15%;
     --secondary: 0 0% 14.9%;
     --secondary-foreground: 0 0% 98%;
     --muted: 0 0% 14.9%;
@@ -80,15 +88,18 @@
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 14.9%;
     --input: 0 0% 14.9%;
-    --ring: 201 70% 45%;
+    --ring: 37 62% 58%;
     --sidebar-background: 0 0% 9%;
     --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 201 70% 45%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 201 50% 20%;
+    --sidebar-primary: 37 62% 58%;
+    --sidebar-primary-foreground: 25 49% 15%;
+    --sidebar-accent: 30 30% 20%;
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 0 0% 14.9%;
-    --sidebar-ring: 201 70% 45%;
+    --sidebar-ring: 37 62% 58%;
+    --earth: 37 62% 58%;
+    --earth-dark: 40 73% 61%;
+    --earth-light: 30 30% 14%;
   }
 }
 

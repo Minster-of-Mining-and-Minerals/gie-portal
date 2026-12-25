@@ -1,49 +1,44 @@
 /** Static SEO copy keyed by public path (without locale prefix). */
 export const PAGE_SEO: Record<string, { title: string; description: string }> = {
   "/": {
-    title: "Ministry of Mines – Ethiopia",
+    title: "Geological Institute of Ethiopia",
     description:
       "Promoting responsible mining and petroleum development in Ethiopia. Explore services, investment opportunities, news, and contact information.",
   },
   "/about": {
-    title: "About the Ministry",
+    title: "About the Institute",
     description:
-      "Learn about the Ministry of Mines, its leadership, mission, vision, and role in regulating Ethiopia's mineral and energy resources.",
+      "Learn about the Geological Institute of Ethiopia: its history, leadership, mission, vision and values.",
   },
   "/services": {
     title: "Our Services",
     description:
-      "Mineral licensing, geological information, laboratory services, petroleum support, and investment promotion from the Ministry of Mines.",
+      "Mineral licensing, geological information, laboratory services, petroleum support, and investment promotion from the Geological Institute of Ethiopia.",
   },
   "/investigating-in-ethiopia": {
     title: "Investing in Ethiopia",
     description:
-      "Discover investment opportunities in Ethiopia's mining, petroleum, and geothermal sectors with the Ministry of Mines.",
+      "Discover investment opportunities in Ethiopia's mining, petroleum, and geothermal sectors with the Geological Institute of Ethiopia.",
   },
   "/news": {
     title: "News & Updates",
     description:
-      "Latest news, announcements, and updates from the Ministry of Mines, Ethiopia.",
-  },
-  "/events": {
-    title: "Events",
-    description:
-      "Upcoming workshops, seminars, and events hosted by the Ministry of Mines, Ethiopia.",
+      "Latest news, announcements, and updates from the Geological Institute of Ethiopia.",
   },
   "/contact": {
     title: "Contact Us",
     description:
-      "Contact the Ministry of Mines Federal Office. Find address, email, phone, and inquiry options.",
+      "Contact the Geological Institute of Ethiopia head office. Find address, email, phone, and inquiry options.",
   },
   "/contact/regional-offices": {
     title: "Regional Offices",
     description:
-      "Find Ministry of Mines regional office locations and contact details across Ethiopia.",
+      "Find Geological Institute of Ethiopia regional office locations and contact details across Ethiopia.",
   },
   "/contact/tenders-and-vacancies": {
     title: "Tenders and Vacancies",
     description:
-      "Browse current tenders and job vacancies published by the Ministry of Mines, Ethiopia.",
+      "Browse current tenders and job vacancies published by the Geological Institute of Ethiopia.",
   },
   "/mining": {
     title: "Mining Sector",
@@ -53,12 +48,12 @@ export const PAGE_SEO: Record<string, { title: string; description: string }> = 
   "/geothermal": {
     title: "Geothermal Sector",
     description:
-      "Geothermal resources, research, laboratories, and training programs under the Ministry of Mines.",
+      "Geothermal resources, research, laboratories, and training programs under the Geological Institute of Ethiopia.",
   },
   "/petroleum": {
     title: "Petroleum Sector",
     description:
-      "Petroleum legislation, resources, and application guidance from the Ministry of Mines, Ethiopia.",
+      "Petroleum legislation, resources, and application guidance from the Geological Institute of Ethiopia.",
   },
   "/asm": {
     title: "Artisanal & Small-Scale Mining",

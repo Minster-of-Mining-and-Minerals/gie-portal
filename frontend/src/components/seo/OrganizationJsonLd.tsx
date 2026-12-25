@@ -8,9 +8,9 @@ export function OrganizationJsonLd() {
     "@type": "GovernmentOrganization",
     name: SITE_NAME,
     url: siteUrl,
-    logo: `${siteUrl}/logo-only.png`,
+    logo: `${siteUrl}/gie-logo.png`,
     description:
-      "The Ministry of Mines regulates and develops Ethiopia's mineral, petroleum, and geothermal resources.",
+      "The Geological Institute of Ethiopia regulates and develops Ethiopia's mineral, petroleum, and geothermal resources.",
     address: {
       "@type": "PostalAddress",
       addressCountry: "ET",

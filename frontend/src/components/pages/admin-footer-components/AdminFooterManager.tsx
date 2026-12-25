@@ -32,8 +32,8 @@ type FooterDraft = { title: string; text: string; attachment_id: string; logoUrl
 
 // The public footer shows exactly three link columns.
 const COLUMN_COUNT = 3;
-const DEFAULT_LOGO = "/logo-only.png";
-const defaultCopyright = () => `© ${new Date().getFullYear()} Ministry of Mines – Ethiopia. All rights reserved.`;
+const DEFAULT_LOGO = "/gie-logo.png";
+const defaultCopyright = () => `© ${new Date().getFullYear()} Geological Institute of Ethiopia. All rights reserved.`;
 
 let seq = 0;
 const k = () => `k${++seq}`;
@@ -62,7 +62,7 @@ export default function AdminFooterManager() {
             columns.push({ key: `new-${columns.length}`, name: `Column ${columns.length + 1}`, links: [] });
         }
         return {
-            title: f?.title || "Ministry of Mines",
+            title: f?.title || "Geological Institute of Ethiopia",
             text: f?.text || defaultCopyright(),
             attachment_id: f?.attachment_id || "",
             logoUrl: f?.attachment?.file_path ? getImageUrl(f.attachment, "large") : DEFAULT_LOGO,
@@ -124,13 +124,13 @@ export default function AdminFooterManager() {
     if (isLoading) {
         return (
             <div className="flex justify-center p-12">
-                <Loader2 className="h-8 w-8 animate-spin text-[#8C6A0A]" />
+                <Loader2 className="h-8 w-8 animate-spin text-[#9A6B1F]" />
             </div>
         );
     }
 
     return (
-        <div className="flex flex-col gap-5 text-[#0B2A40]">
+        <div className="flex flex-col gap-5 text-[#1C1F3F]">
             {/* ---------- header ---------- */}
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
@@ -155,7 +155,7 @@ export default function AdminFooterManager() {
                     <div className="grid grid-cols-2 gap-8 px-6 py-8 md:grid-cols-4">
                         <div className="col-span-2 flex flex-col items-center gap-2 justify-self-start md:col-span-1">
                             <img src={draft.logoUrl} alt="Logo" className="h-[88px] w-[88px] object-contain" />
-                            <span className="text-center text-base font-semibold text-[#B88F14]">{draft.title}</span>
+                            <span className="text-center text-base font-semibold text-[#B07C2A]">{draft.title}</span>
                         </div>
                         {draft.columns.map((c) => (
                             <div key={c.key} className="min-w-0">
@@ -211,7 +211,7 @@ export default function AdminFooterManager() {
                             <button
                                 type="button"
                                 onClick={() => setSocialOpen(true)}
-                                className="text-[13px] font-medium text-[#8C6A0A] hover:text-[#6B5108]"
+                                className="text-[13px] font-medium text-[#9A6B1F] hover:text-[#7A5418]"
                             >
                                 Edit
                             </button>
@@ -299,7 +299,7 @@ export default function AdminFooterManager() {
                                     onClick={() =>
                                         setColumn(c.key, (x) => ({ ...x, links: [...x.links, { key: k(), label: "", url: "" }] }))
                                     }
-                                    className="flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-[#C9B676] bg-[#FFFDF6] text-[13px] font-semibold text-[#7A5C08] hover:bg-[#FBF6E6]"
+                                    className="flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-[#C9B676] bg-[#FFFDF6] text-[13px] font-semibold text-[#7A5418] hover:bg-[#FAF3E3]"
                                 >
                                     <Plus className="h-3.5 w-3.5" /> Add link
                                 </button>

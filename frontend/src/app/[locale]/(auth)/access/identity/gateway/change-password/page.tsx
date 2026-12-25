@@ -67,7 +67,7 @@ export default function ChangePasswordPage() {
 
   return (
     <div className="min-h-screen bg-[#F9FBFC] flex items-center justify-center px-4 py-12">
-      <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-[#DCE7F1] overflow-hidden flex flex-col lg:flex-row bg-white">
+      <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-[#E2E4F3] overflow-hidden flex flex-col lg:flex-row bg-white">
 
         {/* Back Button */}
         <Button
@@ -79,10 +79,10 @@ export default function ChangePasswordPage() {
         </Button>
 
         {/* Left Section - Logo */}
-        <div className="w-full bg-[#F9FBFC] p-8 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-[#DCE7F1]">
+        <div className="w-full bg-[#F9FBFC] p-8 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-[#E2E4F3]">
           <div className="text-center">
             <img
-              src="/logo-mom.png"
+              src="/gie-logo.png"
               alt="Organization Logo"
               className="h-64 lg:h-96 mx-auto mb-6 p-2"
             />

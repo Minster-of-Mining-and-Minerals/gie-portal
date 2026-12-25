@@ -95,7 +95,7 @@ export default function AdminNewsFeedbackDetail() {
     if (isNewsLoading) {
         return (
             <div className="flex justify-center p-16">
-                <Loader2 className="h-8 w-8 animate-spin text-[#8C6A0A]" />
+                <Loader2 className="h-8 w-8 animate-spin text-[#9A6B1F]" />
             </div>
         );
     }
@@ -111,11 +111,11 @@ export default function AdminNewsFeedbackDetail() {
     ];
 
     return (
-        <div className="flex w-full flex-col gap-6 text-[#0B2A40]">
+        <div className="flex w-full flex-col gap-6 text-[#1C1F3F]">
             <div>
                 <Link
                     href="/admin/news"
-                    className="inline-flex items-center gap-1.5 text-sm text-[#55606B] hover:text-[#0B2A40]"
+                    className="inline-flex items-center gap-1.5 text-sm text-[#55606B] hover:text-[#1C1F3F]"
                 >
                     <ArrowLeft className="h-4 w-4" /> Back to news
                 </Link>
@@ -188,7 +188,7 @@ export default function AdminNewsFeedbackDetail() {
             <section className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                        <MessageSquare className="h-5 w-5 text-[#8C6A0A]" />
+                        <MessageSquare className="h-5 w-5 text-[#9A6B1F]" />
                         <h2 className="text-lg font-semibold">Feedback</h2>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -201,7 +201,7 @@ export default function AdminNewsFeedbackDetail() {
                                     aria-selected={filter === f.key}
                                     onClick={() => setFilter(f.key)}
                                     className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm transition ${
-                                        filter === f.key ? "bg-[#8C6A0A] font-semibold text-white" : "text-[#3A4652] hover:bg-gray-50"
+                                        filter === f.key ? "bg-[#9A6B1F] font-semibold text-white" : "text-[#3A4652] hover:bg-gray-50"
                                     }`}
                                 >
                                     {f.label}
@@ -222,7 +222,7 @@ export default function AdminNewsFeedbackDetail() {
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Search name or comment"
-                                className="h-10 w-60 rounded-[10px] border border-[#D5D9DF] bg-white pl-9 pr-3 text-sm outline-none focus:border-[#8C6A0A]"
+                                className="h-10 w-60 rounded-[10px] border border-[#D5D9DF] bg-white pl-9 pr-3 text-sm outline-none focus:border-[#9A6B1F]"
                             />
                         </label>
                     </div>
@@ -230,7 +230,7 @@ export default function AdminNewsFeedbackDetail() {
 
                 {isFeedbacksLoading ? (
                     <div className="flex justify-center p-10">
-                        <Loader2 className="h-6 w-6 animate-spin text-[#8C6A0A]" />
+                        <Loader2 className="h-6 w-6 animate-spin text-[#9A6B1F]" />
                     </div>
                 ) : shown.length === 0 ? (
                     <div className="rounded-2xl border-2 border-dashed border-[#E6E8EC] bg-white px-6 py-12 text-center text-sm text-gray-500">
@@ -245,7 +245,7 @@ export default function AdminNewsFeedbackDetail() {
                                 key={f.news_feedback_id}
                                 className="flex flex-col gap-3 rounded-2xl border border-[#E6E8EC] bg-white p-4 sm:flex-row sm:items-start sm:p-5"
                             >
-                                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#FBF6E6] text-sm font-semibold text-[#8C6A0A]">
+                                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#FAF3E3] text-sm font-semibold text-[#9A6B1F]">
                                     {(f.fullname || "?").trim().charAt(0).toUpperCase()}
                                 </span>
                                 <div className="min-w-0 flex-1">
@@ -273,7 +273,7 @@ export default function AdminNewsFeedbackDetail() {
                                             variant={f.is_published ? "outline" : "default"}
                                             disabled={togglingId === f.news_feedback_id}
                                             onClick={() => handleToggle(f)}
-                                            className={f.is_published ? "" : "bg-[#8C6A0A] hover:bg-[#6B5108]"}
+                                            className={f.is_published ? "" : "bg-[#9A6B1F] hover:bg-[#7A5418]"}
                                         >
                                             {togglingId === f.news_feedback_id && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
                                             {f.is_published ? "Unpublish" : "Publish"}

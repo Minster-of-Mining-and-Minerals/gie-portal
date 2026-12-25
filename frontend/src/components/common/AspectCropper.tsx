@@ -200,7 +200,7 @@ export default function AspectCropper({ src, aspect = 16 / 9, onChange, classNam
         });
     };
 
-    const handleDot = "absolute h-3.5 w-3.5 rounded-sm border-2 border-[#8C6A0A] bg-white shadow";
+    const handleDot = "absolute h-3.5 w-3.5 rounded-sm border-2 border-[#9A6B1F] bg-white shadow";
     const edgeBar = "absolute rounded-full bg-white shadow";
 
     return (
@@ -236,7 +236,7 @@ export default function AspectCropper({ src, aspect = 16 / 9, onChange, classNam
                             aria-valuetext={`${Math.round(rect.w)} by ${Math.round(rect.h)}`}
                             onKeyDown={onKeyDown}
                             onPointerDown={onPointerDown("move")}
-                            className={`absolute outline-none ring-2 ring-white focus-visible:ring-[#FFBF00] ${CURSORS.move}`}
+                            className={`absolute outline-none ring-2 ring-white focus-visible:ring-[#E4B454] ${CURSORS.move}`}
                             style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
                         >
                             {/* Rule-of-thirds guides */}

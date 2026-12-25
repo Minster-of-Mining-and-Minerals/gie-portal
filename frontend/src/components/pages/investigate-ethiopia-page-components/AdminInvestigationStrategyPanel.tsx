@@ -56,7 +56,7 @@ export function AdminInvestigationStrategyPanel({
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between mt-4">
-                <h3 className="text-xl font-bold text-[#073954]">{title}</h3>
+                <h3 className="text-xl font-bold text-[#232A5E]">{title}</h3>
                 {(!maxItems || strategies.length < maxItems) && (
                     <Button type="button" onClick={handleAdd} size="sm" className="bg-golden-dark hover:bg-golden-darkHover">
                         <Plus className="w-4 h-4 mr-2" /> Add Item

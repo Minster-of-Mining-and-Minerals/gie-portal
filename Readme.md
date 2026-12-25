@@ -139,8 +139,9 @@ docker compose up -d --build
 Migrations run automatically when the backend container starts. To run manually:
 
 ```bash
-docker exec -it mom_backend npm run migrate
-docker exec -it mom_backend npm run seed
+docker exec -it gie_backend npm run migrate
+docker exec -it gie_backend npm run seed
+docker exec -it gie_backend npm run seed:sample   # optional GIE sample content (dev/demo only)
 ```
 
 ### Image reprocessing (Docker)
@@ -148,7 +149,7 @@ docker exec -it mom_backend npm run seed
 After migrations, generate WebP variants for **existing** uploads:
 
 ```bash
-docker exec -it mom_backend npm run reprocess-attachments
+docker exec -it gie_backend npm run reprocess-attachments
 ```
 
 ---
@@ -157,7 +158,7 @@ docker exec -it mom_backend npm run reprocess-attachments
 
 ### 1. Database
 
-Create a Postgres database matching `DB_NAME` in `backend/.env` (default `mom_website`).
+Create a Postgres database matching `DB_NAME` in `backend/.env` (default `gie_portal`).
 
 ### 2. Backend
 
@@ -166,6 +167,7 @@ cd backend
 npm install
 npm run migrate
 npm run seed          # optional initial data
+npm run seed:sample   # optional GIE sample content for dev/demo (undo: npm run seed:sample:undo)
 npm run dev           # http://localhost:4000
 ```
 
@@ -252,6 +254,8 @@ npm run dev                  # development server
 npm run migrate              # apply Sequelize migrations
 npm run migrate:undo         # undo last migration
 npm run seed                 # run seeders
+npm run seed:sample          # load GIE sample content (backend/seeders-sample, never in production)
+npm run seed:sample:undo     # remove the sample content
 npm run reprocess-attachments  # build WebP variants for existing images
 ```
 

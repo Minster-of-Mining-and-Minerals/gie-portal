@@ -9,7 +9,7 @@ const BACKEND_ROOT = path.join(__dirname, "..");
 const SNAPSHOT_FILE = process.env.DB_SNAPSHOT_FILE
   ? path.resolve(process.env.DB_SNAPSHOT_FILE)
   : path.join(BACKEND_ROOT, "db-snapshot.sql");
-const DOCKER_CONTAINER = process.env.DB_DOCKER_CONTAINER || "mom_postgres";
+const DOCKER_CONTAINER = process.env.DB_DOCKER_CONTAINER || "gie_postgres";
 
 function findPgBinary(name) {
   const binary = process.platform === "win32" ? `${name}.exe` : name;
@@ -42,7 +42,7 @@ function getDbConfig() {
     port: String(process.env.DB_PORT || 5432),
     user: process.env.DB_USER || "postgres",
     password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "mom_website",
+    database: process.env.DB_NAME || "gie_portal",
   };
 }
 

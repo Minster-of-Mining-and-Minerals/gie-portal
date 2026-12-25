@@ -31,7 +31,7 @@ async function recreateDatabase() {
     database: "postgres",
   });
 
-  const dbName = process.env.DB_NAME || "mom_website";
+  const dbName = process.env.DB_NAME || "gie_portal";
   await client.connect();
   await client.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()`, [dbName]);
   await client.query(`DROP DATABASE IF EXISTS "${dbName}"`);
@@ -46,7 +46,7 @@ async function verify() {
     port: Number(process.env.DB_PORT || 5432),
     user: process.env.DB_USER || "postgres",
     password: process.env.DB_PASSWORD || "root",
-    database: process.env.DB_NAME || "mom_website",
+    database: process.env.DB_NAME || "gie_portal",
   });
 
   await client.connect();

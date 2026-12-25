@@ -3,7 +3,6 @@
 // Admin dashboard. Each fact is shown once:
 //  1. Needs your attention – count cards
 //  2. How the news is read
-//  3. Upcoming events
 
 import React, { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
@@ -26,23 +25,6 @@ const dateTime = (iso: string) =>
     new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 const panel = "rounded-2xl border border-[#E6E8EC] bg-white";
-const row = "border-t border-[#EEF0F3] py-2.5 text-[#0B2A40] hover:bg-[#FAFAFB]";
-function PanelHead({ title, badge, link, linkText = "All →", extra }: { title: string; badge?: React.ReactNode; link?: string; linkText?: string; extra?: React.ReactNode }) {
-    return (
-        <div className="mb-1.5 flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-                {title}
-                {badge}
-            </h2>
-            {extra}
-            {link && (
-                <Link href={link} className="flex-none text-[13px] text-[#8C6A0A] hover:text-[#6B5108]">
-                    {linkText}
-                </Link>
-            )}
-        </div>
-    );
-}
 
 const Empty = ({ children }: { children: React.ReactNode }) => (
     <p className="border-t border-[#EEF0F3] py-6 text-center text-sm text-[#6B7480]">{children}</p>
@@ -77,7 +59,7 @@ export default function DashboardOverview() {
     if (isLoading) {
         return (
             <div className="flex justify-center p-16">
-                <Loader2 className="h-8 w-8 animate-spin text-[#8C6A0A]" />
+                <Loader2 className="h-8 w-8 animate-spin text-[#9A6B1F]" />
             </div>
         );
     }
@@ -98,7 +80,7 @@ export default function DashboardOverview() {
         );
     }
 
-    const { attention: at, performance: perf, events, users } = data;
+    const { attention: at, performance: perf, users } = data;
 
     const attnCards = [
         { label: "Comments waiting", value: at.pendingComments, note: "to publish or delete", href: "/admin/news", warn: true },
@@ -123,10 +105,10 @@ export default function DashboardOverview() {
     const topReaders = Math.max(1, ...perf.topArticles.map((t) => t.readers));
 
     const seg = (on: boolean) =>
-        cn("h-8 rounded-lg px-3 text-[13px] transition", on ? "bg-[#8C6A0A] font-semibold text-white" : "text-[#3A4652] hover:bg-white");
+        cn("h-8 rounded-lg px-3 text-[13px] transition", on ? "bg-[#9A6B1F] font-semibold text-white" : "text-[#3A4652] hover:bg-white");
 
     return (
-        <main className="flex flex-col gap-5 pb-12 text-[#0B2A40]">
+        <main className="flex flex-col gap-5 pb-12 text-[#1C1F3F]">
             {/* ---------- header ---------- */}
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
@@ -139,7 +121,7 @@ export default function DashboardOverview() {
                 <ComponentGuard anyPermissions={["NEWS:CREATE"]}>
                     <Link
                         href="/admin/news/create"
-                        className="inline-flex h-11 items-center gap-1.5 rounded-[10px] bg-[#8C6A0A] px-4 text-sm font-semibold text-white hover:bg-[#6B5108]"
+                        className="inline-flex h-11 items-center gap-1.5 rounded-[10px] bg-[#9A6B1F] px-4 text-sm font-semibold text-white hover:bg-[#7A5418]"
                     >
                         <Plus className="h-4 w-4" /> Add news
                     </Link>
@@ -174,7 +156,7 @@ export default function DashboardOverview() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h2 className="flex items-center gap-2 text-base font-semibold">
                         How the news is read
-                        {isFetching && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#8C6A0A]" />}
+                        {isFetching && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#9A6B1F]" />}
                     </h2>
                     <div role="group" aria-label="Time range" className="flex gap-1 rounded-[10px] bg-[#F6F7F9] p-[3px]">
                         {([7, 30, 90] as DashboardRange[]).map((r) => (
@@ -203,7 +185,7 @@ export default function DashboardOverview() {
                                     <span
                                         key={d.date}
                                         title={`${shortDate(d.date)}: ${d.readers} reader${d.readers === 1 ? "" : "s"}`}
-                                        className={cn("flex-1 rounded-t-[2px]", i === perf.readersPerDay.length - 1 ? "bg-[#8C6A0A]" : "bg-[#E2CF8C]")}
+                                        className={cn("flex-1 rounded-t-[2px]", i === perf.readersPerDay.length - 1 ? "bg-[#9A6B1F]" : "bg-[#E8CC96]")}
                                         style={{ height: `${d.readers ? Math.max(4, (d.readers / maxReaders) * 100) : 0}%` }}
                                     />
                                 ))}
@@ -257,21 +239,21 @@ export default function DashboardOverview() {
                                                 ) : (
                                                     <ImageIcon className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-[#B0B6BE]" />
                                                 )}
-                                                <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#0B2A40] text-[11px] font-bold text-white">
+                                                <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1C1F3F] text-[11px] font-bold text-white">
                                                     {i + 1}
                                                 </span>
                                             </span>
                                             <span className="flex w-5 flex-none justify-center text-[13px] font-bold text-[#6B7480] sm:hidden">{i + 1}</span>
                                             <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                                                <Link href={`/admin/news/${t.news_id}`} className="line-clamp-2 text-[13px] font-semibold leading-snug text-[#0B2A40] hover:text-[#8C6A0A]">
+                                                <Link href={`/admin/news/${t.news_id}`} className="line-clamp-2 text-[13px] font-semibold leading-snug text-[#1C1F3F] hover:text-[#9A6B1F]">
                                                     {t.title}
                                                 </Link>
                                                 <span className="flex items-center gap-2">
                                                     <span className="h-1 max-w-[240px] flex-1 overflow-hidden rounded-full bg-[#F1F3F5]">
-                                                        <span className="block h-full rounded-full bg-[#8C6A0A]" style={{ width: `${(t.readers / topReaders) * 100}%` }} />
+                                                        <span className="block h-full rounded-full bg-[#9A6B1F]" style={{ width: `${(t.readers / topReaders) * 100}%` }} />
                                                     </span>
                                                     <span className="whitespace-nowrap text-xs text-[#55606B]">
-                                                        <b className="text-[#0B2A40]">{t.readers}</b> reader{t.readers === 1 ? "" : "s"}
+                                                        <b className="text-[#1C1F3F]">{t.readers}</b> reader{t.readers === 1 ? "" : "s"}
                                                     </span>
                                                 </span>
                                             </span>
@@ -281,7 +263,7 @@ export default function DashboardOverview() {
                                                 <Link
                                                     href={`/admin/news/feedbacks/${t.news_id}`}
                                                     title="Open comments"
-                                                    className="w-12 text-[#0B2A40] hover:text-[#8C6A0A] sm:w-16"
+                                                    className="w-12 text-[#1C1F3F] hover:text-[#9A6B1F] sm:w-16"
                                                 >
                                                     {t.comments}
                                                 </Link>
@@ -297,37 +279,6 @@ export default function DashboardOverview() {
                 </div>
             </section>
 
-            {/* ---------- 3. events ---------- */}
-                <section className={cn(panel, "px-5 py-4")}>
-                    <PanelHead title="Upcoming events" link="/admin/events" />
-                    {events.length ? (
-                        events.map((e) => {
-                            const d = new Date(e.start);
-                            return (
-                                <Link key={e.id} href={`/admin/events/${e.id}`} className={cn(row, "flex items-center gap-3")}>
-                                    <span className="w-12 flex-none rounded-[10px] bg-[#FBF6E6] py-1.5 text-center">
-                                        <span className="block text-[11px] font-semibold uppercase text-[#8C6A0A]">{d.toLocaleDateString("en-GB", { month: "short" })}</span>
-                                        <span className="block text-lg font-bold leading-tight">{d.getDate()}</span>
-                                    </span>
-                                    <span className="min-w-0">
-                                        <span className="line-clamp-2 block text-[13px] font-semibold leading-snug">{e.title}</span>
-                                        <span className="block truncate text-xs text-[#6B7480]">
-                                            {[e.category, d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }), e.location].filter(Boolean).join(" · ")}
-                                        </span>
-                                    </span>
-                                </Link>
-                            );
-                        })
-                    ) : (
-                        <div className="border-t border-[#EEF0F3] py-6 text-center text-sm text-[#6B7480]">
-                            No upcoming events.{" "}
-                            <Link href="/admin/events/create" className="text-[#8C6A0A]">
-                                Add one
-                            </Link>{" "}
-                            so the events page stays current.
-                        </div>
-                    )}
-                </section>
         </main>
     );
 }

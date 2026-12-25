@@ -137,7 +137,7 @@ const GemstonesPage = () => {
             {/* Footer note */}
             <div className="mt-14 pt-8 border-t border-gray-200 text-center">
                 <p className="text-gray-500 text-sm">
-                    Data Source: Ministry of Mines – Geological Survey & Ethiopian Gemological Institute
+                    Data Source: Geological Institute of Ethiopia
                 </p>
             </div>
         </div>

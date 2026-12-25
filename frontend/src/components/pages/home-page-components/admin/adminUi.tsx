@@ -23,9 +23,9 @@ import { cropImageToFile, toLocalObjectUrl, type PixelArea } from "@/utils/cropI
 
 export const panelClass = "rounded-2xl border border-[#E6E8EC] bg-white";
 export const inputClass =
-    "h-11 w-full rounded-[10px] border border-[#D5D9DF] bg-white px-3 text-sm font-normal text-[#0B2A40] outline-none transition focus:border-[#8C6A0A] focus:ring-2 focus:ring-[#FBF6E6] disabled:opacity-60";
+    "h-11 w-full rounded-[10px] border border-[#D5D9DF] bg-white px-3 text-sm font-normal text-[#1C1F3F] outline-none transition focus:border-[#9A6B1F] focus:ring-2 focus:ring-[#FAF3E3] disabled:opacity-60";
 export const textareaClass =
-    "w-full resize-y rounded-[10px] border border-[#D5D9DF] bg-white px-3 py-2.5 text-sm font-normal leading-relaxed text-[#0B2A40] outline-none transition focus:border-[#8C6A0A] focus:ring-2 focus:ring-[#FBF6E6]";
+    "w-full resize-y rounded-[10px] border border-[#D5D9DF] bg-white px-3 py-2.5 text-sm font-normal leading-relaxed text-[#1C1F3F] outline-none transition focus:border-[#9A6B1F] focus:ring-2 focus:ring-[#FAF3E3]";
 
 type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean };
 
@@ -35,7 +35,7 @@ export function PrimaryButton({ className, loading, children, disabled, ...rest 
             type="button"
             disabled={disabled || loading}
             className={cn(
-                "inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#8C6A0A] px-5 text-sm font-semibold text-white transition hover:bg-[#6B5108] disabled:cursor-not-allowed disabled:opacity-50",
+                "inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#9A6B1F] px-5 text-sm font-semibold text-white transition hover:bg-[#7A5418] disabled:cursor-not-allowed disabled:opacity-50",
                 className
             )}
             {...rest}
@@ -52,7 +52,7 @@ export function OutlineButton({ className, loading, children, disabled, ...rest 
             type="button"
             disabled={disabled || loading}
             className={cn(
-                "inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-[#D5D9DF] bg-white px-4 text-sm text-[#0B2A40] transition hover:bg-[#F6F7F9] disabled:cursor-not-allowed disabled:opacity-50",
+                "inline-flex h-11 items-center justify-center gap-2 rounded-[10px] border border-[#D5D9DF] bg-white px-4 text-sm text-[#1C1F3F] transition hover:bg-[#F6F7F9] disabled:cursor-not-allowed disabled:opacity-50",
                 className
             )}
             {...rest}
@@ -97,7 +97,7 @@ export function Field({
 }) {
     const over = counter && counter.value > counter.max;
     return (
-        <label className={cn("flex flex-col gap-1.5 text-[13px] font-semibold text-[#0B2A40]", className)}>
+        <label className={cn("flex flex-col gap-1.5 text-[13px] font-semibold text-[#1C1F3F]", className)}>
             <span className="flex justify-between gap-2">
                 {label}
                 {counter && (

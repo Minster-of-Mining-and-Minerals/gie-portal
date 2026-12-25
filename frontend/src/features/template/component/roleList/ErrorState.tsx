@@ -17,7 +17,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({ message, onRetry }) => {
         <div className="flex gap-3 justify-center">
           <Button
             onClick={() => router.push("/role")}
-            className="bg-[#094C81] hover:bg-[#073954]"
+            className="bg-[#2E3679] hover:bg-[#232A5E]"
           >
             Back to Roles
           </Button>

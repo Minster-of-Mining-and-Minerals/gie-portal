@@ -99,7 +99,7 @@ export default function NewsPageClient() {
                 <PageHeader
                     title="News"
                     icon={<MessageCircle />}
-                    description="News and updates from the Ministry of Mines"
+                    description="News and updates from the Geological Institute of Ethiopia"
                 />
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                     <div className="mb-8 space-y-4">
@@ -124,7 +124,7 @@ export default function NewsPageClient() {
                 <PageHeader
                     title="News"
                     icon={<MessageCircle />}
-                    description="News and updates from the Ministry of Mines"
+                    description="News and updates from the Geological Institute of Ethiopia"
                 />
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                     <PublicEmptyState
@@ -141,7 +141,7 @@ export default function NewsPageClient() {
             <PageHeader
                 title="News"
                 icon={<MessageCircle />}
-                description="News and updates from the Ministry of Mines"
+                description="News and updates from the Geological Institute of Ethiopia"
             />
 
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -149,7 +149,7 @@ export default function NewsPageClient() {
                     <h1 className="text-2xl sm:text-3xl font-bold text-golden-dark">News</h1>
                     <div className="mt-2 h-1 w-12 bg-golden-dark rounded-full" />
                     <p className="text-gray-600 mt-4 max-w-2xl">
-                        Stay updated with the latest news and announcements from the Ministry of Mines.
+                        Stay updated with the latest news and announcements from the Geological Institute of Ethiopia.
                         Here you can find information about our activities, projects, and initiatives.
                     </p>
                 </div>

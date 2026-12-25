@@ -401,14 +401,14 @@ export const NavbarLogo = () => {
             className="relative z-20 mr-4 flex items-center space-x-2 px-2 py-1 text-sm font-normal text-black"
         >
             <img
-                src="/logo-only.svg"
+                src="/gie-logo.png"
                 alt="logo"
                 width={50}
                 height={50}
             />
             <div className="flex flex-col">
-                <span className="text-golden-dark font-semibold dark:text-white text-md -mt-[2px]">Ministry of Mines</span>
-                <span className="text-golden-dark font-semibold dark:text-white text-md">የማዕድን ሚኒስቴር</span>
+                <span className="text-golden-dark font-semibold dark:text-white text-md -mt-[2px]">Geological Institute of Ethiopia</span>
+                <span className="text-golden-dark font-semibold dark:text-white text-md">የኢትዮጵያ ጂኦሎጂካል ኢንስቲትዩት</span>
             </div>
         </Link>
     );

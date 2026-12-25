@@ -224,7 +224,7 @@ function Editor({ process, onClose }: { process?: MiningApplicationProcess; onCl
                         <FieldLabel>Icon</FieldLabel>
                         <LucideIconPicker value={type.icon} onChange={(icon) => patchType(type.id, { icon })} />
                     </div>
-                    <ColorField id="t-color" label="Top stripe colour" value={type.color} fallback="#094C81" onChange={(color) => patchType(type.id, { color })} />
+                    <ColorField id="t-color" label="Top stripe colour" value={type.color} fallback="#2E3679" onChange={(color) => patchType(type.id, { color })} />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                     <div>
@@ -321,7 +321,7 @@ function Editor({ process, onClose }: { process?: MiningApplicationProcess; onCl
                     type="button"
                     onClick={() => fileInput.current?.click()}
                     disabled={isUploading}
-                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#E2CF8C] text-sm font-bold text-[#6B5108] hover:bg-[#FBF6E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] disabled:opacity-60"
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#E8CC96] text-sm font-bold text-[#7A5418] hover:bg-[#FAF3E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] disabled:opacity-60"
                 >
                     {isUploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
                     {isUploading ? "Uploading…" : "Add photos"}
@@ -352,7 +352,7 @@ function Editor({ process, onClose }: { process?: MiningApplicationProcess; onCl
                 </div>
                 <StringListField label="Objectives" hint="ticked boxes under the text" items={d.objectives} onChange={(objectives) => setD((x) => ({ ...x, objectives }))} addLabel="Add objective" itemLabel="Objective" />
                 <label className="flex items-start gap-2 rounded-lg border border-gray-200 p-3 text-sm">
-                    <input type="checkbox" checked={d.publish} onChange={(e) => setD((x) => ({ ...x, publish: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-[#8C6A0A]" />
+                    <input type="checkbox" checked={d.publish} onChange={(e) => setD((x) => ({ ...x, publish: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-[#9A6B1F]" />
                     <span>
                         <strong>Published</strong>
                         <span className="block text-gray-500">Only one process can be published at a time. Publishing this one takes the other offline.</span>

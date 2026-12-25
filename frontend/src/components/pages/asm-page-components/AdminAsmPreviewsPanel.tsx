@@ -34,7 +34,7 @@ export function AdminAsmPreviewsPanel({ previews, onChange }: Props) {
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between mt-4">
-                <h3 className="text-xl font-bold text-[#073954]">Previews Content</h3>
+                <h3 className="text-xl font-bold text-[#232A5E]">Previews Content</h3>
                 <Button type="button" onClick={handleAdd} size="sm" className="bg-golden-dark hover:bg-golden-darkHover">
                     <Plus className="w-4 h-4 mr-2" /> Add Preview
                 </Button>

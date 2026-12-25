@@ -17,8 +17,6 @@ export { PartnersSkeleton } from "./public/home/PartnersSkeleton";
 // News
 export { NewsListSkeleton, NewsDetailSkeleton } from "./public/news/NewsSkeletons";
 
-// Events
-export { EventsListSkeleton, EventDetailSkeleton } from "./public/events/EventsSkeletons";
 
 // Mining
 export {

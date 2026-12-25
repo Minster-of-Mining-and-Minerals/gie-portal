@@ -1,5 +1,7 @@
 {
     "nav": {
+        "products": "ምርቶች",
+        "research": "የጂኦሎጂ ምርምር",
         "home": "መነሻ",
         "about": "ስለኛ",
         "services": "አገልግሎቶች",
@@ -15,11 +17,11 @@
     "hero": {
         "button": "በኢትዮጵያ ይፍሰጡ",
         "button2": "አገልግሎቶች",
-        "badge": "የማዕድን ሚኒስቴር"
+        "badge": "የኢትዮጵያ ጂኦሎጂካል ኢንስቲትዩት"
     },
     "services_page": {
         "title": "አገልግሎቶቻችን",
-        "subtitle": "የማዕድን እና ነዳጅ ሚኒስቴር በኢትዮጵያ የማዕድን እና የነዳጅ ሀብት ልማትን ለመደገፍ የተለያዩ አገልግሎቶችን ይሰጣል።",
+        "subtitle": "የኢትዮጵያ ጂኦሎጂካል ኢንስቲትዩት በኢትዮጵያ የማዕድን እና የነዳጅ ሀብት ልማትን ለመደገፍ የተለያዩ አገልግሎቶችን ይሰጣል።",
         "items": {
             "licensing": {
                 "title": "የማዕድን ፈቃድ",
@@ -124,7 +126,26 @@
         "home": "ወደ መነሻ ገጽ ይመለሱ",
         "contact": "ያግኙን",
         "popular": "ተፈላጊ ገጾች",
-        "ministry": "የማዕድን ሚኒስቴር",
+        "ministry": "የኢትዮጵያ ጂኦሎጂካል ኢንስቲትዩት",
         "country": "የኢትዮጵያ ፌዴራላዊ ዴሞክራሲያዊ ሪፐብሊክ"
+    },
+    "petroleum_process": {
+        "steps": "ደረጃዎች",
+        "step_n": "ደረጃ {n}",
+        "documents": "ሰነዶች",
+        "steps_count": "{count} ደረጃዎች",
+        "documents_count": "{count} ሰነዶች",
+        "overview_alt": "የማመልከቻ ሂደቱ አጠቃላይ እይታ"
+    },
+    "document_viewer": {
+        "download": "አውርድ",
+        "open_new_tab": "በአዲስ ትር ክፈት",
+        "cannot_preview": "ይህ ፋይል እዚህ ሊታይ አይችልም። ለመክፈት ያውርዱት።",
+        "document": "ሰነድ",
+        "close": "ዝጋ",
+        "view": "ይመልከቱ",
+        "view_document": "{name} ይመልከቱ",
+        "show_more": "{count} ተጨማሪ አሳይ",
+        "show_fewer": "ያነሰ አሳይ"
     }
 }

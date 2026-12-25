@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { cleanRichText } from "@/utils/richText";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,7 @@ export default function TenderForm({
     if (initialData) {
       setFormTitle(initialData.title || "");
       setReferenceNumber(initialData.reference_number || "");
-      setDescription(initialData.description || "");
+      setDescription(cleanRichText(initialData.description || ""));
       setPublishedDate(initialData.published_date?.split("T")[0] || "");
       setClosingDate(initialData.closing_date?.split("T")[0] || "");
       setStatus(initialData.status || "draft");

@@ -57,7 +57,7 @@ const BackgroundPage = () => {
                         <div className="bg-golden-dark/10 pt-2 pb-1 rounded-2xl">
                             <IconComponent className="w-8 h-8 text-golden-dark" />
                         </div>
-                        <div className="text-2xl md:text-4xl font-bold text-teal-900">
+                        <div className="text-2xl md:text-4xl font-bold text-earth-dark">
                             <span>{titleFirst}</span>{" "}
                             {titleSecond && <span className="text-golden-dark">{titleSecond}</span>}
                         </div>

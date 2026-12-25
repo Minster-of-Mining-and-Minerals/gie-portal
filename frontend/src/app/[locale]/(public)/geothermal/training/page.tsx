@@ -115,7 +115,7 @@ const GeothermalTrainingPage = () => {
                                         Certified Excellence
                                     </h3>
                                     <p className="text-gray-600 mb-8">
-                                        Participants who complete our long-term programs receive certification recognized by the Ministry of Mines and Petroleum and our international partners.
+                                        Participants who complete our long-term programs receive certification recognized by the Geological Institute of Ethiopia and our international partners.
                                     </p>
                                     <div className="space-y-4">
                                         {[

@@ -97,12 +97,12 @@ export function PreviewListLayout<T>({
                                         type="button"
                                         onClick={() => pick(item)}
                                         aria-pressed={isSelected}
-                                        className={`flex w-full items-center gap-3 rounded-lg py-2.5 pr-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] ${
+                                        className={`flex w-full items-center gap-3 rounded-lg py-2.5 pr-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] ${
                                             row.indent ? "pl-11" : "pl-3"
-                                        } ${isSelected ? "bg-[#FBF6E6] ring-1 ring-[#E2CF8C]" : "hover:bg-gray-50"}`}
+                                        } ${isSelected ? "bg-[#FAF3E3] ring-1 ring-[#E8CC96]" : "hover:bg-gray-50"}`}
                                     >
                                         {row.icon && !row.indent && (
-                                            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-[#FBF6E6] text-[#8C6A0A]">
+                                            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-[#FAF3E3] text-[#9A6B1F]">
                                                 {row.icon}
                                             </span>
                                         )}

@@ -9,6 +9,8 @@
 # Local uploads (not versioned — use deploy-uploads.tar.gz for production)
 uploads/
 **/uploads/
+# Publication PDFs (protected storage, served only through the API)
+/backend/storage/
 
 # Migration / upgrade working files (not for deploy)
 /backend/db-snapshot-v1-original.sql

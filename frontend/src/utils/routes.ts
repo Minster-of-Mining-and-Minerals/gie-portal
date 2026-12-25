@@ -65,6 +65,42 @@ export const routePermissions: RouteConfig[] = [
         },
     },
     {
+        path: "/admin/publications",
+        label: "Publications",
+        section: "content",
+        icon: "BookOpen",
+        permissions: {
+            anyPermissions: ["PUBLICATIONS:READ"],
+        },
+    },
+    {
+        path: "/admin/maps",
+        label: "Geological Maps",
+        section: "content",
+        icon: "MapIcon",
+        permissions: {
+            anyPermissions: ["MAPS:READ"],
+        },
+    },
+    {
+        path: "/admin/reports",
+        label: "Reports",
+        section: "content",
+        icon: "ScrollText",
+        permissions: {
+            anyPermissions: ["REPORTS:READ"],
+        },
+    },
+    {
+        path: "/admin/service-pages",
+        label: "Service Pages",
+        section: "content",
+        icon: "FileText",
+        permissions: {
+            anyPermissions: ["SERVICE_PAGES:READ"],
+        },
+    },
+    {
         path: "/admin/contacts",
         label: "Contacts",
         section: "engagement",
@@ -159,31 +195,6 @@ export const routePermissions: RouteConfig[] = [
         ],
     },
 
-    // ---------------- EVENTS ----------------
-    {
-        path: "/admin/events",
-        label: "Events",
-        section: "content",
-        icon: "Calendar",
-        permissions: {
-            anyPermissions: ["EVENTS:READ", "EVENT_CATEGORIES:READ"],
-        },
-        children: [
-            {
-                path: "/admin/events",
-                label: "All Events",
-                icon: "Calendar",
-                permissions: { anyPermissions: ["EVENTS:READ"] },
-            },
-            {
-                path: "/admin/events/category",
-                label: "Categories",
-                icon: "Tag",
-                permissions: { anyPermissions: ["EVENT_CATEGORIES:READ"] },
-            },
-        ],
-    },
-
     // ---------------- MINING ----------------
     {
         path: "/admin/sectors/mining",
@@ -270,13 +281,13 @@ export const routePermissions: RouteConfig[] = [
             },
             {
                 path: "/admin/sectors/petroleum/processes",
-                label: "Processes",
+                label: "Application process",
                 icon: "Activity",
                 permissions: { anyPermissions: ["PETROLEUM_PROCESSES:READ"] },
             },
             {
                 path: "/admin/sectors/petroleum/regulation-processes",
-                label: "Regulation Processes",
+                label: "Legislation & regulation",
                 icon: "FileText",
                 permissions: { anyPermissions: ["PETROLEUM_REGULATION_PROCESSES:READ"] },
             },

@@ -84,7 +84,7 @@ function NameBox({
             // A title is one line: Enter does nothing and pasted line breaks become spaces.
             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
             onChange={(e) => onChange(e.target.value.replace(/\s*\n\s*/g, " "))}
-            className={`block w-full resize-none overflow-hidden rounded-lg bg-white px-2.5 py-1.5 text-sm leading-relaxed text-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] ${
+            className={`block w-full resize-none overflow-hidden rounded-lg bg-white px-2.5 py-1.5 text-sm leading-relaxed text-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] ${
                 missing ? "border-2 border-amber-400" : "border border-gray-300"
             }`}
         />
@@ -281,7 +281,7 @@ export function DocumentsField({
                                 }}
                                 className={`flex items-start gap-2 rounded-xl border py-2.5 pl-1 pr-1.5 transition-colors ${
                                     needsName ? "border-amber-300 border-l-4 border-l-amber-400 bg-amber-50" : "border-gray-200 bg-white"
-                                } ${dragFrom === i ? "opacity-50" : ""} ${dragOver === i && dragFrom !== i ? "ring-2 ring-[#8C6A0A]" : ""}`}
+                                } ${dragFrom === i ? "opacity-50" : ""} ${dragOver === i && dragFrom !== i ? "ring-2 ring-[#9A6B1F]" : ""}`}
                             >
                                 <button
                                     type="button"
@@ -294,7 +294,7 @@ export function DocumentsField({
                                     onPointerDown={() => setArmed(i)}
                                     onPointerUp={() => setArmed(null)}
                                     onKeyDown={(e) => onHandleKey(e, i)}
-                                    className="mt-1 flex h-8 w-5 flex-none cursor-grab items-center justify-center rounded text-gray-400 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] active:cursor-grabbing"
+                                    className="mt-1 flex h-8 w-5 flex-none cursor-grab items-center justify-center rounded text-gray-400 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] active:cursor-grabbing"
                                 >
                                     <GripVertical className="h-4 w-4" aria-hidden />
                                 </button>
@@ -315,7 +315,7 @@ export function DocumentsField({
                                     )}
                                     {isNew && !needsName && (
                                         <span className="mb-1 flex items-center gap-1.5 text-xs text-gray-500">
-                                            <span className="rounded-full border border-[#E2CF8C] bg-[#FBF6E6] px-2 py-px font-bold text-[#6B5108]">New</span>
+                                            <span className="rounded-full border border-[#E8CC96] bg-[#FAF3E3] px-2 py-px font-bold text-[#7A5418]">New</span>
                                             Name taken from the file · check it
                                         </span>
                                     )}
@@ -393,8 +393,8 @@ export function DocumentsField({
                     addFiles(e.dataTransfer.files);
                 }}
                 disabled={uploading > 0}
-                className={`flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-3 py-3 text-center text-sm text-gray-600 hover:border-[#E2CF8C] hover:bg-[#FBF6E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] disabled:opacity-70 ${
-                    fileDropActive ? "border-[#8C6A0A] bg-[#FBF6E6]" : "border-gray-300"
+                className={`flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed px-3 py-3 text-center text-sm text-gray-600 hover:border-[#E8CC96] hover:bg-[#FAF3E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] disabled:opacity-70 ${
+                    fileDropActive ? "border-[#9A6B1F] bg-[#FAF3E3]" : "border-gray-300"
                 }`}
             >
                 <span className="flex items-center gap-2 font-semibold text-gray-800">
@@ -403,7 +403,7 @@ export function DocumentsField({
                         `Uploading ${uploading} ${uploading === 1 ? "file" : "files"}…`
                     ) : (
                         <span>
-                            Drop files here or <span className="text-[#8C6A0A] underline">browse</span>
+                            Drop files here or <span className="text-[#9A6B1F] underline">browse</span>
                         </span>
                     )}
                 </span>
@@ -446,7 +446,7 @@ export function DocumentsField({
                         {previewFile.file_path && previewFile.file_name.toLowerCase().endsWith(".pdf") ? (
                             <iframe src={getFileUrl(previewFile.file_path)} className="h-[70vh] w-full rounded" title={previewFile.file_name} />
                         ) : previewFile.file_path ? (
-                            <a href={getFileUrl(previewFile.file_path)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#8C6A0A] hover:underline">
+                            <a href={getFileUrl(previewFile.file_path)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[#9A6B1F] hover:underline">
                                 <FileIcon className="h-4 w-4" /> Download {shortFileName(previewFile.file_name)}
                             </a>
                         ) : (

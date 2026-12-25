@@ -521,7 +521,7 @@ function Editor({ process, onClose }: { process?: MiningRegulationProcess; onClo
                     <Textarea id="p-desc" value={d.description} onChange={(e) => setD((x) => ({ ...x, description: e.target.value }))} rows={4} />
                 </div>
                 <label className="flex items-start gap-2 rounded-lg border border-gray-200 p-3 text-sm">
-                    <input type="checkbox" checked={d.publish} onChange={(e) => setD((x) => ({ ...x, publish: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-[#8C6A0A]" />
+                    <input type="checkbox" checked={d.publish} onChange={(e) => setD((x) => ({ ...x, publish: e.target.checked }))} className="mt-0.5 h-4 w-4 accent-[#9A6B1F]" />
                     <span>
                         <strong>Published</strong>
                         <span className="block text-gray-500">Only one process can be published at a time. Publishing this one takes the other offline.</span>

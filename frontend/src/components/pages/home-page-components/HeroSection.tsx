@@ -1,297 +1,184 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import clsx from "clsx";
-import { ArrowRight, Briefcase, ChevronDown } from "lucide-react";
-import { Button } from "../../ui/button";
-import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
+import { useLocale } from "next-intl";
+import { ArrowRight, Pause, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { usePathname } from "next/navigation";
-import { motion, AnimatePresence, type Variants } from "framer-motion";
 import { useGetSlidersQuery } from "@/redux/api/sliderApi";
 import { getImageUrl } from "@/utils/fileUrl";
 import { HeroSectionSkeleton } from "@/components/skeletons";
 
-// Define a type for multi-language text
-type LocalizedText = {
-    en: string;
-    am: string;
-};
+/** How long each slide stays before the next one, in milliseconds. */
+const DURATION = 7000;
 
-// Define a type for each slide
-export type Slide = {
-    id: number;
-    title: LocalizedText;
-    description: LocalizedText;
+type HeroSlide = {
+    id: string;
+    title: string;
+    description: string;
     image: string;
-    bg: string;
+    buttons: { label: string; href: string }[];
 };
 
-type HeroButtonConfig = {
-    label: string;
-    href: string;
+const LABELS = {
+    en: { topics: "Featured topics", pause: "Pause the slides", play: "Play the slides", show: "Show" },
+    am: { topics: "ተለይተው የቀረቡ ርዕሶች", pause: "ስላይዶቹን አቁም", play: "ስላይዶቹን አጫውት", show: "አሳይ" },
 };
 
-const DEFAULT_PRIMARY_HREF = "/investigating-in-ethiopia";
-const DEFAULT_SECONDARY_HREF = "/services";
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 
-const slideVariants: Variants = {
-    initial: (direction: number) => ({
-        x: direction > 0 ? "100%" : "-100%",
-        opacity: 0,
-        scale: 1.1,
-    }),
-    animate: {
-        x: 0,
-        opacity: 1,
-        scale: 1,
-        transition: {
-            x: { type: "spring", stiffness: 300, damping: 30 },
-            opacity: { duration: 0.6 },
-            scale: { duration: 8, ease: "linear" }, // Slow Ken Burns effect
-        },
-    },
-    exit: (direction: number) => ({
-        x: direction < 0 ? "100%" : "-100%",
-        opacity: 0,
-        scale: 1.1,
-        transition: {
-            x: { type: "spring", stiffness: 300, damping: 30 },
-            opacity: { duration: 0.6 },
-        },
-    }),
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+const readReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
+const subscribeReducedMotion = (onChange: () => void) => {
+    const mq = window.matchMedia(REDUCED_MOTION);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
 };
 
-const textVariants: Variants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: (custom: number) => ({
-        opacity: 1,
-        y: 0,
-        transition: {
-            delay: 0.2 + custom * 0.15,
-            duration: 0.8,
-            ease: [0.21, 0.47, 0.32, 0.98],
-        },
-    }),
-};
-
+/**
+ * Home hero: the slide photo fills the hero with no dark wash; a white caption card holds the
+ * title, text and the slide's own buttons; thumbnails with progress bars switch slides.
+ * Slides change every 7 s, with a pause button; visitors who ask for reduced motion get no autoplay.
+ */
 export default function HeroSection() {
     const { data: apiSliders, isLoading } = useGetSlidersQuery();
-    const [slides, setSlides] = useState<Slide[]>([]);
-    const [heroButtons, setHeroButtons] = useState<{
-        primary: HeroButtonConfig;
-        secondary: HeroButtonConfig;
-    }>({
-        primary: { label: "", href: DEFAULT_PRIMARY_HREF },
-        secondary: { label: "", href: DEFAULT_SECONDARY_HREF },
-    });
+    const l = LABELS[useLocale() === "am" ? "am" : "en"];
+
+    const slides: HeroSlide[] = (apiSliders ?? [])
+        .map((s) => ({
+            id: s.slider_id,
+            title: s.title,
+            description: s.description ?? "",
+            image: s.attachment?.file_path ? getImageUrl(s.attachment, "large") : "",
+            buttons: [
+                { label: s.button_name?.trim() ?? "", href: s.button_url?.trim() || "/about" },
+                { label: s.button2_name?.trim() ?? "", href: s.button2_url?.trim() || "/services" },
+            ].filter((b) => b.label),
+        }))
+        .filter((s) => s.image);
+
     const [current, setCurrent] = useState(0);
-    const [direction, setDirection] = useState(0); // 1 for next, -1 for prev
-    const [locale, setLocale] = useState<keyof LocalizedText>("en");
-    const intervalRef = useRef<NodeJS.Timeout | null>(null);
-    const t = useTranslations();
-    const pathname = usePathname();
+    // Visitors who ask for reduced motion start paused; the pause button overrides either way
+    const reducedMotion = useSyncExternalStore(subscribeReducedMotion, readReducedMotion, () => false);
+    const [userPaused, setUserPaused] = useState<boolean | null>(null);
+    const paused = userPaused ?? reducedMotion;
+    const bars = useRef<(HTMLSpanElement | null)[]>([]);
+    const elapsed = useRef(0);
 
-    // Load locale from pathname
+    const go = useCallback((i: number) => {
+        elapsed.current = 0;
+        setCurrent(i);
+    }, []);
+
+    // Progress bar and autoplay, drawn straight onto the bar so the page doesn't re-render every frame
     useEffect(() => {
-        setLocale(pathname.startsWith("/am") ? "am" : "en");
-    }, [pathname]);
+        if (slides.length < 2) return;
+        bars.current.forEach((b, k) => b && (b.style.width = k === current ? `${(elapsed.current / DURATION) * 100}%` : "0%"));
+        if (paused) return;
+        let raf = 0;
+        let last = performance.now();
+        const tick = (now: number) => {
+            elapsed.current += now - last;
+            last = now;
+            const bar = bars.current[current];
+            if (bar) bar.style.width = `${Math.min(100, (elapsed.current / DURATION) * 100)}%`;
+            if (elapsed.current >= DURATION) go((current + 1) % slides.length);
+            else raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(raf);
+    }, [current, paused, slides.length, go]);
 
-    // Update slides when API data arrives
-    useEffect(() => {
-        if (apiSliders && apiSliders.length > 0) {
-            const firstSlide = apiSliders[0];
-
-            setHeroButtons({
-                primary: {
-                    label: firstSlide.button_name?.trim() || "",
-                    href: firstSlide.button_url?.trim() || DEFAULT_PRIMARY_HREF,
-                },
-                secondary: {
-                    label: firstSlide.button2_name?.trim() || "",
-                    href: firstSlide.button2_url?.trim() || DEFAULT_SECONDARY_HREF,
-                },
-            });
-
-            const mappedSlides: Slide[] = apiSliders.map((s, index) => ({
-                id: index + 1,
-                title: { en: s.title, am: s.title },
-                description: { en: s.description || "", am: s.description || "" },
-                image: s.attachment?.file_path ? getImageUrl(s.attachment, "large") : "",
-                bg: "bg-base-200/60",
-            }));
-            setSlides(mappedSlides);
-            setCurrent(0);
-        }
-    }, [apiSliders]);
-
-    // Navigation logic
-    const paginate = (newDirection: number) => {
-        setDirection(newDirection);
-        setCurrent((prev) => (prev + newDirection + slides.length) % slides.length);
-    };
-
-    // Auto slide logic
-    useEffect(() => {
-        if (slides.length > 1) {
-            intervalRef.current = setInterval(() => paginate(1), 10000);
-            return () => {
-                if (intervalRef.current) clearInterval(intervalRef.current);
-            };
-        }
-    }, [current, slides.length]);
-
-    if (isLoading) {
-        return <HeroSectionSkeleton />;
-    }
-
+    if (isLoading) return <HeroSectionSkeleton />;
     if (slides.length === 0) return null;
 
-    const primaryLabel = heroButtons.primary.label || t("hero.button");
-    const primaryHref = heroButtons.primary.href || DEFAULT_PRIMARY_HREF;
-    const secondaryLabel = heroButtons.secondary.label || t("hero.button2");
-    const secondaryHref = heroButtons.secondary.href || DEFAULT_SECONDARY_HREF;
-    const isExternalLink = (href: string) => href.startsWith("http://") || href.startsWith("https://");
+    const slide = slides[Math.min(current, slides.length - 1)];
 
     return (
-        <section className="relative w-full h-[80vh] overflow-hidden bg-black">
-            <AnimatePresence initial={false} custom={direction}>
-                <motion.div
-                    key={current}
-                    custom={direction}
-                    variants={slideVariants}
-                    initial="initial"
-                    animate="animate"
-                    exit="exit"
-                    className="absolute inset-0 z-10"
-                >
-                    <div className={clsx("relative flex items-center justify-start w-full h-full overflow-hidden", slides[current].bg)}>
-                        {/* Background Image with Ken Burns effect via scale animation */}
-                        <motion.img
-                            src={slides[current].image}
-                            alt={slides[current].title[locale] || slides[current].title['en']}
-                            className="absolute inset-0 w-full h-full object-cover origin-center"
-                            animate={{ scale: 1.15 }}
-                            transition={{ duration: 15, ease: "linear" }}
-                        />
-                        
-                        {/* Overlay Gradient */}
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent z-10" />
+        <section aria-labelledby="hero-title" className="relative h-[80vh] min-h-[620px] w-full overflow-hidden bg-[#1C120A]">
+            {/* Photos, cross-fading; no dark overlay */}
+            {slides.map((s, i) => (
+                <Image
+                    key={s.id}
+                    src={s.image}
+                    alt=""
+                    fill
+                    unoptimized
+                    priority={i === 0}
+                    sizes="100vw"
+                    className={`object-cover transition-[opacity,transform] duration-[1200ms,8000ms] ease-out motion-reduce:transition-none ${
+                        i === current ? "scale-[1.04] opacity-100" : "scale-100 opacity-0"
+                    }`}
+                />
+            ))}
 
-                        {/* Content Overlay */}
-                        <div className="relative z-20 w-full h-full flex items-center justify-center mb-10">
-                            <div className="max-w-7xl w-full px-4 sm:px-6">
-                                <motion.div
-                                    variants={textVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    custom={0}
-                                    className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 bg-golden-dark/20 text-golden-dark text-sm font-semibold mb-8 backdrop-blur-sm border border-golden-dark/30"
-                                >
-                                    <span className="relative flex h-2 w-2">
-                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-golden-dark opacity-75"></span>
-                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-golden-dark"></span>
-                                    </span>
-                                    {t("hero.badge")}
-                                </motion.div>
-
-                                <motion.h2
-                                    variants={textVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    custom={1}
-                                    className="text-3xl sm:text-6xl font-bold mb-6 text-white leading-tight drop-shadow-lg"
-                                >
-                                    {slides[current].title[locale] || slides[current].title['en']}
-                                </motion.h2>
-
-                                <motion.p
-                                    variants={textVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    custom={2}
-                                    className="text-white/90 text-base sm:text-lg md:text-xl mb-8 sm:mb-12 md:max-w-[60%] leading-relaxed drop-shadow-sm"
-                                >
-                                    {slides[current].description[locale] || slides[current].description['en']}
-                                </motion.p>
-
-                                <motion.div
-                                    variants={textVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    custom={3}
-                                    className="flex w-full flex-col gap-3 sm:flex-row sm:gap-4 md:gap-5 mt-2 sm:mt-4"
-                                >
-                                    <Button
-                                        asChild
-                                        className="w-full sm:w-auto min-h-12 sm:min-h-14 h-auto py-3 sm:py-0 bg-golden-dark hover:bg-golden-dark/90 text-white px-5 sm:px-8 text-base sm:text-lg rounded-lg transition-all sm:hover:scale-105 active:scale-[0.98] shadow-xl shadow-golden-dark/20 border-none whitespace-normal sm:whitespace-nowrap"
+            <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end gap-5 px-4 pb-8 sm:px-6 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-10 lg:px-8">
+                {/* Caption card */}
+                <div className="order-2 w-full max-w-[620px] rounded-[4px_28px_28px_28px] bg-white p-6 text-earth-dark shadow-[0_30px_60px_-25px_rgba(0,0,0,0.55)] md:order-1 md:p-8">
+                    <span aria-hidden className="block h-1 w-12 rounded bg-golden-classic" />
+                    <div key={slide.id} className="animate-in fade-in slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
+                        <h1 id="hero-title" className="mt-4 text-[28px] font-bold leading-[1.1] text-earth-dark sm:text-4xl md:text-[42px]">
+                            {slide.title}
+                        </h1>
+                        {slide.description && (
+                            <p className="mt-4 text-base leading-relaxed text-slate-700 md:text-[17px]">{slide.description}</p>
+                        )}
+                        {slide.buttons.length > 0 && (
+                            <div className="mt-6 flex flex-wrap gap-3">
+                                {slide.buttons.map((b, k) => (
+                                    <Link
+                                        key={b.href + k}
+                                        href={b.href}
+                                        target={isExternal(b.href) ? "_blank" : undefined}
+                                        rel={isExternal(b.href) ? "noopener noreferrer" : undefined}
+                                        className={
+                                            k === 0
+                                                ? "inline-flex min-h-12 items-center gap-2.5 rounded-full bg-golden-dark px-6 text-[15px] font-semibold text-white transition hover:bg-earth-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-dark focus-visible:ring-offset-2"
+                                                : "inline-flex min-h-12 items-center rounded-full border border-slate-300 bg-white px-6 text-[15px] font-semibold text-earth-dark transition hover:border-golden-dark hover:text-golden-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-dark focus-visible:ring-offset-2"
+                                        }
                                     >
-                                        <Link
-                                            href={primaryHref}
-                                            target={isExternalLink(primaryHref) ? "_blank" : undefined}
-                                            rel={isExternalLink(primaryHref) ? "noopener noreferrer" : undefined}
-                                        >
-                                            <span className="text-center">{primaryLabel}</span>
-                                            <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                                        </Link>
-                                    </Button>
-                                    <Button
-                                        asChild
-                                        variant="outline"
-                                        className="w-full sm:w-auto min-h-12 sm:min-h-14 h-auto py-3 sm:py-0 bg-white/10 backdrop-blur-md text-white border-white/30 hover:bg-white/20 hover:text-white px-5 sm:px-8 text-base sm:text-lg rounded-lg transition-all sm:hover:scale-105 active:scale-[0.98] whitespace-normal sm:whitespace-nowrap"
-                                    >
-                                        <Link
-                                            href={secondaryHref}
-                                            target={isExternalLink(secondaryHref) ? "_blank" : undefined}
-                                            rel={isExternalLink(secondaryHref) ? "noopener noreferrer" : undefined}
-                                        >
-                                            <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                                            <span className="text-center">{secondaryLabel}</span>
-                                        </Link>
-                                    </Button>
-                                </motion.div>
+                                        {b.label}
+                                        {k === 0 && <ArrowRight className="h-[18px] w-[18px]" />}
+                                    </Link>
+                                ))}
                             </div>
-                        </div>
-                    </div>
-                </motion.div>
-            </AnimatePresence>
-
-            {/* Navigation Controls */}
-            {slides.length > 1 && (
-                <div className="absolute px-6 max-w-7xl mx-auto w-full bottom-10 inset-x-0 flex justify-between items-center z-30">
-                    <div className="flex gap-2.5">
-                        {slides.map((_, idx) => (
-                            <button
-                                key={idx}
-                                onClick={() => {
-                                    setDirection(idx > current ? 1 : -1);
-                                    setCurrent(idx);
-                                }}
-                                className={clsx(
-                                    "h-1.5 rounded-full transition-all duration-500",
-                                    current === idx ? "w-10 bg-golden-dark" : "w-3 bg-white/40 hover:bg-white/60"
-                                )}
-                                aria-label={`Go to slide ${idx + 1}`}
-                            />
-                        ))}
-                    </div>
-                    
-                    <div className="flex gap-4">
-                        <button
-                            onClick={() => paginate(-1)}
-                            className="size-12 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 flex items-center justify-center hover:bg-golden-dark hover:border-golden-dark transition-all duration-300 group shadow-lg"
-                        >
-                            <ChevronDown className="rotate-90 size-6 group-hover:-translate-x-0.5 transition-transform" />
-                        </button>
-                        <button
-                            onClick={() => paginate(1)}
-                            className="size-12 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 flex items-center justify-center hover:bg-golden-dark hover:border-golden-dark transition-all duration-300 group shadow-lg"
-                        >
-                            <ChevronDown className="-rotate-90 h-6 group-hover:translate-x-0.5 transition-transform" />
-                        </button>
+                        )}
                     </div>
                 </div>
-            )}
+
+                {/* Thumbnails and pause */}
+                {slides.length > 1 && (
+                    <div className="order-1 flex items-end gap-2.5 md:order-2">
+                        <div role="group" aria-label={l.topics} className="flex gap-2.5">
+                            {slides.map((s, i) => (
+                                <button
+                                    key={s.id}
+                                    type="button"
+                                    onClick={() => go(i)}
+                                    aria-pressed={i === current}
+                                    aria-label={`${l.show}: ${s.title}`}
+                                    className={`relative h-[60px] w-[88px] overflow-hidden rounded-[14px] border-2 bg-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-classic md:h-[88px] md:w-[132px] ${
+                                        i === current ? "border-white" : "border-white/35 hover:border-white/70"
+                                    }`}
+                                >
+                                    <Image src={s.image} alt="" fill unoptimized sizes="132px" className="object-cover opacity-90" />
+                                    <span className="absolute inset-x-0 bottom-0 h-1 bg-black/35">
+                                        <span ref={(el) => { bars.current[i] = el; }} className="block h-full w-0 bg-golden-classic" />
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setUserPaused(!paused)}
+                            aria-label={paused ? l.play : l.pause}
+                            className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full border border-white/40 bg-black/20 text-white backdrop-blur-sm transition hover:bg-black/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-classic"
+                        >
+                            {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                        </button>
+                    </div>
+                )}
+            </div>
         </section>
     );
 }

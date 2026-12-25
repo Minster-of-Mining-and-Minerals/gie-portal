@@ -16,7 +16,7 @@ const ServicesPage = () => {
             <PageHeader
                 title="Services"
                 icon={<MonitorCog />}
-                description="Services offered by the Ministry of Mines"
+                description="Services offered by the Geological Institute of Ethiopia"
             />
 
             {/* Services List Grid */}

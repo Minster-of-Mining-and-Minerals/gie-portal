@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!news) {
     return buildPageMetadata({
       title: "News Article",
-      description: "News article from the Ministry of Mines, Ethiopia.",
+      description: "News article from the Geological Institute of Ethiopia.",
       path: `/news/${newsId}`,
       locale,
     });
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return buildPageMetadata({
     title: news.title,
-    description: excerpt || "News article from the Ministry of Mines, Ethiopia.",
+    description: excerpt || "News article from the Geological Institute of Ethiopia.",
     path: `/news/${newsId}`,
     locale,
   });

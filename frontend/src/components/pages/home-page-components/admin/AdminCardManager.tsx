@@ -95,7 +95,7 @@ export default function AdminCardManager() {
     if (isLoading) {
         return (
             <div className="flex justify-center p-12">
-                <Loader2 className="h-8 w-8 animate-spin text-[#8C6A0A]" />
+                <Loader2 className="h-8 w-8 animate-spin text-[#9A6B1F]" />
             </div>
         );
     }
@@ -112,7 +112,7 @@ export default function AdminCardManager() {
                         href="/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[#8C6A0A] hover:text-[#6B5108]"
+                        className="inline-flex items-center gap-1 text-[#9A6B1F] hover:text-[#7A5418]"
                     >
                         View on site <ExternalLink className="h-3 w-3" />
                     </a>
@@ -124,7 +124,7 @@ export default function AdminCardManager() {
                     <div className="absolute inset-0 bg-gradient-to-r from-black/90 to-black/50" />
                     <div className="relative flex flex-col items-start justify-between gap-6 p-7 lg:flex-row lg:items-center lg:p-12">
                         <div className="max-w-2xl">
-                            <div className="text-lg font-bold leading-snug text-[#FFBF00] lg:text-3xl">
+                            <div className="text-lg font-bold leading-snug text-[#E4B454] lg:text-3xl">
                                 {card.title || "Card title"}
                             </div>
                             {card.description && (
@@ -134,7 +134,7 @@ export default function AdminCardManager() {
                             )}
                         </div>
                         {card.button_name && (
-                            <span className="rounded-lg bg-[#B88F14] px-9 py-2.5 text-sm font-semibold text-white">
+                            <span className="rounded-lg bg-[#B07C2A] px-9 py-2.5 text-sm font-semibold text-white">
                                 {card.button_name}
                             </span>
                         )}

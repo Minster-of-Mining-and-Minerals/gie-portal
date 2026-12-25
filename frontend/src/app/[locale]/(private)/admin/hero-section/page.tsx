@@ -7,18 +7,18 @@ import AdminCardManager from "@/components/pages/home-page-components/admin/Admi
 import AdminPartnerManager from "@/components/pages/home-page-components/admin/AdminPartnerManager";
 
 const triggerClass =
-    "h-9 rounded-lg px-4 text-sm font-normal text-[#3A4652] shadow-none data-[state=active]:bg-[#8C6A0A] data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-none";
+    "h-9 rounded-lg px-4 text-sm font-normal text-[#3A4652] shadow-none data-[state=active]:bg-[#9A6B1F] data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-none";
 
 // Inactive tabs stay mounted (hidden) so unsaved edits survive a tab switch.
 const contentClass = "mt-0 data-[state=inactive]:hidden";
 
 const HeroSectionManagement = () => {
     return (
-        <Tabs defaultValue="hero" className="w-full gap-5 text-[#0B2A40]">
+        <Tabs defaultValue="hero" className="w-full gap-5 text-[#1C1F3F]">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold">Home page</h1>
-                    <p className="mt-1 text-sm text-[#55606B]">What visitors see first on mom.gov.et</p>
+                    <p className="mt-1 text-sm text-[#55606B]">What visitors see first on the GIE website</p>
                 </div>
                 <TabsList
                     aria-label="Home page sections"

@@ -251,7 +251,7 @@ export default function AdminHeroManager() {
     if (isLoading) {
         return (
             <div className="flex justify-center p-12">
-                <Loader2 className="h-8 w-8 animate-spin text-[#8C6A0A]" />
+                <Loader2 className="h-8 w-8 animate-spin text-[#9A6B1F]" />
             </div>
         );
     }
@@ -309,7 +309,7 @@ export default function AdminHeroManager() {
                                     className={cn(
                                         "flex min-h-14 w-full items-center gap-2.5 rounded-[10px] border p-2 text-left transition",
                                         active
-                                            ? "border-[#E2CF8C] bg-[#FBF6E6]"
+                                            ? "border-[#E8CC96] bg-[#FAF3E3]"
                                             : "border-transparent hover:bg-[#F6F7F9]"
                                     )}
                                 >
@@ -337,7 +337,7 @@ export default function AdminHeroManager() {
                     type="button"
                     onClick={addSlide}
                     disabled={isCreating}
-                    className="mt-1 flex h-11 items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#C9B676] bg-[#FFFDF6] text-sm font-semibold text-[#7A5C08] transition hover:bg-[#FBF6E6] disabled:opacity-60"
+                    className="mt-1 flex h-11 items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#C9B676] bg-[#FFFDF6] text-sm font-semibold text-[#7A5418] transition hover:bg-[#FAF3E3] disabled:opacity-60"
                 >
                     {isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                     Add slide
@@ -348,7 +348,7 @@ export default function AdminHeroManager() {
                 <div className="flex min-w-0 flex-col gap-5">
                     {/* ---------- live preview ---------- */}
                     <div className={cn(panelClass, "overflow-hidden")}>
-                        <div className="relative aspect-[4/3] bg-[#0B2A40] sm:aspect-[21/8]">
+                        <div className="relative aspect-[4/3] bg-[#1C1F3F] sm:aspect-[21/8]">
                             {cur.imageUrl && (
                                 <img src={cur.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
                             )}
@@ -364,7 +364,7 @@ export default function AdminHeroManager() {
                                     </div>
                                 )}
                                 <div className="mt-1 flex flex-wrap gap-2.5">
-                                    <span className="rounded-lg bg-[#C9A227] px-4 py-2 text-sm font-semibold text-[#1B1402]">
+                                    <span className="rounded-lg bg-[#D6A352] px-4 py-2 text-sm font-semibold text-[#1B1402]">
                                         {buttons.button_name}
                                     </span>
                                     <span className="rounded-lg border border-white/70 px-4 py-2 text-sm">{buttons.button2_name}</span>

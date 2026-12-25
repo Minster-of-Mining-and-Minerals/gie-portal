@@ -45,27 +45,27 @@ type FooterView = {
 
 const DEFAULT_FOOTER_DATA: FooterView = {
     about: {
-        logo: "/logo-only.png",
-        title: "Ministry of Mines",
+        logo: "/gie-logo.png",
+        title: "Geological Institute of Ethiopia",
     },
     sections: [
         {
             id: "quick-links",
             title: "Quick Links",
             links: [
-                { id: "1-1", label: "Mining Sector", href: "/mining" },
+                { id: "1-1", label: "About GIE", href: "/about" },
                 { id: "1-2", label: "Services", href: "/services" },
                 { id: "1-3", label: "News & Updates", href: "/news" },
+                { id: "1-4", label: "Tenders and Vacancies", href: "/contact/tenders-and-vacancies" },
             ],
         },
         {
             id: "resources",
             title: "Resources",
             links: [
-                { id: "2-1", label: "Licensing & Legislation", href: "/mining/licensing-and-legislation" },
-                { id: "2-2", label: "Mining Data", href: "/mining/data" },
-                { id: "2-3", label: "Gemstones", href: "/mining/gemstones" },
-                { id: "2-4", label: "Application Portal", href: "/mining/application-portal" },
+                { id: "2-1", label: "Publications", href: "/products/publications" },
+                { id: "2-2", label: "Geological Maps", href: "/products/geological-maps" },
+                { id: "2-3", label: "Reports", href: "/products/reports" },
             ],
         },
         {
@@ -76,12 +76,11 @@ const DEFAULT_FOOTER_DATA: FooterView = {
                 { id: "3-2", label: "Regional Offices", href: "/offices/regional" },
                 { id: "3-3", label: "FAQ", href: "/faq" },
                 { id: "3-4", label: "Stakeholder Consultations", href: "/stakeholder-consultations" },
-                { id: "3-5", label: "Tenders and Vacancies", href: "/contact/tenders-and-vacancies" },
                 { id: "3-6", label: "Feedback and Complaints", href: "/feedback-and-complaints" },
             ],
         },
     ],
-    copyright: `© ${new Date().getFullYear()} Ministry of Mines – Ethiopia. All rights reserved.`,
+    copyright: `© ${new Date().getFullYear()} Geological Institute of Ethiopia. All rights reserved.`,
 };
 
 const Footer = () => {
@@ -141,14 +140,14 @@ const Footer = () => {
     );
 
     return (
-        <footer className="bg-gray-800 bg-blur-md text-gray-300">
+        <footer className="bg-earth-dark bg-blur-md text-gray-300">
             {/* Top section */}
             <div className="max-w-7xl mx-auto px-6 py-6 md:py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
                 {/* About */}
                 <div className="flex justify-left items-start">
                     <div className="flex flex-col gap- justify-center items-center" >
                         <img src={footerData.about.logo} alt="Logo" width={100} height={100} />
-                        <h3 className="text-base font-semibold text-golden-dark mb-4 text-center">
+                        <h3 className="text-base font-semibold text-golden-classic mb-4 text-center">
                             {footerData.about.title}
                         </h3>
 
@@ -164,7 +163,7 @@ const Footer = () => {
                         <ul className="space-y-2 text-sm">
                             {section.links.map((link) => (
                                 <li key={link.id}>
-                                    <Link href={link.href} className="hover:text-golden-dark transition-colors">
+                                    <Link href={link.href} className="hover:text-golden-classic transition-colors">
                                         {link.label}
                                     </Link>
                                 </li>
@@ -189,7 +188,7 @@ const Footer = () => {
                                         href={social.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="hover:text-golden-dark transition-colors"
+                                        className="hover:text-golden-classic transition-colors"
                                         aria-label={social.platform_name}
                                     >
                                         <IconComponent className="w-5 h-5" />
@@ -199,19 +198,19 @@ const Footer = () => {
                         ) : (
                             // Display default/static social links if no API data
                             <>
-                                <a href="#" className="hover:text-golden-dark transition-colors">
+                                <a href="#" className="hover:text-golden-classic transition-colors">
                                     <Facebook className="w-5 h-5" />
                                 </a>
-                                <a href="#" className="hover:text-golden-dark transition-colors">
+                                <a href="#" className="hover:text-golden-classic transition-colors">
                                     <Twitter className="w-5 h-5" />
                                 </a>
-                                <a href="#" className="hover:text-golden-dark transition-colors">
+                                <a href="#" className="hover:text-golden-classic transition-colors">
                                     <Linkedin className="w-5 h-5" />
                                 </a>
-                                <a href="#" className="hover:text-golden-dark transition-colors">
+                                <a href="#" className="hover:text-golden-classic transition-colors">
                                     <Youtube className="w-5 h-5" />
                                 </a>
-                                <a href="#" className="hover:text-golden-dark transition-colors">
+                                <a href="#" className="hover:text-golden-classic transition-colors">
                                     <Instagram className="w-5 h-5" />
                                 </a>
                             </>

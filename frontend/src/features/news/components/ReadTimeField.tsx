@@ -96,7 +96,7 @@ export function ReadTimeField({ value, onChange, contentHtml }: Props) {
         hint = "Write the article first to get an estimate. Leave empty to work it out from the text.";
     } else if (outdated && filled) {
         hint = (
-            <span className="text-[#8C6A0A]">
+            <span className="text-[#9A6B1F]">
                 Text changed, new {filled.kind === "range" ? "range" : "estimate"}: {suggestion[filled.kind]} min (
                 {basis}).
             </span>
@@ -107,7 +107,7 @@ export function ReadTimeField({ value, onChange, contentHtml }: Props) {
         hint = `Readers will see "${range} min read" (${basis}), updated as the text changes. Type a number or a range to fix it.`;
     }
 
-    const buttonClass = "shrink-0 border-[#8C6A0A] text-[#8C6A0A] hover:bg-[#FBF6E6] hover:text-[#6B5108]";
+    const buttonClass = "shrink-0 border-[#9A6B1F] text-[#9A6B1F] hover:bg-[#FAF3E3] hover:text-[#7A5418]";
     const isCurrent = (kind: Kind) => fromButton && !outdated && filled?.kind === kind;
 
     return (

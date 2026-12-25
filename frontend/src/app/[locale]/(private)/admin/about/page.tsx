@@ -22,14 +22,14 @@ export default function AboutAdminPage() {
         <div className="mx-auto max-w-[1280px] space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-[#0B2A40]">About page</h1>
+                    <h1 className="text-2xl font-extrabold text-[#1C1F3F]">About page</h1>
                     <p className="mt-1 text-[15px] text-[#5B6672]">What visitors see on the public About page.</p>
                 </div>
                 <Link
                     href="/about"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#D5D9DF] bg-white px-3.5 py-2.5 text-sm font-bold text-[#8C6A0A] hover:text-[#6B5108]"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#D5D9DF] bg-white px-3.5 py-2.5 text-sm font-bold text-[#9A6B1F] hover:text-[#7A5418]"
                 >
                     View public page <ExternalLink className="h-4 w-4" aria-hidden />
                 </Link>
@@ -51,7 +51,7 @@ export default function AboutAdminPage() {
                                         aria-current={on ? "page" : undefined}
                                         className={`block w-full whitespace-nowrap rounded-lg px-3.5 py-3 text-left transition lg:whitespace-normal ${
                                             on
-                                                ? "bg-[#FBF6E6] text-[#6B5108] shadow-[inset_3px_0_0_#8C6A0A]"
+                                                ? "bg-[#FAF3E3] text-[#7A5418] shadow-[inset_3px_0_0_#9A6B1F]"
                                                 : "text-[#1F2933] hover:bg-[#F7F8FA]"
                                         }`}
                                     >

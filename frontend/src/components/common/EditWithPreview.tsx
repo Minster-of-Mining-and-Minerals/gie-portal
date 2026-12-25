@@ -89,7 +89,7 @@ export function EditWithPreview({
     return (
         <div className="w-full space-y-5 py-2">
             <div>
-                <h1 className="text-2xl font-bold text-[#0B2A40]">{heading}</h1>
+                <h1 className="text-2xl font-bold text-[#1C1F3F]">{heading}</h1>
                 <p className="mt-0.5 text-sm text-gray-500">The list comes back when you save or cancel.</p>
             </div>
 
@@ -101,7 +101,7 @@ export function EditWithPreview({
                                 <button
                                     type="button"
                                     onClick={leave}
-                                    className="-ml-1 inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-sm font-bold text-[#8C6A0A] hover:text-[#6B5108] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+                                    className="-ml-1 inline-flex min-h-9 items-center gap-1 rounded-md px-1 text-sm font-bold text-[#9A6B1F] hover:text-[#7A5418] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
                                 >
                                     <ChevronLeft className="h-4 w-4" aria-hidden /> Back to list
                                 </button>
@@ -109,20 +109,20 @@ export function EditWithPreview({
                                     <Eye className="mr-1 h-4 w-4" aria-hidden /> Preview
                                 </Button>
                             </div>
-                            <h2 className="text-lg font-bold text-[#0B2A40]">{title}</h2>
+                            <h2 className="text-lg font-bold text-[#1C1F3F]">{title}</h2>
                             {children}
                         </div>
 
                         {/* Save bar stays in view while the form scrolls */}
-                        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-[#E2CF8C] bg-[#FBF6E6] px-4 py-3">
-                            <span className="text-sm text-[#6B5108]" aria-live="polite">
+                        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-b-xl border-t border-[#E8CC96] bg-[#FAF3E3] px-4 py-3">
+                            <span className="text-sm text-[#7A5418]" aria-live="polite">
                                 {dirty ? <><strong>Unsaved changes</strong></> : "No changes yet"}
                             </span>
                             <span className="flex gap-2">
                                 <Button type="button" variant="outline" onClick={leave} disabled={saving}>
                                     Cancel
                                 </Button>
-                                <Button type="submit" disabled={saving || !dirty} className="bg-[#8C6A0A] text-white hover:bg-[#6B5108]">
+                                <Button type="submit" disabled={saving || !dirty} className="bg-[#9A6B1F] text-white hover:bg-[#7A5418]">
                                     {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden /> : <Save className="mr-1 h-4 w-4" aria-hidden />}
                                     {saving ? "Saving…" : saveLabel}
                                 </Button>

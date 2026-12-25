@@ -86,7 +86,7 @@ export default function AuditLogList() {
             header: "User",
             cell: ({ row }) => (
                 <div className="flex flex-col">
-                    <span className="font-semibold text-[#094C81]">
+                    <span className="font-semibold text-[#2E3679]">
                         {row.original.user?.full_name || "System"}
                     </span>
                     <span className="text-xs text-gray-400">

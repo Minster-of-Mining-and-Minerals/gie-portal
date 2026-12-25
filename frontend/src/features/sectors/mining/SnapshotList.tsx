@@ -118,7 +118,7 @@ export default function SnapshotList({ sector, openEditor = false }: SnapshotLis
             accessorKey: "title",
             header: "Title",
             cell: ({ row }) => (
-                <span className="font-medium text-[#094C81]">{row.getValue("title")}</span>
+                <span className="font-medium text-[#2E3679]">{row.getValue("title")}</span>
             ),
         },
         {
@@ -185,7 +185,7 @@ export default function SnapshotList({ sector, openEditor = false }: SnapshotLis
                                 title="Edit"
                                 onClick={() => startEditing(id)}
                             >
-                                <Edit className="h-4 w-4 text-[#094C81]" />
+                                <Edit className="h-4 w-4 text-[#2E3679]" />
                             </Button>
                         </ComponentGuard>
                         <ComponentGuard anyPermissions={[`${permPrefix}_SNAPSHOTS:DELETE` as PermissionKey]}>

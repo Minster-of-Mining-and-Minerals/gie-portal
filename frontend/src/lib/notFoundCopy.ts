@@ -6,12 +6,12 @@ type Messages = {
 };
 
 const LINKS: { key: string; path: string }[] = [
-  { key: "mining", path: "/mining" },
-  { key: "petroleum", path: "/petroleum" },
-  { key: "geology", path: "/geothermal" },
-  { key: "news", path: "/news" },
   { key: "services", path: "/services" },
+  { key: "products", path: "/products/publications" },
+  { key: "research", path: "/research/geological-mapping" },
+  { key: "news", path: "/news" },
   { key: "about", path: "/about" },
+  { key: "contact", path: "/contact" },
 ];
 
 export function buildNotFoundCopy(messages: Messages): NotFoundCopy {

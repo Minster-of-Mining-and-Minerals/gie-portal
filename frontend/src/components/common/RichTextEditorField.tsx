@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { cleanRichText } from "@/utils/richText";
 import { Label } from "@/components/ui/label";
 import "quill/dist/quill.snow.css";
 
@@ -44,7 +45,7 @@ export function RichTextEditorField({
           id={id}
           theme="snow"
           value={value}
-          onChange={onChange}
+          onChange={(html) => onChange(cleanRichText(html))}
           modules={modules}
           style={{ minHeight }}
         />

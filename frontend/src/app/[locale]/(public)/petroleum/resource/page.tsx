@@ -6,11 +6,8 @@ import PublicEmptyState from '@/components/common/PublicEmptyState';
 import { FolderOpen } from 'lucide-react';
 import { ResourcePageSkeleton } from '@/components/skeletons';
 import { useTranslations } from 'next-intl';
-import {
-    ResourceCategoryCard,
-    toResourceCategories,
-    type ResourceFile,
-} from '@/components/pages/sector/ResourceCategoryCard';
+import { toResourceCategories, type ResourceFile } from '@/components/pages/sector/ResourceCategoryCard';
+import { PetroleumResourcesView } from '@/components/pages/sector/PetroleumResourcesView';
 
 const ResourcePage = () => {
     const t = useTranslations("empty_state");
@@ -62,30 +59,7 @@ const ResourcePage = () => {
         );
     }
 
-    if (resourceCategories.length === 0) {
-        return (
-            <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6 flex items-center justify-center">
-                <PublicEmptyState title={t("resources_title")} icon={FolderOpen} />
-            </div>
-        );
-    }
-
-    return (
-        <div className='min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-6'>
-            {/* Header Section */}
-            <div className='max-w-7xl mx-auto mb-6'>
-                <h1 className='text-2xl md:text-3xl font-bold text-gray-900 mb-2'>Petroleum Resources Library</h1>
-                <p className='text-gray-600 text-sm md:text-base'>Access all necessary documents, forms, and guidelines for the petroleum sector</p>
-            </div>
-
-            {/* Categories Grid - With independent heights */}
-            <div className='max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 items-start'>
-                {resourceCategories.map((category) => (
-                    <ResourceCategoryCard key={category.id} category={category} onDownload={handleDownload} />
-                ))}
-            </div>
-        </div>
-    );
+    return <PetroleumResourcesView categories={resourceCategories} onDownload={handleDownload} />;
 };
 
 export default ResourcePage;

@@ -74,7 +74,7 @@ export default function ServiceModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[900px]">
                 <DialogHeader>
-                    <DialogTitle className="text-xl font-bold text-[#073954]">
+                    <DialogTitle className="text-xl font-bold text-[#232A5E]">
                         {isEditing ? "Edit Service" : "Add Service"}
                     </DialogTitle>
                 </DialogHeader>

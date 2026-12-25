@@ -1,10 +1,6 @@
-import ResourceList from '@/features/sectors/mining/ResourceList'
-import React from 'react'
+import ResourceList from "@/features/sectors/mining/ResourceList";
 
-function PetroleumResourcePage() {
-    return (
-        <ResourceList sector="petroleum" />
-    )
+// Same screen as the mining resources, for the petroleum library.
+export default function PetroleumResourcePage() {
+    return <ResourceList sector="petroleum" />;
 }
-
-export default PetroleumResourcePage

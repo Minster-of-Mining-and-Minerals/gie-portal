@@ -79,6 +79,12 @@ const config = {
           dark80: "hsl(var(--golden-dark-80))",
           dark90: "hsl(var(--golden-dark-90))",
         },
+        // The logo's Ethiopia map
+        earth: {
+          DEFAULT: "hsl(var(--earth))",
+          dark: "hsl(var(--earth-dark))",
+          light: "hsl(var(--earth-light))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

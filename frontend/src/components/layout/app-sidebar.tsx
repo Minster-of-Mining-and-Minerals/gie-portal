@@ -25,6 +25,9 @@ import {
   Layers,
   ClipboardList,
   FileText,
+  BookOpen,
+  Map as MapIcon,
+  ScrollText,
   Thermometer,
   Droplets,
   Target,
@@ -93,6 +96,9 @@ const getIconComponent = (iconName?: string, label?: string) => {
     Layers,
     ClipboardList,
     FileText,
+    BookOpen,
+    MapIcon,
+    ScrollText,
     Thermometer,
     Droplets,
     Target,
@@ -313,15 +319,15 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <Link href="/admin/dashboard" className="flex flex-col items-center">
               <Image
-                src="/logo-only.png"
-                alt="Ministry of Mines Logo"
+                src="/gie-logo.png"
+                alt="Geological Institute of Ethiopia logo"
                 width={56}
                 height={56}
                 className="mx-auto mb-1 rounded-xl"
               />
               <div className="grid flex-1 text-center gap-1 text-sm leading-tight group-data-[collapsible=icon]:opacity-0">
                 <span className="truncate font-semibold text-golden-dark">
-                  Ministry of Mines
+                  Geological Institute of Ethiopia
                 </span>
                 <span className="truncate text-golden-dark">
                   Portal Admin

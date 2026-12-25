@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
+import { cleanRichText } from "@/utils/richText";
 import { useParams, useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -133,7 +134,7 @@ const EditNews = () => {
                 htmlValue = String(news.content);
             }
 
-            setContentHtml(htmlValue);
+            setContentHtml(cleanRichText(htmlValue));
             setIsContentLoaded(true);
         } else {
             setIsContentLoaded(true);
@@ -299,7 +300,7 @@ const EditNews = () => {
     return (
         <div className="min-h-screen w-full grid grid-cols-2 gap-10">
             <div className="bg-white p-6 rounded-lg shadow overflow-y-auto space-y-6">
-                <h1 className="text-2xl font-bold mb-6 text-[#073954]">Edit News</h1>
+                <h1 className="text-2xl font-bold mb-6 text-[#232A5E]">Edit News</h1>
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
@@ -344,14 +345,14 @@ const EditNews = () => {
 
                     {/* Tags Popover */}
                     <div className="w-full space-y-2">
-                        <Label className="text-sm font-medium text-[#094C81]">
+                        <Label className="text-sm font-medium text-[#2E3679]">
                             Tags <span className="text-red-500">*</span>
                         </Label>
                         <Popover>
                             <PopoverTrigger asChild>
                                 <button
                                     type="button"
-                                    className="w-full max-h-28 min-h-12 h-fit border border-gray-300 p-2 rounded-md mt-1 text-[#094C81] bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#094C81] focus:ring-offset-2 transition-all duration-200"
+                                    className="w-full max-h-28 min-h-12 h-fit border border-gray-300 p-2 rounded-md mt-1 text-[#2E3679] bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#2E3679] focus:ring-offset-2 transition-all duration-200"
                                 >
                                     <div className="flex flex-wrap items-center gap-2 w-full">
                                         {selectedTags.length === 0 && (
@@ -370,7 +371,7 @@ const EditNews = () => {
                                             return (
                                                 <span
                                                     key={tagId}
-                                                    className="inline-flex items-center gap-1 rounded-md justify-center bg-[#094C81]/10 text-[#094C81] px-2 py-1 text-xs"
+                                                    className="inline-flex items-center gap-1 rounded-md justify-center bg-[#2E3679]/10 text-[#2E3679] px-2 py-1 text-xs"
                                                 >
                                                     <span className="truncate max-w-[120px]">
                                                         {tag.name}
@@ -383,7 +384,7 @@ const EditNews = () => {
                                                                 prev.filter((id) => id !== tagId)
                                                             );
                                                         }}
-                                                        className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-[#094C81]/20 transition-colors"
+                                                        className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-[#2E3679]/20 transition-colors"
                                                         aria-label={`Remove ${tag.name}`}
                                                     >
                                                         <XIcon className="h-3 w-3" />
@@ -411,7 +412,7 @@ const EditNews = () => {
                                                 onClick={() => {
                                                     setSelectedTags((prev) => [...prev, t.tag_id]);
                                                 }}
-                                                className="w-full text-left px-3 py-2 text-sm text-[#094C81] hover:bg-[#094C81]/10 rounded-md cursor-pointer transition-colors"
+                                                className="w-full text-left px-3 py-2 text-sm text-[#2E3679] hover:bg-[#2E3679]/10 rounded-md cursor-pointer transition-colors"
                                             >
                                                 <span className="block truncate">{t.name}</span>
                                             </button>
@@ -464,7 +465,7 @@ const EditNews = () => {
                             <ReactQuill
                                 value={contentHtml}
                                 modules={modules}
-                                onChange={(html) => setContentHtml(html)}
+                                onChange={(html) => setContentHtml(cleanRichText(html))}
                             />
                         </div>
                     )}
@@ -476,7 +477,7 @@ const EditNews = () => {
                         </div>
                     )}
 
-                    <Button type="submit" className="w-full bg-[#094C81] hover:bg-[#073954]">
+                    <Button type="submit" className="w-full bg-[#2E3679] hover:bg-[#232A5E]">
                         Update News
                     </Button>
                 </form>

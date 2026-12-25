@@ -68,7 +68,7 @@ export default function ExternalLogin() {
 
     return (
         <div className="min-h-screen bg-[#F9FBFC]  flex items-center justify-center px-4">
-            <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-[#DCE7F1] overflow-hidden flex flex-col lg:flex-row">
+            <div className="w-full relative max-w-6xl min-h-[80vh] shadow-2xl rounded-2xl border border-[#E2E4F3] overflow-hidden flex flex-col lg:flex-row">
 
                 <Button
                     onClick={() => router.push("/")}
@@ -81,7 +81,7 @@ export default function ExternalLogin() {
                 <div className="w-full bg-cover bg-center p-8 flex items-center justify-center">
                     <div className="backdrop-blur-md p-6 rounded-xl text-center">
                         <img
-                            src="/logo-mom.png"
+                            src="/gie-logo.png"
                             alt="Organization Logo"
                             className="h-96 mx-auto mb-3 rounded-xl p-2"
                         />

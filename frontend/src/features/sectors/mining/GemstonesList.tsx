@@ -205,7 +205,7 @@ export default function GemstonesList({ openEditor = false }: { openEditor?: boo
                     <Photo gem={g} className="h-10 w-10 flex-none rounded-lg" />
                     <div className="min-w-0">
                         <p className="truncate text-xs text-gray-500">Preview{parent ? ` · ${parent.title} ›` : ""}</p>
-                        <p className="truncate text-base font-bold text-[#0B2A40]">{g.title}</p>
+                        <p className="truncate text-base font-bold text-[#1C1F3F]">{g.title}</p>
                     </div>
                 </div>
                 <div className="flex flex-none gap-2">
@@ -232,8 +232,8 @@ export default function GemstonesList({ openEditor = false }: { openEditor?: boo
                     type="button"
                     onClick={() => pick(s)}
                     aria-pressed={isSel}
-                    className={`flex h-full w-full flex-col overflow-hidden rounded-xl text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] ${
-                        isSel ? "border-2 border-[#8C6A0A] bg-[#FBF6E6] shadow-md" : "border border-gray-200 bg-white hover:border-[#E2CF8C] hover:shadow-md"
+                    className={`flex h-full w-full flex-col overflow-hidden rounded-xl text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] ${
+                        isSel ? "border-2 border-[#9A6B1F] bg-[#FAF3E3] shadow-md" : "border border-gray-200 bg-white hover:border-[#E8CC96] hover:shadow-md"
                     }`}
                 >
                     <Photo gem={s} className="h-20 w-full" />
@@ -249,7 +249,7 @@ export default function GemstonesList({ openEditor = false }: { openEditor?: boo
                             aria-label={`Edit ${s.title}`}
                             title="Edit"
                             onClick={() => startEditing(editFor(s))}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-gray-800 shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-gray-800 shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
                         >
                             <Pencil className="h-4 w-4" aria-hidden />
                         </button>
@@ -300,9 +300,9 @@ export default function GemstonesList({ openEditor = false }: { openEditor?: boo
                     setDragOver(null);
                     setArmed(null);
                 }}
-                className={`overflow-hidden rounded-2xl border bg-white transition ${isSel ? "border-[#E2CF8C] ring-2 ring-[#8C6A0A]/60" : "border-gray-200"} ${
+                className={`overflow-hidden rounded-2xl border bg-white transition ${isSel ? "border-[#E8CC96] ring-2 ring-[#9A6B1F]/60" : "border-gray-200"} ${
                     dragFrom === i ? "opacity-50" : ""
-                } ${dragOver === i && dragFrom !== i ? "ring-2 ring-[#8C6A0A]" : ""}`}
+                } ${dragOver === i && dragFrom !== i ? "ring-2 ring-[#9A6B1F]" : ""}`}
             >
                 <div className="flex flex-col gap-4 p-4 sm:flex-row">
                     {canReorder && (
@@ -315,7 +315,7 @@ export default function GemstonesList({ openEditor = false }: { openEditor?: boo
                                 onPointerDown={() => setArmed(i)}
                                 onPointerUp={() => setArmed(null)}
                                 onKeyDown={(e) => onHandleKey(e, i)}
-                                className="flex h-8 w-8 cursor-grab items-center justify-center rounded-md hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A] active:cursor-grabbing"
+                                className="flex h-8 w-8 cursor-grab items-center justify-center rounded-md hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] active:cursor-grabbing"
                             >
                                 <GripVertical className="h-5 w-5" aria-hidden />
                             </button>
@@ -327,18 +327,18 @@ export default function GemstonesList({ openEditor = false }: { openEditor?: boo
                         onClick={() => pick(root)}
                         aria-pressed={isSel}
                         aria-label={`Preview ${root.title}`}
-                        className="block w-full flex-none overflow-hidden rounded-xl sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+                        className="block w-full flex-none overflow-hidden rounded-xl sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
                     >
                         <Photo gem={root} className="h-40 w-full sm:h-28 sm:w-36" />
                     </button>
                     <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-3">
-                            <button type="button" onClick={() => pick(root)} className="min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]">
-                                <span className="block text-lg font-bold leading-snug text-[#0B2A40]">{root.title}</span>
+                            <button type="button" onClick={() => pick(root)} className="min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]">
+                                <span className="block text-lg font-bold leading-snug text-[#1C1F3F]">{root.title}</span>
                                 <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-gray-500">
                                     {root.location?.trim() && (
                                         <span className="inline-flex items-center gap-1">
-                                            <MapPin className="h-3.5 w-3.5 text-[#8C6A0A]" aria-hidden /> {root.location.trim()}
+                                            <MapPin className="h-3.5 w-3.5 text-[#9A6B1F]" aria-hidden /> {root.location.trim()}
                                         </span>
                                     )}
                                     {yearOf(root.discovered_date) && <span>Discovered {yearOf(root.discovered_date)}</span>}
@@ -405,7 +405,7 @@ export default function GemstonesList({ openEditor = false }: { openEditor?: boo
                                 <button
                                     type="button"
                                     onClick={() => startEditing({ id: root.gamestone_id, openSub: "new" })}
-                                    className="flex h-full min-h-[124px] w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[#E2CF8C] bg-[#FBF6E6] text-sm font-bold text-[#6B5108] hover:bg-[#F6EDCF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+                                    className="flex h-full min-h-[124px] w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[#E8CC96] bg-[#FAF3E3] text-sm font-bold text-[#7A5418] hover:bg-[#F5E6C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
                                 >
                                     <Plus className="h-5 w-5" aria-hidden /> Add sub-class
                                 </button>
@@ -422,7 +422,7 @@ export default function GemstonesList({ openEditor = false }: { openEditor?: boo
         <div className="rounded-lg border bg-white p-4 shadow sm:p-6">
             <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h1 className="text-xl font-semibold text-[#073954]">Gemstones</h1>
+                    <h1 className="text-xl font-semibold text-[#232A5E]">Gemstones</h1>
                     <p className="text-sm text-gray-500">
                         {isLoading
                             ? "Loading…"

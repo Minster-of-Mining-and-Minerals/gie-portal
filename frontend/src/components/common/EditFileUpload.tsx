@@ -295,7 +295,7 @@ export const EditFileUpload: React.FC<FileUploadFieldProps> = ({
             </Label>
 
             <div
-                className={`${fieldClass} mt-2 relative flex flex-col items-center justify-center border border-[#B1C9E3] rounded-md border-dashed p-3 hover:bg-gray-50 transition cursor-pointer ${error ? "border-red-500" : ""
+                className={`${fieldClass} mt-2 relative flex flex-col items-center justify-center border border-[#C3C7E6] rounded-md border-dashed p-3 hover:bg-gray-50 transition cursor-pointer ${error ? "border-red-500" : ""
                     }`}
             >
                 <input
@@ -354,7 +354,7 @@ export const EditFileUpload: React.FC<FileUploadFieldProps> = ({
                                         variant="ghost"
                                         size="icon"
                                         onClick={() => setPreviewFile(file)}
-                                        className="w-8 h-8 text-[#094C81] hover:bg-gray-200"
+                                        className="w-8 h-8 text-[#2E3679] hover:bg-gray-200"
                                         title="Preview"
                                     >
                                         <Eye className="w-4 h-4" />

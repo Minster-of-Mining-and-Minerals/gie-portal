@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { cleanRichText } from "@/utils/richText";
 import { ArrowLeft, ArrowRight, ChevronLeft, ExternalLink, Loader2, Maximize2, MousePointerClick, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -66,7 +67,7 @@ const toDraft = (g?: Gamestone): Draft => ({
     discovered_date: toDateInput(g?.discovered_date),
     attachment_id: g?.attachment_id ?? undefined,
     attachment: g?.attachment ?? undefined,
-    description: g?.description ?? "",
+    description: cleanRichText(g?.description ?? ""),
     docs: toDocFiles(g?.attachments as Parameters<typeof toDocFiles>[0]),
 });
 
@@ -242,18 +243,18 @@ function GemstonePageEditor({ gem, onClose, onCreated, openSub }: { gem?: Gamest
                         open();
                     }
                 }}
-                className="group/part relative cursor-pointer scroll-mt-24 rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#8C6A0A]/40"
+                className="group/part relative cursor-pointer scroll-mt-24 rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9A6B1F]/40"
             >
                 {/* Outline drawn on top, so photos can't cover it */}
                 <span
                     aria-hidden
                     className={`pointer-events-none absolute inset-0 z-10 rounded-2xl border-[3px] transition ${
-                        on ? "border-[#8C6A0A]" : "border-dashed border-transparent group-hover/part:border-[#C9A227]"
+                        on ? "border-[#9A6B1F]" : "border-dashed border-transparent group-hover/part:border-[#D6A352]"
                     }`}
                 />
                 <span
                     className={`absolute right-2 top-2 z-20 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold shadow-sm transition ${
-                        on ? "border-[#8C6A0A] bg-[#8C6A0A] text-white" : "border-[#E2CF8C] bg-white/95 text-[#6B5108] group-hover/part:border-[#8C6A0A]"
+                        on ? "border-[#9A6B1F] bg-[#9A6B1F] text-white" : "border-[#E8CC96] bg-white/95 text-[#7A5418] group-hover/part:border-[#9A6B1F]"
                     }`}
                 >
                     <Pencil className="h-3 w-3" aria-hidden />
@@ -271,8 +272,8 @@ function GemstonePageEditor({ gem, onClose, onCreated, openSub }: { gem?: Gamest
             type="button"
             onClick={() => select("new-sub")}
             aria-pressed={selected === "new-sub"}
-            className={`flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-sm font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#8C6A0A]/40 ${
-                selected === "new-sub" ? "border-[#8C6A0A] bg-[#F6EDCF] text-[#6B5108]" : "border-[#E2CF8C] bg-[#FBF6E6] text-[#6B5108] hover:bg-[#F6EDCF]"
+            className={`flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed text-sm font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#9A6B1F]/40 ${
+                selected === "new-sub" ? "border-[#9A6B1F] bg-[#F5E6C8] text-[#7A5418]" : "border-[#E8CC96] bg-[#FAF3E3] text-[#7A5418] hover:bg-[#F5E6C8]"
             }`}
         >
             <Plus className="h-6 w-6" aria-hidden /> Add sub-class
@@ -391,7 +392,7 @@ function GemstonePageEditor({ gem, onClose, onCreated, openSub }: { gem?: Gamest
         <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
                 {panelKicker && <p className="truncate text-xs text-gray-500">{panelKicker}</p>}
-                <h2 className="truncate text-lg font-bold text-[#0B2A40]">{panelTitle}</h2>
+                <h2 className="truncate text-lg font-bold text-[#1C1F3F]">{panelTitle}</h2>
             </div>
             {selected && (
                 <Button type="button" variant="ghost" size="icon" className="h-9 w-9 flex-none" aria-label="Close this part" onClick={() => select(null)}>
@@ -409,11 +410,11 @@ function GemstonePageEditor({ gem, onClose, onCreated, openSub }: { gem?: Gamest
                     <button
                         type="button"
                         onClick={leave}
-                        className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-md px-1 text-sm font-bold text-[#8C6A0A] hover:text-[#6B5108] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+                        className="-ml-1 inline-flex min-h-8 items-center gap-1 rounded-md px-1 text-sm font-bold text-[#9A6B1F] hover:text-[#7A5418] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
                     >
                         <ChevronLeft className="h-4 w-4" aria-hidden /> Gemstones
                     </button>
-                    <h1 className="text-2xl font-bold text-[#0B2A40]">{gem ? `Edit ${gem.title}` : "New gemstone"}</h1>
+                    <h1 className="text-2xl font-bold text-[#1C1F3F]">{gem ? `Edit ${gem.title}` : "New gemstone"}</h1>
                     <p className="mt-0.5 flex items-center gap-1.5 text-sm text-gray-500">
                         <MousePointerClick className="h-4 w-4 flex-none" aria-hidden />
                         This is the gemstone’s page as readers see it. Click any part to edit it.
@@ -436,8 +437,8 @@ function GemstonePageEditor({ gem, onClose, onCreated, openSub }: { gem?: Gamest
                     </div>
 
                     {/* Save bar for the gemstone itself (sub-classes save on their own) */}
-                    <div className="sticky bottom-0 z-30 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2CF8C] bg-[#FBF6E6] px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
-                        <span className="text-sm text-[#6B5108]" aria-live="polite">
+                    <div className="sticky bottom-0 z-30 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E8CC96] bg-[#FAF3E3] px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+                        <span className="text-sm text-[#7A5418]" aria-live="polite">
                             {dirty ? (
                                 <>
                                     <strong>Unsaved changes:</strong> {changes.join(", ")}
@@ -450,7 +451,7 @@ function GemstonePageEditor({ gem, onClose, onCreated, openSub }: { gem?: Gamest
                             <Button type="button" variant="outline" onClick={leave} disabled={saving}>
                                 Cancel
                             </Button>
-                            <Button type="button" onClick={save} disabled={saving || (!dirty && !!gem)} className="bg-[#8C6A0A] text-white hover:bg-[#6B5108]">
+                            <Button type="button" onClick={save} disabled={saving || (!dirty && !!gem)} className="bg-[#9A6B1F] text-white hover:bg-[#7A5418]">
                                 {saving ? <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden /> : <Save className="mr-1 h-4 w-4" aria-hidden />}
                                 {saving ? "Saving…" : gem ? "Save" : "Add gemstone"}
                             </Button>
@@ -489,7 +490,7 @@ function GemstonePageEditor({ gem, onClose, onCreated, openSub }: { gem?: Gamest
                     </DialogHeader>
                     {bigEditor && <DescriptionEditor value={draft.description} onChange={(html) => set("description", html)} className="gem-desc-big" />}
                     <div className="flex justify-end">
-                        <Button type="button" onClick={() => setBigEditor(false)} className="bg-[#8C6A0A] text-white hover:bg-[#6B5108]">Done</Button>
+                        <Button type="button" onClick={() => setBigEditor(false)} className="bg-[#9A6B1F] text-white hover:bg-[#7A5418]">Done</Button>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -529,7 +530,7 @@ function DescriptionEditor({ value, onChange, className }: { value: string; onCh
                 modules={quillModules}
                 // Only typing counts as a change (the editor also reports its own clean-up).
                 onChange={(html, _delta, source) => {
-                    if (source === "user") onChange(emptyHtml(html));
+                    if (source === "user") onChange(emptyHtml(cleanRichText(html)));
                 }}
             />
         </div>
@@ -554,13 +555,13 @@ function Overview({ draft, subCount, hasGem, onPick }: { draft: Draft; subCount:
                         <button
                             type="button"
                             onClick={() => onPick(r.key)}
-                            className="flex w-full items-center justify-between gap-3 rounded-xl border border-gray-200 px-3 py-2.5 text-left hover:border-[#E2CF8C] hover:bg-[#FBF6E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C6A0A]"
+                            className="flex w-full items-center justify-between gap-3 rounded-xl border border-gray-200 px-3 py-2.5 text-left hover:border-[#E8CC96] hover:bg-[#FAF3E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F]"
                         >
                             <span className="min-w-0">
                                 <span className="block text-sm font-bold text-gray-900">{r.title}</span>
                                 <span className={`block truncate text-xs ${r.missing ? "text-amber-700" : "text-gray-500"}`}>{r.note}</span>
                             </span>
-                            <Pencil className="h-4 w-4 flex-none text-[#8C6A0A]" aria-hidden />
+                            <Pencil className="h-4 w-4 flex-none text-[#9A6B1F]" aria-hidden />
                         </button>
                     </li>
                 ))}
@@ -594,7 +595,7 @@ function SubClassForm({
     const [reorderGamestones] = useReorderGamestonesMutation();
     const [initial] = useState<ChildForm>(() => ({
         title: child?.title ?? "",
-        description: child?.description ?? "",
+        description: cleanRichText(child?.description ?? ""),
         location: child?.location ?? "",
         discovered_date: toDateInput(child?.discovered_date),
         attachment_id: child?.attachment_id ?? undefined,
@@ -729,7 +730,7 @@ function SubClassForm({
                     <Button type="button" variant="outline" onClick={() => onDone()} disabled={isCreating || isUpdating}>
                         Cancel
                     </Button>
-                    <Button type="button" onClick={save} disabled={isCreating || isUpdating || (!!child && !dirty)} className="bg-[#8C6A0A] text-white hover:bg-[#6B5108]">
+                    <Button type="button" onClick={save} disabled={isCreating || isUpdating || (!!child && !dirty)} className="bg-[#9A6B1F] text-white hover:bg-[#7A5418]">
                         {(isCreating || isUpdating) && <Loader2 className="mr-1 h-4 w-4 animate-spin" aria-hidden />}
                         {child ? "Update" : "Add sub-class"}
                     </Button>

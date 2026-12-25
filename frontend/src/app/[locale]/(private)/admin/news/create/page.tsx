@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
+import { cleanRichText } from "@/utils/richText";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Eye, FileIcon, Trash2, Upload, X, XIcon } from "lucide-react";
@@ -206,7 +207,7 @@ const FileUploadField: React.FC<FileUploadFieldProps> = ({
                 {label} {required && <span className="text-red-500">*</span>}
             </label>
 
-            <div className="relative flex flex-col items-center justify-center border border-[#B1C9E3] rounded-md border-dashed p-3 hover:bg-gray-50 cursor-pointer">
+            <div className="relative flex flex-col items-center justify-center border border-[#C3C7E6] rounded-md border-dashed p-3 hover:bg-gray-50 cursor-pointer">
                 <input
                     id={id}
                     type="file"
@@ -248,7 +249,7 @@ const FileUploadField: React.FC<FileUploadFieldProps> = ({
                             </div>
                             <div className="flex gap-1">
                                 <Button type="button" variant="ghost" size="icon" onClick={() => setPreviewFile(file)}>
-                                    <Eye className="w-5 h-5 text-[#094C81]" />
+                                    <Eye className="w-5 h-5 text-[#2E3679]" />
                                 </Button>
                                 <Button type="button" variant="ghost" size="icon" onClick={() => handleDelete(file.attachment_id)}>
                                     <Trash2 className="w-5 h-5 text-red-600" />
@@ -390,7 +391,7 @@ const CreateNews = () => {
         <div className="min-h-screen w-full grid grid-cols-2 gap-10">
             {/* Form */}
             <div className="bg-white p-6 rounded-lg shadow overflow-y-auto space-y-6">
-                <h1 className="text-2xl font-bold mb-6 text-[#073954]">Create News</h1>
+                <h1 className="text-2xl font-bold mb-6 text-[#232A5E]">Create News</h1>
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
@@ -424,14 +425,14 @@ const CreateNews = () => {
                     <Input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author *" />
                     <ReadTimeField value={readTime} onChange={setReadTime} contentHtml={contentHtml} />
                     <div className="w-full space-y-2">
-                        <Label className="text-sm font-medium text-[#094C81]">
+                        <Label className="text-sm font-medium text-[#2E3679]">
                             Tags <span className="text-red-500">*</span>
                         </Label>
                         <Popover>
                             <PopoverTrigger asChild>
                                 <button
                                     type="button"
-                                    className="w-full max-h-28 min-h-12 h-fit border border-gray-300 p-2 rounded-md mt-1 text-[#094C81] bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#094C81] focus:ring-offset-2 transition-all duration-200"
+                                    className="w-full max-h-28 min-h-12 h-fit border border-gray-300 p-2 rounded-md mt-1 text-[#2E3679] bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#2E3679] focus:ring-offset-2 transition-all duration-200"
                                 >
                                     <div className="flex flex-wrap items-center gap-2 w-full">
                                         {selectedTags.length === 0 && (
@@ -450,7 +451,7 @@ const CreateNews = () => {
                                             return (
                                                 <span
                                                     key={tagId}
-                                                    className="inline-flex items-center gap-1 rounded-md justify-center bg-[#094C81]/10 text-[#094C81] px-2 py-1 text-xs"
+                                                    className="inline-flex items-center gap-1 rounded-md justify-center bg-[#2E3679]/10 text-[#2E3679] px-2 py-1 text-xs"
                                                 >
                                                     <span className="truncate max-w-[120px]">
                                                         {r.name}
@@ -463,7 +464,7 @@ const CreateNews = () => {
                                                                 prev.filter((id) => id !== tagId)
                                                             );
                                                         }}
-                                                        className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-[#094C81]/20 transition-colors"
+                                                        className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-[#2E3679]/20 transition-colors"
                                                         aria-label={`Remove ${r.name}`}
                                                     >
                                                         <XIcon className="h-3 w-3" />
@@ -491,7 +492,7 @@ const CreateNews = () => {
                                                 onClick={() => {
                                                     setSelectedTags((prev) => [...prev, r.tag_id]);
                                                 }}
-                                                className="w-full text-left px-3 py-2 text-sm text-[#094C81] hover:bg-[#094C81]/10 rounded-md cursor-pointer transition-colors"
+                                                className="w-full text-left px-3 py-2 text-sm text-[#2E3679] hover:bg-[#2E3679]/10 rounded-md cursor-pointer transition-colors"
                                             >
                                                 <span className="block truncate">{r.name}</span>
                                             </button>
@@ -541,7 +542,7 @@ const CreateNews = () => {
                         theme="snow"
                         value={contentHtml}
                         modules={modules}
-                        onChange={(html) => setContentHtml(html)}
+                        onChange={(html) => setContentHtml(cleanRichText(html))}
                     />
 
                     <Button type="submit">Create News</Button>

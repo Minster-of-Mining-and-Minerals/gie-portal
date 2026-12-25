@@ -148,7 +148,7 @@ export default function AdminLeadership() {
             name: "",
             title: "",
             description: "",
-            header: parent?.header ?? "Ministry of Mines",
+            header: parent?.header ?? "Geological Institute of Ethiopia",
             isNew: true,
         };
         setNewPerson(person);
@@ -187,7 +187,7 @@ export default function AdminLeadership() {
             description: form.description,
             parent_id: form.parentId,
             level: levelFor(form.parentId),
-            header: selected.header || "Ministry of Mines",
+            header: selected.header || "Geological Institute of Ethiopia",
             attachments: form.attachmentId ? [{ attachment_id: form.attachmentId }] : [],
         };
         try {
@@ -251,7 +251,7 @@ export default function AdminLeadership() {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center rounded-xl border border-[#E6E8EC] bg-white py-24">
-                <Loader2 className="h-6 w-6 animate-spin text-[#8C6A0A]" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#9A6B1F]" />
             </div>
         );
     }
@@ -277,10 +277,10 @@ export default function AdminLeadership() {
                 className="min-w-0 flex-[1.3_1_460px] overflow-hidden rounded-xl border border-[#E6E8EC] bg-white"
             >
                 <div className="border-b border-[#EEF0F3] px-5 py-4">
-                    <h2 className="text-lg font-bold text-[#0B2A40]">Leadership</h2>
+                    <h2 className="text-lg font-bold text-[#1C1F3F]">Leadership</h2>
                     <p className="mt-1 text-sm text-[#5B6672]">
                         Looks like the public page. Click a person to edit;{" "}
-                        <strong className="text-[#8C6A0A]">+</strong> under a card adds someone who reports to them.
+                        <strong className="text-[#9A6B1F]">+</strong> under a card adds someone who reports to them.
                     </p>
                 </div>
                 <div className="overflow-x-auto bg-[#FAFBFC] px-3 py-8">
@@ -290,7 +290,7 @@ export default function AdminLeadership() {
                             <p className="text-[#5B6672]">No one is listed yet.</p>
                             <Button
                                 onClick={() => addUnder(null)}
-                                className="bg-[#8C6A0A] text-white hover:bg-[#6B5108]"
+                                className="bg-[#9A6B1F] text-white hover:bg-[#7A5418]"
                             >
                                 <Plus className="mr-1 h-4 w-4" /> Add the Minister
                             </Button>
@@ -410,7 +410,7 @@ export default function AdminLeadership() {
                             <Button
                                 onClick={save}
                                 disabled={!dirty || saving}
-                                className="bg-[#8C6A0A] text-white hover:bg-[#6B5108]"
+                                className="bg-[#9A6B1F] text-white hover:bg-[#7A5418]"
                             >
                                 {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
                                 {selected.isNew ? "Add person" : "Save"}
@@ -479,9 +479,9 @@ function ChartNode({
                 aria-pressed={on}
                 className={`${width} rounded-xl px-2.5 pb-5 pt-3.5 text-center transition ${
                     on
-                        ? "border-2 border-[#8C6A0A] bg-[#FFFDF6] shadow-[0_4px_14px_rgba(140,106,10,.15)]"
+                        ? "border-2 border-[#9A6B1F] bg-[#FFFDF6] shadow-[0_4px_14px_rgba(154,107,31,.15)]"
                         : person.isNew
-                          ? "border-[1.5px] border-dashed border-[#C9A227] bg-white"
+                          ? "border-[1.5px] border-dashed border-[#D6A352] bg-white"
                           : "border border-[#E6E8EC] bg-white hover:border-[#D5D9DF]"
                 }`}
             >
@@ -494,12 +494,12 @@ function ChartNode({
                     />
                 ) : (
                     <span
-                        className={`${size} mx-auto mb-2 flex items-center justify-center rounded-full bg-[#FBF6E6] font-extrabold text-[#6B5108]`}
+                        className={`${size} mx-auto mb-2 flex items-center justify-center rounded-full bg-[#FAF3E3] font-extrabold text-[#7A5418]`}
                     >
                         {person.isNew ? <Plus className="h-5 w-5" /> : initials(person.name)}
                     </span>
                 )}
-                <span className="block text-sm font-extrabold text-[#0B2A40]">
+                <span className="block text-sm font-extrabold text-[#1C1F3F]">
                     {person.name || "New person"}
                 </span>
                 <span className="block text-[13px] text-[#5B6672]">{person.title || "Title"}</span>
@@ -511,7 +511,7 @@ function ChartNode({
                     onClick={() => onAdd(person)}
                     aria-label={`Add someone under ${person.name}`}
                     title={`Add someone under ${person.name}`}
-                    className="relative -mt-3.5 flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-[#C9A227] bg-white text-[#8C6A0A] hover:bg-[#FBF6E6]"
+                    className="relative -mt-3.5 flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-[#D6A352] bg-white text-[#9A6B1F] hover:bg-[#FAF3E3]"
                 >
                     <Plus className="h-4 w-4" strokeWidth={2.6} />
                 </button>

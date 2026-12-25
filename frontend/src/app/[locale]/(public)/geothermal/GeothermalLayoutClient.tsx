@@ -111,10 +111,10 @@ export default function Layout({
           <div className="w-full md:pl-8">
             <div className="flex items-start gap-6 mb-8">
               <div>
-                <h1 className="text-2xl flex gap-2 flex-col font-serif text-teal-800 leading-tight">
+                <h1 className="text-2xl flex gap-2 flex-col font-serif text-earth leading-tight">
                   {title}
-                  <span className="text-golden-dark h-1 w-1/2 bg-teal-800"></span>
-                  <p className="text-gray-600 text-lg text-teal-800">{description}</p>
+                  <span className="text-golden-dark h-1 w-1/2 bg-earth-dark"></span>
+                  <p className="text-gray-600 text-lg text-earth">{description}</p>
                 </h1>
               </div>
             </div>

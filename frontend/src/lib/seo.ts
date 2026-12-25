@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { routing } from "@/i18n/routing";
 
-export const SITE_NAME = "Ministry of Mines – Ethiopia";
+export const SITE_NAME = "Geological Institute of Ethiopia";
 export const DEFAULT_DESCRIPTION =
-  "Official website of the Ministry of Mines, Ethiopia. Regulating and developing the mineral, petroleum, and geothermal sectors for sustainable national growth.";
+  "Official website of the Geological Institute of Ethiopia. Regulating and developing the mineral, petroleum, and geothermal sectors for sustainable national growth.";
 
-const DEFAULT_OG_IMAGE = "/logo-only.png";
+const DEFAULT_OG_IMAGE = "/gie-logo.png";
 
 /** Canonical public site URL (no trailing slash). */
 export function getSiteUrl(): string {
@@ -99,9 +99,9 @@ export function getRootMetadata(): Metadata {
     icons: {
       icon: [
         { url: "/favicon.ico", sizes: "32x32" },
-        { url: "/logo-only.png", type: "image/png", sizes: "512x512" },
+        { url: "/gie-logo.png", type: "image/png", sizes: "512x512" },
       ],
-      apple: "/logo-only.png",
+      apple: "/gie-logo.png",
     },
     openGraph: {
       type: "website",

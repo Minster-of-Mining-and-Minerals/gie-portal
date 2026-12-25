@@ -6,9 +6,11 @@ import { cn } from "@/lib/utils";
 interface InteractiveGridProps {
   children?: React.ReactNode;
   className?: string;
+  /** Overrides the content wrapper's classes (default: vertically padded and centred). */
+  contentClassName?: string;
 }
 
-export default function InteractiveGrid({ children, className }: InteractiveGridProps) {
+export default function InteractiveGrid({ children, className, contentClassName }: InteractiveGridProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -51,7 +53,7 @@ export default function InteractiveGrid({ children, className }: InteractiveGrid
       const t = time * 0.001;
       
       // Update and draw connections
-      ctx.strokeStyle = "rgba(255, 191, 0, 0.15)"; // Golden/Amber faint lines
+      ctx.strokeStyle = "rgba(228, 180, 84, 0.15)"; // Golden/Amber faint lines
       ctx.lineWidth = 0.5;
 
       points.forEach((p, i) => {
@@ -69,7 +71,7 @@ export default function InteractiveGrid({ children, className }: InteractiveGrid
         p.y = p.originY + waveY + (dy / dist) * force * -40;
 
         // Draw node
-        ctx.fillStyle = "rgba(255, 191, 0, 0.3)";
+        ctx.fillStyle = "rgba(228, 180, 84, 0.3)";
         ctx.beginPath();
         ctx.arc(p.x, p.y, 1, 0, Math.PI * 2);
         ctx.fill();
@@ -136,7 +138,7 @@ export default function InteractiveGrid({ children, className }: InteractiveGrid
       <div className="pointer-events-none absolute inset-0 z-20 bg-white/5 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)] dark:bg-black/40"></div>
 
       {/* Content */}
-      <div className="relative z-30 py-20 w-full flex flex-col items-center">
+      <div className={cn("relative z-30 py-20 w-full flex flex-col items-center", contentClassName)}>
         {children}
       </div>
     </div>

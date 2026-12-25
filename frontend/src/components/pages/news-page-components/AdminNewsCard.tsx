@@ -143,10 +143,10 @@ const AdminNewsCard = ({
 
                     <Link
                         href={`/admin/news/feedbacks/${id}`}
-                        className="mt-auto flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 transition hover:border-[#8C6A0A] hover:bg-[#FBF6E6]"
+                        className="mt-auto flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 transition hover:border-[#9A6B1F] hover:bg-[#FAF3E3]"
                     >
                         <span className="flex items-center gap-2 font-medium">
-                            <MessageSquare className="h-4 w-4 text-[#8C6A0A]" />
+                            <MessageSquare className="h-4 w-4 text-[#9A6B1F]" />
                             Feedback
                             <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-700">
                                 {feedbackCount}

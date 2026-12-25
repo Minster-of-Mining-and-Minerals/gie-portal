@@ -1,5 +1,7 @@
 "use client";
 
+import { Eye } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Resource } from "@/redux/types/resource";
 import { getAttachmentUrl } from "@/utils/fileUrl";
@@ -123,10 +125,14 @@ const getFileIcon = (type: string) => {
 export function ResourceCategoryCard({
     category,
     onDownload,
+    onView,
 }: {
     category: ResourceCategory;
     onDownload: (file: ResourceFile) => void;
+    /** When given, a file can also be opened in a viewer on the page. */
+    onView?: (file: ResourceFile) => void;
 }) {
+    const t = useTranslations("document_viewer");
     // Collapsed hides the files; expanded shows all files instead of the first 3.
     const [isCollapsed, setIsCollapsed] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -180,7 +186,10 @@ export function ResourceCategoryCard({
                                     }}
                                 >
                                     <div className='flex items-start justify-between gap-3'>
-                                        <div className='flex-1 min-w-0'>
+                                        <div
+                                            className={`flex-1 min-w-0 ${onView ? 'cursor-pointer' : ''}`}
+                                            onClick={onView ? () => onView(resource) : undefined}
+                                        >
                                             <div className='flex items-center gap-2 mb-1'>
                                                 <div className='flex-shrink-0'>
                                                     {getFileIcon(resource.type)}
@@ -196,15 +205,28 @@ export function ResourceCategoryCard({
                                                 <span>{resource.size}</span>
                                             </div>
                                         </div>
-                                        <button
-                                            onClick={() => onDownload(resource)}
-                                            className='flex-shrink-0 flex items-center gap-1 px-3 py-1.5 bg-golden-dark/10 text-golden-dark rounded-lg hover:bg-golden-dark/20 transition-all duration-200 hover:scale-105 active:scale-95'
-                                        >
-                                            <span>Download</span>
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                            </svg>
-                                        </button>
+                                        {onView ? (
+                                            <button
+                                                type='button'
+                                                onClick={() => onView(resource)}
+                                                aria-haspopup='dialog'
+                                                aria-label={t('view_document', { name: resource.description || resource.name })}
+                                                className='flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 border border-golden-dark20 bg-golden-dark10 text-golden-dark font-semibold rounded-lg hover:bg-golden-dark hover:border-golden-dark hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-dark'
+                                            >
+                                                <Eye className='w-4 h-4' aria-hidden />
+                                                <span>{t('view')}</span>
+                                            </button>
+                                        ) : (
+                                            <button
+                                                onClick={() => onDownload(resource)}
+                                                className='flex-shrink-0 flex items-center gap-1 px-3 py-1.5 bg-golden-dark/10 text-golden-dark rounded-lg hover:bg-golden-dark/20 transition-all duration-200 hover:scale-105 active:scale-95'
+                                            >
+                                                <span>Download</span>
+                                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                                </svg>
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
                             ))}

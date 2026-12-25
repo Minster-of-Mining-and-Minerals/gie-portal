@@ -37,7 +37,7 @@ const fromBackground = (bg: Background | undefined): Form => {
             : EMPTY;
     return {
         icon: bg?.icon || "Globe2",
-        title: bg?.title ?? "Ministry Background",
+        title: bg?.title ?? "Institute Background",
         intro: bg?.description ?? "",
         content: bg?.content ?? "",
         front: img(0),
@@ -98,7 +98,7 @@ export default function AdminBackground() {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center rounded-xl border border-[#E6E8EC] bg-white py-24">
-                <Loader2 className="h-6 w-6 animate-spin text-[#8C6A0A]" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#9A6B1F]" />
             </div>
         );
     }
@@ -118,7 +118,7 @@ export default function AdminBackground() {
             {/* Form */}
             <section className="min-w-0 flex-[1_1_400px] rounded-xl border border-[#E6E8EC] bg-white">
                 <div className="flex items-center justify-between border-b border-[#EEF0F3] px-5 py-4">
-                    <h2 className="text-lg font-bold text-[#0B2A40]">Ministry background</h2>
+                    <h2 className="text-lg font-bold text-[#1C1F3F]">Institute background</h2>
                     {dirty && (
                         <span className="rounded-full bg-[#FDF1DC] px-2 py-0.5 text-xs font-bold text-[#7A3E00]">Unsaved changes</span>
                     )}
@@ -170,7 +170,7 @@ export default function AdminBackground() {
                     <Button variant="outline" onClick={() => setForm(saved)} disabled={!dirty || saving}>
                         Discard
                     </Button>
-                    <Button onClick={save} disabled={!dirty || saving} className="bg-[#8C6A0A] text-white hover:bg-[#6B5108]">
+                    <Button onClick={save} disabled={!dirty || saving} className="bg-[#9A6B1F] text-white hover:bg-[#7A5418]">
                         {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
                         Save
                     </Button>
@@ -184,16 +184,16 @@ export default function AdminBackground() {
                 </div>
                 <div className="flex flex-col items-center gap-6 bg-[#FAFBFC] px-6 py-7 text-center">
                     <div className="inline-flex items-center gap-2">
-                        <span className="rounded-xl bg-[#FBF6E6] p-1.5">
-                            {createElement(icon, { className: "h-6 w-6 text-[#8C6A0A]" })}
+                        <span className="rounded-xl bg-[#FAF3E3] p-1.5">
+                            {createElement(icon, { className: "h-6 w-6 text-[#9A6B1F]" })}
                         </span>
-                        <span className="text-2xl font-bold text-[#0B2A40]">
-                            {firstWord} {rest.length > 0 && <span className="text-[#8C6A0A]">{rest.join(" ")}</span>}
+                        <span className="text-2xl font-bold text-[#1C1F3F]">
+                            {firstWord} {rest.length > 0 && <span className="text-[#9A6B1F]">{rest.join(" ")}</span>}
                         </span>
                     </div>
                     {form.intro && <p className="text-[15px] leading-relaxed text-[#3D4752]">{form.intro}</p>}
                     <div className="relative">
-                        <div className="h-40 w-40 overflow-hidden rounded-full bg-[#0B2A40] shadow-[0_10px_30px_rgba(11,42,64,.25)]">
+                        <div className="h-40 w-40 overflow-hidden rounded-full bg-[#1C1F3F] shadow-[0_10px_30px_rgba(28,31,63,.25)]">
                             {form.front.url && (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={form.front.url} alt="Front of the globe" className="h-full w-full object-cover" />

@@ -143,7 +143,7 @@ export default function AdminPartnerManager() {
     if (isLoading) {
         return (
             <div className="flex justify-center p-12">
-                <Loader2 className="h-8 w-8 animate-spin text-[#8C6A0A]" />
+                <Loader2 className="h-8 w-8 animate-spin text-[#9A6B1F]" />
             </div>
         );
     }
@@ -156,8 +156,8 @@ export default function AdminPartnerManager() {
                     <span className="uppercase tracking-[.08em]">Live preview · as on the home page</span>
                     <span>Logos scroll sideways on the site, in this order</span>
                 </div>
-                <div className="text-2xl font-bold text-[#B88F14] sm:text-[26px]">{title || DEFAULT_TITLE}</div>
-                <div className="mt-2 h-1 w-20 rounded-full bg-[#B88F14]" />
+                <div className="text-2xl font-bold text-[#B07C2A] sm:text-[26px]">{title || DEFAULT_TITLE}</div>
+                <div className="mt-2 h-1 w-20 rounded-full bg-[#B07C2A]" />
                 {description && <div className="mt-3 text-[15px] text-[#4B5563]">{description}</div>}
                 <div className="mt-5 flex items-center gap-10 overflow-x-auto px-2 py-1 sm:gap-14">
                     {logos.length ? (
@@ -211,7 +211,7 @@ export default function AdminPartnerManager() {
                                 onDragEnd={() => setDragKey(null)}
                                 className={cn(
                                     "overflow-hidden rounded-xl border border-[#E6E8EC] bg-white transition",
-                                    dragKey === l.key && "border-[#E2CF8C] opacity-50"
+                                    dragKey === l.key && "border-[#E8CC96] opacity-50"
                                 )}
                             >
                                 <div className="flex items-center justify-between border-b border-[#EEF0F3] px-2 py-1.5">
@@ -242,7 +242,7 @@ export default function AdminPartnerManager() {
                                 </div>
                                 <div className="flex h-28 items-center justify-center bg-[#FAFAFB]">
                                     {replacingKey === l.key ? (
-                                        <Loader2 className="h-6 w-6 animate-spin text-[#8C6A0A]" />
+                                        <Loader2 className="h-6 w-6 animate-spin text-[#9A6B1F]" />
                                     ) : (
                                         <img src={l.url} alt={`${l.name} logo`} draggable={false} className="h-[84px] w-[84px] object-contain" />
                                     )}
@@ -284,8 +284,8 @@ export default function AdminPartnerManager() {
                                 }}
                                 disabled={uploading}
                                 className={cn(
-                                    "flex min-h-[196px] w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#D9C88A] bg-[#FFFDF6] px-3 text-sm font-semibold text-[#7A5C08] transition hover:bg-[#FBF6E6]",
-                                    dropActive && "border-[#8C6A0A] bg-[#FBF6E6]"
+                                    "flex min-h-[196px] w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#D9C88A] bg-[#FFFDF6] px-3 text-sm font-semibold text-[#7A5418] transition hover:bg-[#FAF3E3]",
+                                    dropActive && "border-[#9A6B1F] bg-[#FAF3E3]"
                                 )}
                             >
                                 {uploading ? (

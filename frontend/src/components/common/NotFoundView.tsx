@@ -66,13 +66,13 @@ export default function NotFoundView({ locale, copy }: Props) {
       <div className="absolute inset-0 -z-10 text-white/10">
         <ContourBackdrop />
       </div>
-      <div className="absolute -right-40 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#c9a227]/20 blur-3xl" />
+      <div className="absolute -right-40 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#D6A352]/20 blur-3xl" />
       <div className="absolute -bottom-48 -left-32 -z-10 h-[26rem] w-[26rem] rounded-full bg-sky-400/10 blur-3xl" />
 
       <header className="mx-auto flex w-full max-w-6xl items-center px-6 pt-8 sm:px-10">
         <Link href={base} className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-only.svg" alt="" className="h-12 w-12" />
+          <img src="/gie-logo.png" alt="" className="h-12 w-12" />
           <span className="leading-tight">
             <span className="block text-sm font-semibold tracking-wide">{copy.ministry}</span>
             <span className="block text-xs text-white/60">{copy.country}</span>
@@ -82,8 +82,8 @@ export default function NotFoundView({ locale, copy }: Props) {
 
       <section className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-6 py-16 sm:px-10 lg:grid-cols-[1.1fr_0.9fr]">
         <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#c9a227]/40 bg-[#c9a227]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#e6c25a]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#e6c25a]" />
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D6A352]/40 bg-[#D6A352]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#E4B454]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#E4B454]" />
             {copy.eyebrow}
           </p>
 
@@ -95,7 +95,7 @@ export default function NotFoundView({ locale, copy }: Props) {
           <div className="mt-9 flex flex-wrap gap-3">
             <Link
               href={base}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#c9a227] px-5 py-3 text-sm font-semibold text-[#06324a] shadow-lg shadow-black/20 transition hover:bg-[#dbb43a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e6c25a]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#D6A352] px-5 py-3 text-sm font-semibold text-[#06324a] shadow-lg shadow-black/20 transition hover:bg-[#dbb43a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B454]"
             >
               <Home className="h-4 w-4" />
               {copy.home}
@@ -118,7 +118,7 @@ export default function NotFoundView({ locale, copy }: Props) {
                 <li key={l.path}>
                   <Link
                     href={`${base}${l.path}`}
-                    className="group flex items-center justify-between rounded-md py-2 text-sm text-white/80 transition hover:text-[#e6c25a]"
+                    className="group flex items-center justify-between rounded-md py-2 text-sm text-white/80 transition hover:text-[#E4B454]"
                   >
                     {l.label}
                     <ArrowRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
@@ -131,10 +131,10 @@ export default function NotFoundView({ locale, copy }: Props) {
 
         <div aria-hidden="true" className="relative hidden select-none justify-center lg:flex">
           <div className="relative">
-            <span className="block bg-gradient-to-b from-[#f3d77a] via-[#c9a227] to-[#7a5d0f] bg-clip-text text-[11rem] font-black leading-none tracking-tighter text-transparent xl:text-[13rem]">
+            <span className="block bg-gradient-to-b from-[#f3d77a] via-[#D6A352] to-[#7a5d0f] bg-clip-text text-[11rem] font-black leading-none tracking-tighter text-transparent xl:text-[13rem]">
               404
             </span>
-            <span className="absolute -bottom-4 left-1/2 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#c9a227]/60 to-transparent" />
+            <span className="absolute -bottom-4 left-1/2 h-px w-3/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#D6A352]/60 to-transparent" />
           </div>
         </div>
       </section>

@@ -1,435 +1,320 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Eye, FileIcon, Loader2, Save, Trash2, Upload, X } from "lucide-react";
-import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
+import { FileWarning, ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
+import { toast } from "sonner";
+import "quill/dist/quill.snow.css";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
-    useGetPetroleumObjectivesQuery,
-    useGetPetroleumObjectiveByIdQuery,
     useCreatePetroleumObjectiveMutation,
+    useGetPetroleumObjectiveByIdQuery,
+    useGetPetroleumObjectivesQuery,
     useUpdatePetroleumObjectiveMutation,
 } from "@/redux/api/petroleumObjectiveApi";
-import { PetroleumObjective } from "@/redux/types/petroleumObjective";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-import {
-    useUploadAttachmentsMutation,
-    useDeleteAttachmentMutation,
-    useGetAttachmentsQuery,
-} from "@/redux/api/attachementApi";
-import { getFileUrl, getImageUrl } from "@/utils/fileUrl";
-import "quill/dist/quill.snow.css";
-import { Label } from "@/components/ui/label";
+import { useUploadAttachmentsMutation } from "@/redux/api/attachementApi";
+import type { PetroleumObjective } from "@/redux/types/petroleumObjective";
+import { getImageUrl, isImageAttachment } from "@/utils/fileUrl";
+import { cleanRichText } from "@/utils/richText";
+import { FieldLabel } from "@/components/common/EditWithPreview";
+import { PartsEditorLayout, type PartNavGroup } from "@/components/common/PartsEditorLayout";
+import { StringListField, localId } from "@/features/sectors/mining/editorFields";
+import { PetroleumObjectivesView } from "@/components/pages/sector/PetroleumObjectivePage";
 
-// Dynamic import for Quill
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 
-/** Types */
-export type UploadedFileInfo = {
-    attachment_id: string;
-    file_name: string;
-    file_path?: string;
-    previewUrl?: string | null;
-    isBlob?: boolean;
-    file_type?: 'image' | 'video' | 'pdf' | 'document';
+const LIST = "/admin/sectors/petroleum/objectives";
+const toolbar = {
+    toolbar: [[{ header: [2, 3, false] }], ["bold", "italic", "underline"], [{ list: "ordered" }, { list: "bullet" }], ["link", "blockquote"], ["clean"]],
 };
 
-interface FileUploadFieldProps {
-    id: string;
-    label: string;
-    value: string[];
-    onChange: (value: string[], files?: UploadedFileInfo[]) => void;
-    required?: boolean;
-    accept?: string;
-    multiple?: boolean;
-    showPreview?: boolean;
-}
+/* ---------------- Draft shape ---------------- */
+type Image = { id: string; attachment_id: string; file_name: string; file_path?: string; label: string };
+type Draft = { title: string; summary: string; type: "headline" | "others"; content: string; points: string[]; images: Image[] };
 
-// Enhanced file type detection
-const getFileType = (fileName: string): 'image' | 'video' | 'pdf' | 'document' => {
-    const extension = fileName.split('.').pop()?.toLowerCase() || '';
-    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(extension)) return 'image';
-    if (['mp4', 'mov', 'avi', 'mkv', 'webm', 'flv', 'wmv', 'm4v', '3gp'].includes(extension)) return 'video';
-    if (extension === 'pdf') return 'pdf';
-    return 'document';
-};
+type SavedAttachment = { attachment_id: string; label?: string; attachment?: { file_name?: string; file_path?: string } };
 
-/** File Upload Component */
-const FileUploadField: React.FC<FileUploadFieldProps> = ({
-    id,
-    label,
-    value = [],
-    onChange,
-    required = false,
-    accept = "image/*,.pdf",
-    multiple = true,
-    showPreview = true,
-}) => {
-    const [uploadAttachments] = useUploadAttachmentsMutation();
-    const [deleteAttachment] = useDeleteAttachmentMutation();
-    const { data: attachmentsResponse } = useGetAttachmentsQuery();
-    const [files, setFiles] = useState<UploadedFileInfo[]>([]);
-    const [previewFile, setPreviewFile] = useState<UploadedFileInfo | null>(null);
+const toDraft = (o?: PetroleumObjective): Draft => ({
+    title: o?.title ?? "",
+    // Older objectives stored the title as their summary; treat that as "no summary yet".
+    summary: o?.description && o.description.trim() !== o.title?.trim() ? o.description : "",
+    type: o?.type ?? "others",
+    content: cleanRichText(o?.content ?? ""),
+    points: o?.objectives ?? [],
+    images: ((o?.attachments ?? []) as SavedAttachment[]).map((a) => ({
+        id: localId(),
+        attachment_id: a.attachment_id,
+        file_name: a.attachment?.file_name ?? "Image",
+        file_path: a.attachment?.file_path,
+        label: a.label ?? "",
+    })),
+});
 
-    useEffect(() => {
-        if (!attachmentsResponse || value.length === 0) return;
-        const all = attachmentsResponse.attachments || [];
-        const mapped = value
-            .map((id) => {
-                const found = all.find((a) => a.attachment_id === id);
-                if (found) {
-                    return {
-                        attachment_id: found.attachment_id,
-                        file_name: found.file_name,
-                        file_path: found.file_path,
-                        previewUrl: getImageUrl(found, "large"),
-                        isBlob: false,
-                        file_type: getFileType(found.file_name),
-                    };
-                }
-                return null;
-            })
-            .filter(Boolean) as UploadedFileInfo[];
-
-        if (mapped.length) {
-            setFiles(prev => {
-                const existingIds = new Set(prev.map(f => f.attachment_id));
-                const newFiles = mapped.filter(f => !existingIds.has(f.attachment_id));
-                return [...prev, ...newFiles];
-            });
-        }
-    }, [attachmentsResponse, value]);
-
-    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFiles = e.target.files;
-        if (!selectedFiles || selectedFiles.length === 0) return;
-
-        const uploadPromises = Array.from(selectedFiles).map(async (file) => {
-            try {
-                const result = await uploadAttachments({ files: [file] }).unwrap();
-                if (result.attachments.length > 0) {
-                    const uploaded = result.attachments[0];
-                    return {
-                        attachment_id: uploaded.attachment_id,
-                        file_name: uploaded.file_name,
-                        file_path: uploaded.file_path,
-                        previewUrl: URL.createObjectURL(file),
-                        isBlob: true,
-                        file_type: getFileType(uploaded.file_name),
-                    };
-                }
-            } catch {
-                toast.error(`Failed to upload ${file.name}`);
-                return null;
-            }
-        });
-
-        const uploadedFiles = (await Promise.all(uploadPromises)).filter(Boolean) as UploadedFileInfo[];
-
-        if (uploadedFiles.length > 0) {
-            const updatedFiles = [...files, ...uploadedFiles];
-            setFiles(updatedFiles);
-            onChange(updatedFiles.map((f) => f.attachment_id), updatedFiles);
-            uploadedFiles.forEach((f) => toast.success(`${f.file_name} uploaded`));
-        }
-        e.target.value = '';
-    };
-
-    const handleDelete = async (attachment_id: string) => {
-        try {
-            const fileToDelete = files.find(f => f.attachment_id === attachment_id);
-            // Only a file uploaded in this session (isBlob) is deleted from the server:
-            // nothing saved refers to it yet. A file already saved with the record
-            // is only taken off the form; the record drops it when the form is saved,
-            // so leaving without saving keeps the published file intact.
-            if (fileToDelete?.isBlob) {
-                await deleteAttachment(attachment_id).unwrap();
-                if (fileToDelete.previewUrl) URL.revokeObjectURL(fileToDelete.previewUrl);
-            }
-            const updatedFiles = files.filter((f) => f.attachment_id !== attachment_id);
-            setFiles(updatedFiles);
-            onChange(updatedFiles.map((f) => f.attachment_id), updatedFiles);
-            toast.success("File removed successfully");
-        } catch {
-            toast.error("Failed to delete file");
-        }
-    };
-
-    return (
-        <div className="space-y-2">
-            <label className="block text-sm font-medium cursor-pointer">
-                {label} {required && <span className="text-red-500">*</span>}
-            </label>
-            <div className="relative flex flex-col items-center justify-center border border-[#B1C9E3] rounded-md border-dashed p-3 hover:bg-gray-50 cursor-pointer">
-                <input id={id} type="file" accept={accept} multiple={multiple} onChange={handleFileChange} className="absolute inset-0 opacity-0 cursor-pointer" />
-                <div className="flex flex-col items-center justify-center space-y-2">
-                    <Upload className="w-6 h-6 text-gray-500" />
-                    <p className="text-sm text-gray-600">Click or drag to upload</p>
-                </div>
-            </div>
-            {showPreview && files.length > 0 && (
-                <div className="grid grid-cols-1 gap-2 mt-2">
-                    {files.map((file) => (
-                        <div key={file.attachment_id} className="flex items-center justify-between border border-gray-200 rounded-md p-2 bg-gray-50">
-                            <div className="flex items-center gap-2">
-                                {file.previewUrl && file.file_type === "image" && (
-                                    <img src={file.previewUrl || ""} alt={file.file_name} className="w-10 h-10 object-cover rounded" />
-                                )}
-                                <span className="text-sm text-gray-700 truncate max-w-[150px]">{file.file_name}</span>
-                            </div>
-                            <div className="flex gap-1">
-                                <Button type="button" variant="ghost" size="icon" onClick={() => setPreviewFile(file)}>
-                                    <Eye className="w-5 h-5 text-[#094C81]" />
-                                </Button>
-                                <Button type="button" variant="ghost" size="icon" onClick={() => handleDelete(file.attachment_id)}>
-                                    <Trash2 className="w-5 h-5 text-red-600" />
-                                </Button>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-            {previewFile && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg max-w-3xl w-full max-h-[90vh] p-4 relative overflow-auto">
-                        <button className="absolute top-2 right-2 p-2 rounded-full hover:bg-gray-200" onClick={() => setPreviewFile(null)}>
-                            <X className="w-5 h-5" />
-                        </button>
-                        <h3 className="text-lg font-semibold mb-4">{previewFile.file_name}</h3>
-                        {previewFile.file_type === "image" && previewFile.previewUrl && (
-                            <img src={previewFile.previewUrl} alt={previewFile.file_name} className="w-full h-auto max-h-[70vh] object-contain" />
-                        )}
-                        {previewFile.file_type === "pdf" && previewFile.previewUrl && (
-                            <iframe src={previewFile.previewUrl} className="w-full h-[70vh]" title={previewFile.file_name} />
-                        )}
-                        {!previewFile.previewUrl && <p className="text-gray-600">Cannot preview this file type.</p>}
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-};
-
+/** Add (no ?id) or edit (?id=…) a petroleum objective, one part at a time. */
 export default function PetroleumObjectiveForm() {
     const router = useRouter();
-    const searchParams = useSearchParams();
-    const editId = searchParams.get("id") || undefined;
-    const isEditing = Boolean(editId);
+    const id = useSearchParams().get("id") ?? "new";
+    const isNew = id === "new";
+    const { data, isLoading, isError } = useGetPetroleumObjectiveByIdQuery(id, { skip: isNew });
+    const onClose = () => router.push(LIST);
 
-    /* API hooks */
-    const { data: existing, isLoading: isLoadingExisting } = useGetPetroleumObjectiveByIdQuery(editId!, {
-        skip: !editId,
-    });
+    if (!isNew && isLoading) {
+        return (
+            <div className="flex items-center justify-center gap-2 py-20 text-sm text-gray-500">
+                <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+            </div>
+        );
+    }
+    if (!isNew && (isError || !data)) {
+        return (
+            <div className="space-y-3 py-16 text-center">
+                <p className="text-sm text-gray-600">This objective could not be loaded. It may have been deleted.</p>
+                <Button variant="outline" onClick={onClose}>Back to list</Button>
+            </div>
+        );
+    }
+    return <Editor key={id} objective={isNew ? undefined : data} onClose={onClose} />;
+}
+
+function Editor({ objective, onClose }: { objective?: PetroleumObjective; onClose: () => void }) {
+    const { data: all = [] } = useGetPetroleumObjectivesQuery();
     const [createObjective, { isLoading: isCreating }] = useCreatePetroleumObjectiveMutation();
     const [updateObjective, { isLoading: isUpdating }] = useUpdatePetroleumObjectiveMutation();
+    const [uploadAttachments, { isLoading: isUploading }] = useUploadAttachmentsMutation();
+    const fileInput = useRef<HTMLInputElement>(null);
 
-    /* Form state */
-    const [title, setTitle] = useState("");
-    const [type, setType] = useState<"headline" | "others">("others");
-    const [contentHtml, setContentHtml] = useState("");
-    const [attachmentIds, setAttachmentIds] = useState<string[]>([]);
-    const [attachmentFiles, setAttachmentFiles] = useState<UploadedFileInfo[]>([]);
+    const [initial] = useState(() => toDraft(objective));
+    const [d, setD] = useState(initial);
+    const [part, setPart] = useState("basic");
+    const dirty = JSON.stringify(d) !== JSON.stringify(initial);
 
-    /* Check for existing headline */
-    const { data: allObjectives } = useGetPetroleumObjectivesQuery();
-    const hasExistingHeadline = allObjectives?.some((obj: PetroleumObjective) => obj.type === "headline" && obj.petroleum_objective_id !== editId);
+    const draftId = objective?.petroleum_objective_id ?? "new-objective";
+    const otherHeadline = all.find((o) => o.type === "headline" && o.petroleum_objective_id !== draftId);
 
-    useEffect(() => {
-        if (existing && isEditing) {
-            setTitle(existing.title ?? "");
-            setType(existing.type ?? "others");
-            setContentHtml(existing.content ?? "");
-            const ids = existing.attachments?.map((a: any) => a.attachment_id) || [];
-            setAttachmentIds(ids);
-        }
-    }, [existing, isEditing]);
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!title.trim()) {
-            toast.error("Title is required");
-            return;
-        }
-
-        // Built from attachmentIds, which starts from the saved record, so an
-        // untouched list is sent back unchanged and an emptied list clears it.
-        // Saved labels are kept; new files are labelled with their file name.
-        const savedLabels = new Map(
-            (existing?.attachments ?? []).map((a) => [a.attachment_id, a.label])
-        );
-        const attachments = attachmentIds.map((id) => ({
-            attachment_id: id,
-            label: (
-                savedLabels.get(id) ||
-                attachmentFiles.find((f) => f.attachment_id === id)?.file_name ||
-                "Attachment"
-            ).slice(0, 100),
-        }));
-
-        const payload = {
-            title: title.trim(),
-            type,
-            description: title.trim(), // mapping title to description as well for list view
-            content: contentHtml,
-            objectives: [], // simplified: no bullets for now as per "only one content" request
-            attachments,
-        };
-
+    const uploadImages = async (files: FileList | null) => {
+        if (!files || files.length === 0) return;
         try {
-            if (isEditing && editId) {
-                await updateObjective({ id: editId, data: payload }).unwrap();
-                toast.success("Petroleum Objective updated successfully!");
-            } else {
-                await createObjective(payload).unwrap();
-                toast.success("Petroleum Objective created successfully!");
-            }
-            router.push("/admin/sectors/petroleum/objectives");
+            const result = await uploadAttachments({ files: Array.from(files) }).unwrap();
+            const added: Image[] = (result.attachments ?? []).map((a) => ({
+                id: localId(),
+                attachment_id: a.attachment_id,
+                file_name: a.file_name,
+                file_path: a.file_path,
+                label: a.file_name,
+            }));
+            setD((x) => ({ ...x, images: [...x.images, ...added] }));
         } catch {
-            toast.error(isEditing ? "Failed to update objective" : "Failed to create objective");
+            toast.error("Could not upload the images");
         }
     };
 
-    const modules = {
-        toolbar: [
-            [{ font: [] }],
-            [{ size: ["small", false, "large", "huge"] }],
-            [{ header: [1, 2, 3, 4, 5, 6, false] }],
-            ["bold", "italic", "underline", "strike"],
-            [{ color: [] }, { background: [] }],
-            [{ list: "ordered" }, { list: "bullet" }],
-            [{ align: [] }],
-            ["blockquote", "code-block"],
-            ["link", "image", "video"],
-            ["clean"],
-        ],
+    const save = async () => {
+        if (d.title.trim().length < 5) {
+            setPart("basic");
+            return void toast.error("The title needs at least 5 characters.");
+        }
+        if (d.type === "headline" && otherHeadline) {
+            setPart("basic");
+            return void toast.error(`“${otherHeadline.title}” is already the headline. Change the headline from the list.`);
+        }
+        const payload = {
+            title: d.title.trim(),
+            type: d.type,
+            description: d.summary.trim() || d.title.trim(),
+            content: d.content,
+            objectives: d.points.filter((p) => p.trim()).map((p) => p.trim()),
+            attachments: d.images.map((img) => ({ attachment_id: img.attachment_id, label: (img.label || img.file_name || "Image").slice(0, 100) })),
+        };
+        try {
+            if (objective) await updateObjective({ id: objective.petroleum_objective_id, data: payload }).unwrap();
+            else await createObjective(payload).unwrap();
+            toast.success(objective ? "Saved" : "Objective added");
+            onClose();
+        } catch (err) {
+            const message = (err as { data?: { message?: string } })?.data?.message;
+            toast.error(message || "Could not save. Please try again.");
+        }
     };
 
-    if (isEditing && isLoadingExisting) {
-        return (
-            <div className="flex items-center justify-center py-20">
-                <Loader2 className="h-6 w-6 animate-spin text-[#094C81]" />
-                <span className="ml-3 text-gray-500">Loading objective data...</span>
-            </div>
+    const nav: PartNavGroup[] = [
+        { key: "basic", label: "Basic information" },
+        { key: "content", label: "Content" },
+        { key: "images", label: `Images (${d.images.length})` },
+    ];
+
+    // This objective as the page shows it, and the whole page with it in place.
+    const asObjective: PetroleumObjective = {
+        petroleum_objective_id: draftId,
+        type: d.type,
+        title: d.title || "Objective title",
+        description: d.summary.trim() || d.title,
+        content: d.content,
+        objectives: d.points.filter((p) => p.trim()),
+        attachments: d.images.map((img) => ({
+            petroleum_attachment_id: img.id,
+            attachment_id: img.attachment_id,
+            label: img.label,
+            attachment: { attachment_id: img.attachment_id, file_name: img.file_name, file_path: img.file_path },
+        })),
+        created_at: objective?.created_at ?? "",
+        updated_at: objective?.updated_at ?? "",
+    };
+    const page = (all.some((o) => o.petroleum_objective_id === draftId)
+        ? all.map((o) => (o.petroleum_objective_id === draftId ? asObjective : o))
+        : [...all, asObjective]
+    ).map((o) => (d.type === "headline" && o.petroleum_objective_id !== draftId && o.type === "headline" ? { ...o, type: "others" as const } : o));
+
+    let partTitle = "Basic information";
+    let form: React.ReactNode;
+
+    if (part === "content") {
+        partTitle = "Content";
+        form = (
+            <>
+                <div>
+                    <FieldLabel>Text</FieldLabel>
+                    <ReactQuill
+                        theme="snow"
+                        value={d.content}
+                        modules={toolbar}
+                        onChange={(v, _delta, source) => source === "user" && setD((x) => ({ ...x, content: cleanRichText(v) }))}
+                        className="bg-white [&_.ql-container]:min-h-[240px] [&_.ql-container]:rounded-b-lg [&_.ql-toolbar]:rounded-t-lg"
+                    />
+                </div>
+                <StringListField label="Key points" hint="a list under the text" items={d.points} onChange={(points) => setD((x) => ({ ...x, points }))} addLabel="Add key point" itemLabel="Key point" />
+            </>
+        );
+    } else if (part === "images") {
+        partTitle = "Images";
+        form = (
+            <>
+                <p className="text-sm text-gray-600">Photos shown beside the text. With more than one, visitors can slide through them.</p>
+                <ul className="space-y-3">
+                    {d.images.map((img, i) => {
+                        const notPhoto = !!img.file_path && !isImageAttachment({ file_path: img.file_path });
+                        return (
+                            <li key={img.id} className="flex gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                                <div className="h-16 w-20 flex-none overflow-hidden rounded-md bg-gray-200">
+                                    {notPhoto ? (
+                                        <FileWarning className="m-auto mt-5 h-6 w-6 text-red-600" aria-hidden />
+                                    ) : img.file_path ? (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img src={getImageUrl({ file_path: img.file_path }, "thumb")} alt="" className="h-full w-full object-cover" />
+                                    ) : (
+                                        <ImageIcon className="m-auto mt-5 h-6 w-6 text-gray-400" aria-hidden />
+                                    )}
+                                </div>
+                                <div className="min-w-0 flex-1 space-y-1">
+                                    <p className="truncate text-sm font-semibold text-gray-800" title={img.file_name}>{img.file_name}</p>
+                                    {notPhoto && (
+                                        <p className="rounded-md bg-red-50 px-2 py-1.5 text-sm text-red-800">
+                                            This is not a photo, so the page leaves it out. Remove it and add a photo.
+                                        </p>
+                                    )}
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-9 w-9 flex-none text-red-600 hover:bg-red-50 hover:text-red-700"
+                                    aria-label={`Remove image ${i + 1}`}
+                                    onClick={() => setD((x) => ({ ...x, images: x.images.filter((y) => y.id !== img.id) }))}
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </li>
+                        );
+                    })}
+                </ul>
+                <button
+                    type="button"
+                    onClick={() => fileInput.current?.click()}
+                    disabled={isUploading}
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[#E8CC96] text-sm font-bold text-[#7A5418] hover:bg-[#FAF3E3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B1F] disabled:opacity-60"
+                >
+                    {isUploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}
+                    {isUploading ? "Uploading…" : "Add photos"}
+                </button>
+                <input
+                    ref={fileInput}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                        uploadImages(e.target.files);
+                        e.target.value = "";
+                    }}
+                />
+            </>
+        );
+    } else {
+        form = (
+            <>
+                <div>
+                    <FieldLabel htmlFor="o-title" required>Title</FieldLabel>
+                    <Input id="o-title" value={d.title} onChange={(e) => setD((x) => ({ ...x, title: e.target.value }))} placeholder="E.g., Attract responsible investment in exploration" />
+                </div>
+                <div>
+                    <FieldLabel htmlFor="o-summary" hint="if empty, the title is repeated">Summary</FieldLabel>
+                    <Textarea id="o-summary" value={d.summary} onChange={(e) => setD((x) => ({ ...x, summary: e.target.value }))} rows={3} />
+                </div>
+                <fieldset>
+                    <legend className="mb-1.5 text-sm font-semibold text-gray-800">Place on the page</legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        {([
+                            ["others", "Regular objective", "Listed with the other objectives."],
+                            ["headline", "Headline", otherHeadline ? `“${otherHeadline.title}” is the headline. Change it from the list.` : "Leads the page, above the others."],
+                        ] as const).map(([value, label, body]) => {
+                            const disabled = value === "headline" && !!otherHeadline;
+                            return (
+                                <label
+                                    key={value}
+                                    className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${d.type === value ? "border-[#9A6B1F] bg-[#FAF3E3]" : "border-gray-200"}`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="o-type"
+                                        checked={d.type === value}
+                                        disabled={disabled}
+                                        onChange={() => setD((x) => ({ ...x, type: value }))}
+                                        className="mt-0.5 h-4 w-4 accent-[#9A6B1F]"
+                                    />
+                                    <span>
+                                        <strong>{label}</strong>
+                                        <span className="block text-gray-500">{body}</span>
+                                    </span>
+                                </label>
+                            );
+                        })}
+                    </div>
+                </fieldset>
+                <p className="text-sm text-gray-500">Objectives go on the public petroleum page as soon as they are saved.</p>
+            </>
         );
     }
 
     return (
-        <div className="max-w-[1600px] mx-auto py-6 px-4">
-            <div className="flex items-center gap-3 mb-6">
-                <Button variant="ghost" size="icon" onClick={() => router.push("/admin/sectors/petroleum/objectives")} className="text-gray-400 hover:text-[#094C81]">
-                    <ArrowLeft className="h-5 w-5" />
-                </Button>
-                <div>
-                    <h1 className="text-2xl font-bold text-[#073954]">
-                        {isEditing ? "Edit Petroleum Objective" : "Create Petroleum Objective"}
-                    </h1>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                {/* Form Section */}
-                <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-100 space-y-6">
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div className="space-y-2">
-                            <Label htmlFor="title">Title *</Label>
-                            <Input
-                                id="title"
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                placeholder="Objective Title"
-                                required
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="type">Type *</Label>
-                            <Select 
-                                value={type} 
-                                onValueChange={(val: any) => setType(val)}
-                            >
-                                <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Select type" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="others">Other Objective</SelectItem>
-                                    <SelectItem 
-                                        value="headline" 
-                                        disabled={hasExistingHeadline}
-                                    >
-                                        Headline {hasExistingHeadline && "(Already exists)"}
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                            {hasExistingHeadline && type === "headline" && (
-                                <p className="text-sm text-red-500 font-medium mt-1">
-                                    Warning: A headline already exists. You cannot save another.
-                                </p>
-                            )}
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label>Content (Rich Text) *</Label>
-                            <ReactQuill theme="snow" value={contentHtml} modules={modules} onChange={setContentHtml} className="h-[400px] mb-12" />
-                        </div>
-
-                        <FileUploadField
-                            id="attachments"
-                            label="Attachments (PDF, Images)"
-                            value={attachmentIds}
-                            onChange={(ids, files) => {
-                                setAttachmentIds(ids);
-                                if (files) setAttachmentFiles(files);
-                            }}
-                            multiple
-                            showPreview
-                        />
-
-                        <div className="flex items-center gap-3 pt-4 border-t border-gray-50">
-                            <Button type="submit" disabled={isCreating || isUpdating} className="bg-[#094C81] hover:bg-[#094C81]/90 text-white min-w-[140px]">
-                                {(isCreating || isUpdating) ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
-                                {isEditing ? "Save Changes" : "Create Objective"}
-                            </Button>
-                        </div>
-                    </form>
-                </div>
-
-                {/* Preview Section */}
-                <div className="bg-white p-8 rounded-lg shadow-sm border border-gray-100 overflow-y-auto max-h-[calc(100vh-200px)] sticky top-6">
-                    <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-6 border-b pb-2">Live Preview</h2>
-                    <article className="prose prose-blue max-w-none">
-                        <h1 className="text-3xl font-bold text-[#073954] mb-4">{title || "Objective Title Preview"}</h1>
-                        <div className="min-h-[100px] text-gray-700" dangerouslySetInnerHTML={{ __html: contentHtml || "<p className='text-gray-400 italic'>Content preview will appear here...</p>" }} />
-
-                        {attachmentFiles.length > 0 && (
-                            <div className="mt-8 pt-6 border-t border-gray-100">
-                                <h3 className="text-lg font-semibold text-[#073954] mb-3 flex items-center gap-2">
-                                    <FileIcon className="h-5 w-5" /> Resources & Attachments
-                                </h3>
-                                <ul className="space-y-2 not-prose">
-                                    {attachmentFiles.map(file => (
-                                        <li key={file.attachment_id} className="flex items-center justify-between p-3 bg-gray-50 rounded-md border border-gray-200">
-                                            <div className="flex items-center gap-2">
-                                                <FileIcon className="h-4 w-4 text-gray-400" />
-                                                <span className="text-sm font-medium text-gray-600">{file.file_name}</span>
-                                            </div>
-                                            <a href={file.previewUrl || ""} target="_blank" rel="noopener noreferrer" className="text-xs text-[#094C81] hover:underline font-semibold">View File</a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-                    </article>
-                </div>
-            </div>
-        </div>
+        <PartsEditorLayout
+            heading={objective ? "Edit objective" : "New objective"}
+            subtitle={`${d.title || "Untitled"} · ${d.type === "headline" ? "Headline" : "Published"}`}
+            itemName={d.title || objective?.title || "this objective"}
+            nav={nav}
+            current={part}
+            onSelect={setPart}
+            partTitle={partTitle}
+            form={form}
+            partPreview={{ node: <PetroleumObjectivesView objectives={[asObjective]} />, width: 1280 }}
+            wholePreview={{ node: <PetroleumObjectivesView objectives={page} highlightId={draftId} />, width: 1280 }}
+            previewNote="Opportunities in Petroleum page"
+            dirty={dirty}
+            saving={isCreating || isUpdating}
+            saveLabel={objective ? "Save" : "Add objective"}
+            onSave={save}
+            onClose={onClose}
+        />
     );
 }

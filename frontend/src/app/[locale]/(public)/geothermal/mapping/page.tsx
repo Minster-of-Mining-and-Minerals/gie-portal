@@ -156,10 +156,10 @@ const GeothermalMappingPage = () => {
                             </div>
                         </div>
                         <div className="lg:w-1/3">
-                            <div className="bg-gradient-to-br from-teal-50 to-white rounded-2xl shadow-xl p-6 border border-teal-100">
+                            <div className="bg-gradient-to-br from-earth-light to-white rounded-2xl shadow-xl p-6 border border-earth/10">
                                 <div className="flex items-center gap-3 mb-4">
-                                    <div className="bg-teal-100 p-3 rounded-xl">
-                                        <Map className="w-8 h-8 text-teal-600" />
+                                    <div className="bg-earth-light p-3 rounded-xl">
+                                        <Map className="w-8 h-8 text-earth" />
                                     </div>
                                     <div>
                                         <h3 className="font-bold text-gray-900">Quick Facts</h3>
@@ -396,23 +396,23 @@ const GeothermalMappingPage = () => {
                                         );
                                     })}
                                 </div>
-                                <div className="mt-8 bg-gradient-to-r from-gray-50 to-teal-50 rounded-xl p-6 border border-gray-200">
+                                <div className="mt-8 bg-gradient-to-r from-gray-50 to-earth-light rounded-xl p-6 border border-gray-200">
                                     <h3 className="font-bold text-gray-800 mb-4">Technology Integration</h3>
                                     <div className="flex flex-wrap gap-4">
                                         <div className="flex items-center gap-2">
-                                            <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
+                                            <div className="w-2 h-2 bg-earth rounded-full"></div>
                                             <span className="text-sm text-gray-700">GIS Technology</span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
+                                            <div className="w-2 h-2 bg-earth rounded-full"></div>
                                             <span className="text-sm text-gray-700">Remote Sensing</span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
+                                            <div className="w-2 h-2 bg-earth rounded-full"></div>
                                             <span className="text-sm text-gray-700">GPS Mapping</span>
                                         </div>
                                         <div className="flex items-center gap-2">
-                                            <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
+                                            <div className="w-2 h-2 bg-earth rounded-full"></div>
                                             <span className="text-sm text-gray-700">Digital Databases</span>
                                         </div>
                                     </div>
@@ -461,7 +461,7 @@ const GeothermalMappingPage = () => {
                 </div>
 
                 {/* CTA Section */}
-                <div className="mt-16 bg-gradient-to-r from-golden-dark/10 to-teal-50 rounded-2xl p-8 text-center border border-golden-dark/20">
+                <div className="mt-16 bg-gradient-to-r from-golden-dark/10 to-earth-light rounded-2xl p-8 text-center border border-golden-dark/20">
                     <h3 className="text-2xl font-bold text-gray-900 mb-4">Access Geological Data</h3>
                     <p className="text-gray-600 max-w-2xl mx-auto mb-6">
                         Explore Ethiopia&apos;s geological resources through our comprehensive mapping services.

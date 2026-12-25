@@ -26,7 +26,7 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
   return (
     <div className="flex justify-between gap-3 border-t border-slate-100 py-3 text-sm">
       <dt className="text-slate-500">{label}</dt>
-      <dd className="min-w-0 break-words text-right text-[#0B2A40]">{value}</dd>
+      <dd className="min-w-0 break-words text-right text-[#1C1F3F]">{value}</dd>
     </div>
   );
 }
@@ -63,14 +63,14 @@ export default function AdminProfile() {
   const roles = rolePerms?.roles ?? [];
 
   return (
-    <div className="space-y-6 text-[#0B2A40]">
+    <div className="space-y-6 text-[#1C1F3F]">
       {/* Cover banner */}
       <section className="overflow-hidden rounded-2xl border border-[#ECE4CC] bg-white">
-        <div className="h-24 bg-[#C9A227] sm:h-28" aria-hidden="true" />
+        <div className="h-24 bg-[#D6A352] sm:h-28" aria-hidden="true" />
         <div className="-mt-12 flex flex-wrap items-end gap-5 px-6 pb-6 sm:px-8">
           <Avatar className="h-28 w-28 border-4 border-white shadow-md">
             <AvatarImage src={imageSrc(p.profile_image || user.profile_image || user.image)} alt={name} />
-            <AvatarFallback className="bg-[#FBF6E6] text-4xl font-semibold text-[#8C6A0A]">{initials}</AvatarFallback>
+            <AvatarFallback className="bg-[#FAF3E3] text-4xl font-semibold text-[#9A6B1F]">{initials}</AvatarFallback>
           </Avatar>
           <div className="flex min-w-[220px] flex-1 flex-col gap-1.5 pb-1">
             <h2 className="text-2xl font-bold">{name}</h2>
@@ -78,7 +78,7 @@ export default function AdminProfile() {
               {roles.map((r) => (
                 <span
                   key={r}
-                  className="rounded-full border border-[#ECE4CC] bg-[#FBF6E6] px-2.5 py-0.5 text-xs font-semibold text-[#7A5C08]"
+                  className="rounded-full border border-[#ECE4CC] bg-[#FAF3E3] px-2.5 py-0.5 text-xs font-semibold text-[#7A5418]"
                 >
                   {r}
                 </span>

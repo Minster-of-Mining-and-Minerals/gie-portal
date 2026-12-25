@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import React from "react";
-import BackgroundPage from "@/components/pages/about-page-components/BackgroundSection";
-import LeadershipSection from "@/components/pages/about-page-components/LeadershipSection";
-import VisionMissionValues from "@/components/pages/about-page-components/MissionVisionSection";
+import PageHeader from "@/components/pages/home-page-components/PageHeader";
+import AboutPageView from "@/components/pages/about/AboutPageView";
+import { ABOUT_TEXT } from "@/components/pages/about/aboutContent";
+import { toLocale } from "@/lib/gie-sections";
 import { buildPageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/lib/seo-content";
 
@@ -22,14 +22,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     });
 }
 
-const AboutPage = () => {
-    return (
-        <>
-            <BackgroundPage />
-            <LeadershipSection />
-            <VisionMissionValues />
-        </>
-    );
-};
+/** About GIE: one page with background and history, leadership, and mission, vision and values. */
+export default async function AboutPage({ params }: Props) {
+    const { locale } = await params;
+    const lang = toLocale(locale);
+    const t = ABOUT_TEXT[lang];
 
-export default AboutPage;
+    return (
+        <main className="min-h-screen bg-slate-50">
+            <PageHeader
+                title={t.title}
+                description={t.tagline}
+                breadcrumb={[{ label: t.home, href: "/" }, { label: t.title }]}
+            />
+            <AboutPageView lang={lang} />
+        </main>
+    );
+}

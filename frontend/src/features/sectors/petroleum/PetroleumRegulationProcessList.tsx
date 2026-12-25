@@ -1,22 +1,43 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { ColumnDef } from "@tanstack/react-table";
-import { Edit, Plus, Trash, Globe } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ColumnDef } from "@tanstack/react-table";
+import { Scale, Edit, EyeOff, Globe, Pencil, Plus, Send, Trash, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
     useGetPetroleumRegulationProcessesQuery,
     useDeletePetroleumRegulationProcessMutation,
-    useTogglePublishPetroleumRegulationProcessMutation
+    useTogglePublishPetroleumRegulationProcessMutation,
 } from "@/redux/api/petroleumRegulationProcessApi";
 import { PetroleumRegulationProcess } from "@/redux/types/petroleumRegulationProcess";
+import { regulationProfileName } from "./components/profileName";
 import { DataTable } from "@/features/template/component/DataTable";
 import { TableLayout } from "@/features/template/component/TableLayout";
-import { toast } from "sonner";
 import type { FilterField, ActionButton } from "@/types/tableLayout";
 import { ComponentGuard } from "@/components/auth/ComponentGuard";
+import { PreviewListLayout, PreviewNotice } from "@/components/common/PreviewListLayout";
+import { ScaledPreview } from "@/components/common/ScaledPreview";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { PetroleumLegislationView } from "./PetroleumLegislationAndRegulationProcess";
 
+const EDIT = (id?: string) => `/admin/sectors/petroleum/regulation-processes/create${id ? `?id=${id}` : ""}`;
+const dateOf = (p: PetroleumRegulationProcess) => {
+    const d = p as { updated_at?: string; created_at?: string };
+    return d.updated_at ?? d.created_at ?? "";
+};
+const shortDate = (p: PetroleumRegulationProcess) => (dateOf(p) ? new Date(dateOf(p)).toLocaleDateString() : "");
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const contents = (p: PetroleumRegulationProcess) =>
+    `${count(p.regulations?.length ?? 0, "regulation")} · ${count(p.attachments?.length ?? 0, "download")}`;
+const nameOf = (p: PetroleumRegulationProcess) => regulationProfileName(p);
+/** A profile is found by its regulations' and directives' titles. */
+const searchText = (p: PetroleumRegulationProcess) =>
+    [...(p.regulations ?? []).map((r) => r.title), ...(p.directives ?? []).map((d) => d.title)].join(" ").toLowerCase();
+const errorMessage = (err: unknown) => (err as { data?: { message?: string } })?.data?.message;
+
+/** Petroleum legislation & regulation profiles, laid out like the mining lists. One is on the website at a time. */
 export default function PetroleumRegulationProcessList() {
     const router = useRouter();
 
@@ -26,20 +47,40 @@ export default function PetroleumRegulationProcessList() {
     const [togglePublish] = useTogglePublishPetroleumRegulationProcessMutation();
 
     /* View mode */
-    const [viewMode, setViewMode] = useState<"table" | "card">("table");
+    const [viewMode, setViewMode] = useState<"table" | "card">("card");
+
+    /* Delete confirmation */
+    const [toDelete, setToDelete] = useState<PetroleumRegulationProcess | null>(null);
+
+    const live = data.find((p) => p.published);
+
+    // Publishing one takes the others off the website, so say which one it replaces.
+    const setPublished = async (item: PetroleumRegulationProcess) => {
+        const publish = !item.published;
+        const msg = !publish
+            ? `Take “${nameOf(item)}” off the website? The legislation page will be empty until another profile is published.`
+            : live
+              ? `Publish “${nameOf(item)}”? It replaces “${nameOf(live)}” on the website.`
+              : `Publish “${nameOf(item)}” to the website?`;
+        if (!confirm(msg)) return;
+        try {
+            await togglePublish(item.petroleum_regulation_process_id).unwrap();
+            toast.success(publish ? "Published" : "Moved to drafts");
+        } catch (err) {
+            toast.error(errorMessage(err) || `Failed to ${publish ? "publish" : "unpublish"} profile`);
+        }
+    };
 
     /* Pagination */
     const [pageIndex, setPageIndex] = useState(0);
     const [pageSize, setPageSize] = useState(10);
-
     const handlePagination = (index: number, size: number) => {
         setPageIndex(index);
         setPageSize(size);
     };
 
-    /* Filters (No search key right now for this model, but keep placeholder) */
+    /* Filters */
     const [search, setSearch] = useState("");
-
     const filters: FilterField[] = [
         {
             key: "search",
@@ -47,140 +88,63 @@ export default function PetroleumRegulationProcessList() {
             type: "text",
             placeholder: "Search list...",
             value: search,
-            onChange: setSearch,
+            onChange: (v) => { setSearch(v); setPageIndex(0); },
         },
     ];
 
-    /* ----------------------------------
-       DATA FILTERING & SORTING
-    ----------------------------------- */
-    const filteredData = useMemo(() => {
-        let result = [...data].sort((a, b) => {
-            return new Date((b as any).created_at || "").getTime() - new Date((a as any).created_at || "").getTime();
-        });
+    /* The live one first, then the newest */
+    const filteredData = [...data]
+        .sort((a, b) => Number(!!b.published) - Number(!!a.published) || new Date(dateOf(b)).getTime() - new Date(dateOf(a)).getTime())
+        .filter((item) => !search || searchText(item).includes(search.toLowerCase()));
+    const paginatedData = filteredData.slice(pageIndex * pageSize, pageIndex * pageSize + pageSize);
 
-        if (search) {
-            result = result.filter(() => true); // No explicit title to search right now in process, but this keeps the filter pattern.
-        }
-
-        return result;
-    }, [data, search]);
-
-    /* Pagination slice */
-    const paginatedData = filteredData.slice(
-        pageIndex * pageSize,
-        pageIndex * pageSize + pageSize
-    );
-
-    /* ----------------------------------
-       TABLE COLUMNS
-    ----------------------------------- */
+    /* Table columns */
     const columns: ColumnDef<PetroleumRegulationProcess>[] = [
         {
-            id: "id",
-            header: "Process Group",
-            cell: ({ row }) => {
-                const index = data.findIndex(p => p.petroleum_regulation_process_id === row.original.petroleum_regulation_process_id);
-                return (
-                    <div>
-                        <div className="font-medium text-[#094C81]">Process Group {index + 1}</div>
-                        <div className="text-xs text-gray-500">
-                            {(row.original as any).created_at ? new Date((row.original as any).created_at).toLocaleDateString() : ""}
-                        </div>
-                    </div>
-                );
-            },
+            id: "title",
+            header: "Title",
+            cell: ({ row }) => (
+                <div>
+                    <div className="font-medium text-[#2E3679]">{nameOf(row.original)}</div>
+                    <div className="text-xs text-gray-500">{shortDate(row.original)}</div>
+                </div>
+            ),
         },
         {
-            id: "regulations_count",
-            header: "Regulations",
-            cell: ({ row }) => {
-                const count = row.original.regulations?.length || 0;
-                return (
-                    <span className="bg-blue-50 text-blue-600 px-2 py-0.5 rounded text-xs font-medium border border-blue-100">
-                        {count} {count === 1 ? "Regulation" : "Regulations"}
-                    </span>
-                );
-            },
+            id: "contents",
+            header: "Contents",
+            cell: ({ row }) => (
+                <span className="bg-blue-50 text-blue-600 px-2 py-0.5 rounded text-xs font-medium border border-blue-100">{contents(row.original)}</span>
+            ),
         },
         {
-            id: "directives_count",
-            header: "Directives",
-            cell: ({ row }) => {
-                const count = row.original.directives?.length || 0;
-                return (
-                    <span className="bg-purple-50 text-purple-600 px-2 py-0.5 rounded text-xs font-medium border border-purple-100">
-                        {count} {count === 1 ? "Directive" : "Directives"}
-                    </span>
-                );
-            },
-        },
-        {
-            accessorKey: "published",
+            id: "status",
             header: "Status",
-            cell: ({ row }) => {
-                const isPublished = row.getValue("published") as boolean;
-                return (
-                    <span className={`px-2 py-0.5 rounded text-xs font-semibold ${
-                        isPublished ? "bg-green-100 text-green-700 border border-green-200" : "bg-gray-100 text-gray-700 border border-gray-200"
-                    }`}>
-                        {isPublished ? "Published" : "Draft"}
-                    </span>
-                );
-            },
+            cell: ({ row }) => (
+                <span className={`px-2 py-0.5 rounded text-xs font-semibold ${row.original.published ? "bg-green-100 text-green-700 border border-green-200" : "bg-gray-100 text-gray-700 border border-gray-200"}`}>
+                    {row.original.published ? "Published" : "Draft"}
+                </span>
+            ),
         },
         {
             id: "actions",
             header: "Actions",
             cell: ({ row }) => {
-                const id = row.original.petroleum_regulation_process_id;
+                const item = row.original;
                 return (
                     <div className="flex items-center gap-1">
                         <ComponentGuard anyPermissions={["PETROLEUM_REGULATION_PROCESSES:UPDATE"]}>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                title={row.original.published ? "Unpublish" : "Publish"}
-                                onClick={async () => {
-                                    if (confirm(`Are you sure you want to ${row.original.published ? "unpublish" : "publish"} this process?`)) {
-                                        try {
-                                            await togglePublish(id).unwrap();
-                                            toast.success(`Process ${row.original.published ? "unpublished" : "published"} successfully`);
-                                        } catch (err: any) {
-                                            toast.error(err?.data?.message || `Failed to ${row.original.published ? "unpublish" : "publish"} process`);
-                                        }
-                                    }
-                                }}
-                            >
-                                <Globe className={`h-4 w-4 ${row.original.published ? "text-green-600" : "text-gray-400"}`} />
+                            <Button variant="ghost" size="icon" title={item.published ? "Unpublish" : "Publish"} onClick={() => setPublished(item)}>
+                                <Globe className={`h-4 w-4 ${item.published ? "text-green-600" : "text-gray-400"}`} />
                             </Button>
                         </ComponentGuard>
                         <ComponentGuard anyPermissions={["PETROLEUM_REGULATION_PROCESSES:UPDATE"]}>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Edit"
-                                onClick={() => router.push(`/admin/sectors/petroleum/regulation-processes/create?id=${id}`)}
-                            >
-                                <Edit className="h-4 w-4 text-[#094C81]" />
+                            <Button variant="ghost" size="icon" title="Edit" onClick={() => router.push(EDIT(item.petroleum_regulation_process_id))}>
+                                <Edit className="h-4 w-4 text-[#2E3679]" />
                             </Button>
                         </ComponentGuard>
                         <ComponentGuard anyPermissions={["PETROLEUM_REGULATION_PROCESSES:DELETE"]}>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Delete"
-                                onClick={async () => {
-                                    if (confirm("Are you sure you want to delete this process?")) {
-                                        try {
-                                            await deleteProcess(id).unwrap();
-                                            toast.success("Process deleted successfully");
-                                        } catch (err: any) {
-                                            toast.error(err?.data?.message || "Failed to delete process");
-                                        }
-                                    }
-                                }}
-                            >
+                            <Button variant="ghost" size="icon" title="Delete" onClick={() => setToDelete(item)}>
                                 <Trash className="h-4 w-4 text-destructive" />
                             </Button>
                         </ComponentGuard>
@@ -190,38 +154,110 @@ export default function PetroleumRegulationProcessList() {
         },
     ];
 
-    /* ----------------------------------
-       TOP ACTIONS
-    ----------------------------------- */
+    /* Top actions */
     const actions: ActionButton[] = [
         {
-            label: "Create Process Profile",
+            label: "Create Profile",
             icon: <Plus className="h-4 w-4" />,
             variant: "default",
-            onClick: () => router.push(`/admin/sectors/petroleum/regulation-processes/create`),
+            onClick: () => router.push(EDIT()),
             permissions: ["PETROLEUM_REGULATION_PROCESSES:CREATE"],
         },
     ];
 
+    /* Actions under the preview */
+    const previewActions = (item: PetroleumRegulationProcess) => (
+        <>
+            <ComponentGuard anyPermissions={["PETROLEUM_REGULATION_PROCESSES:UPDATE"]}>
+                <Button onClick={() => router.push(EDIT(item.petroleum_regulation_process_id))}>
+                    <Pencil className="mr-1 h-4 w-4" /> Edit
+                </Button>
+            </ComponentGuard>
+            <ComponentGuard anyPermissions={["PETROLEUM_REGULATION_PROCESSES:UPDATE"]}>
+                <Button variant="outline" onClick={() => setPublished(item)}>
+                    {item.published ? <EyeOff className="mr-1 h-4 w-4" /> : <Send className="mr-1 h-4 w-4" />}
+                    {item.published ? "Unpublish" : "Publish"}
+                </Button>
+            </ComponentGuard>
+            <ComponentGuard anyPermissions={["PETROLEUM_REGULATION_PROCESSES:DELETE"]}>
+                <Button variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setToDelete(item)}>
+                    <Trash2 className="mr-1 h-4 w-4" /> Delete
+                </Button>
+            </ComponentGuard>
+        </>
+    );
+
     return (
-        <TableLayout
-            title="Petroleum Regulation Processes"
-            description="Manage regulation processes, related regulations, and directives."
-            actions={actions}
-            filters={filters}
-            filterColumnsPerRow={1}
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            isLoading={isLoading}
-        >
-            <DataTable
-                columns={columns}
-                data={paginatedData}
-                totalPageCount={Math.ceil(filteredData.length / pageSize)}
-                handlePagination={handlePagination}
-                tablePageSize={pageSize}
-                currentIndex={pageIndex}
+        <>
+            <TableLayout
+                title="Petroleum Legislation & Regulation"
+                description="Manage the regulations, directives and documents that govern petroleum. One profile is on the website at a time."
+                actions={actions}
+                filters={filters}
+                filterColumnsPerRow={1}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                isLoading={isLoading}
+            >
+                {viewMode === "table" ? (
+                    <DataTable
+                        columns={columns}
+                        data={paginatedData}
+                        totalPageCount={Math.ceil(filteredData.length / pageSize)}
+                        handlePagination={handlePagination}
+                        tablePageSize={pageSize}
+                        currentIndex={pageIndex}
+                    />
+                ) : (
+                    <PreviewListLayout
+                        items={filteredData}
+                        isLoading={isLoading}
+                        emptyText={search ? "No profiles match your search." : "No profiles yet."}
+                        previewNote="Legislation and Regulation page"
+                        getId={(p) => p.petroleum_regulation_process_id}
+                        getRow={(p) => ({
+                            title: nameOf(p),
+                            meta: `${contents(p)}${shortDate(p) ? ` · ${shortDate(p)}` : ""}`,
+                            icon: <Scale className="h-4 w-4" />,
+                            badge: p.published ? (
+                                <span className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700">Published</span>
+                            ) : (
+                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">Draft</span>
+                            ),
+                        })}
+                        renderPreview={(p) => (
+                            <>
+                                {!p.published && <PreviewNotice>Draft. Visitors don’t see this until it is published.</PreviewNotice>}
+                                <ScaledPreview width={1280}>
+                                    <PetroleumLegislationView profile={p} />
+                                </ScaledPreview>
+                            </>
+                        )}
+                        renderActions={previewActions}
+                    />
+                )}
+            </TableLayout>
+
+            <ConfirmDialog
+                open={!!toDelete}
+                onOpenChange={(o) => !o && setToDelete(null)}
+                title="Delete this profile?"
+                description={
+                    toDelete?.published
+                        ? `“${nameOf(toDelete)}” is on the website. Deleting it leaves the legislation page empty.`
+                        : `“${toDelete ? nameOf(toDelete) : ""}” will be deleted. This cannot be undone.`
+                }
+                onConfirm={async () => {
+                    if (!toDelete) return;
+                    try {
+                        await deleteProcess(toDelete.petroleum_regulation_process_id).unwrap();
+                        toast.success("Profile deleted");
+                    } catch (e) {
+                        toast.error("Could not delete the profile. Please try again.");
+                        throw e;
+                    }
+                }}
             />
-        </TableLayout>
+        </>
     );
 }

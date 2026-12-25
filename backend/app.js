@@ -77,6 +77,10 @@ const { initEventScheduler } = require("./utils/eventScheduler");
 const auditLogRoute = require("./routers/system/auditLogRoutes");
 const dashboardRoute = require("./routers/system/dashboardRoutes");
 const routesRoute = require("./routers/route/routeRoute");
+const servicePageRoute = require("./routers/servicePage/servicePageRoutes");
+const publicationRoute = require("./routers/publication/publicationRoutes");
+const geoMapRoute = require("./routers/geoMap/geoMapRoutes");
+const reportRoute = require("./routers/report/reportRoutes");
 
 const app = express();
 app.set("trust proxy", 1);
@@ -222,6 +226,10 @@ app.use("/api/event-categories", eventCategoryRoute);
 app.use("/api/audit-logs", auditLogRoute);
 app.use("/api/dashboard-analytics", dashboardRoute);
 app.use("/api/routes", routesRoute);
+app.use("/api/service-pages", servicePageRoute);
+app.use("/api/publications", publicationRoute);
+app.use("/api/maps", geoMapRoute);
+app.use("/api/reports", reportRoute);
 
 // ================== Root Endpoint ==================
 app.get("/", (req, res) => {

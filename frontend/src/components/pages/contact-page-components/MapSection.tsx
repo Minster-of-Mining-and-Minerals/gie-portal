@@ -50,7 +50,7 @@ const MapSection = () => {
                     Office Location
                 </h2>
                 <p className="text-gray-600 mt-2 max-w-2xl">
-                    Find the Ministry of Mines and Petroleum Federal Office on the map below.
+                    Find the Geological Institute of Ethiopia head office on the map below.
                 </p>
                 {office?.office_address && (
                     <p className="text-sm text-gray-500 mt-1">

@@ -3,7 +3,11 @@
 import type { ReactNode } from "react";
 import { Award, Calendar, Download, Eye, FileIcon, Gem, Layers, MapPin, Sparkles } from "lucide-react";
 import type { Gamestone } from "@/redux/types/gamestone";
-import { getFileUrl, getImageUrl } from "@/utils/fileUrl";
+import { getImageUrl } from "@/utils/fileUrl";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import DocumentViewerDialog from "@/components/common/DocumentViewerDialog";
+import { documentDisplayName } from "@/utils/documentName";
 import GemstoneSubClassCard, { ExpandableDescription } from "./GemstoneSubClassCard";
 
 /** Parts of the page the admin editor can wrap to make clickable. */
@@ -130,7 +134,7 @@ export default function GemstoneDetailView({
             )}
 
             {docs.length > 0
-                ? part("docs", "Documents", <DocumentsSection attachments={docs} tablet={tablet} />)
+                ? part("docs", "Documents", <DocumentsSection attachments={docs} tablet={tablet} preview={!!editing} />)
                 : editing && part("docs", "Documents", placeholder("No documents. Readers see a download section once you add some."))}
         </>
     );
@@ -199,7 +203,16 @@ function StatsCard({ gemstone, tablet }: { gemstone: Gamestone; tablet: boolean 
 /* ================================================
    DOWNLOADABLE DOCUMENTS
 ================================================ */
-function DocumentsSection({ attachments, tablet }: { attachments: { attachment: DocAttachment; label?: string }[]; tablet: boolean }) {
+function DocumentsSection({
+    attachments,
+    tablet,
+    preview = false,
+}: {
+    attachments: { attachment: DocAttachment; label?: string }[];
+    tablet: boolean;
+    /** In the admin editor a click selects the section, so the cards don't open the viewer. */
+    preview?: boolean;
+}) {
     return (
         <div className={`rounded-2xl border border-amber-200/50 bg-gradient-to-br from-white to-amber-50/30 shadow-lg ${tablet ? "p-6" : "p-4 sm:p-6 md:p-8"}`}>
             <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -213,50 +226,52 @@ function DocumentsSection({ attachments, tablet }: { attachments: { attachment: 
             </div>
 
             <div className={`grid gap-4 ${tablet ? "grid-cols-2" : "grid-cols-1 md:grid-cols-2"}`}>
-                {attachments.map((a, i) => {
-                    const att = a.attachment;
-                    if (!att) return null;
-                    const url = getFileUrl(att.file_path ?? "");
-                    const isPdf = att.file_name?.toLowerCase().endsWith(".pdf");
-                    const fileSize = att.file_size ? `${(att.file_size / 1024).toFixed(1)} KB` : "";
-
-                    return (
-                        <a
-                            key={att.attachment_id ?? i}
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            download={!isPdf}
-                            className="group relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border border-gray-200 bg-white px-4 py-4 transition-all duration-300 hover:border-amber-300 hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:px-5"
-                        >
-                            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 transition-colors group-hover:bg-amber-200 sm:h-12 sm:w-12">
-                                    <FileIcon className="h-5 w-5 text-amber-700" />
-                                </div>
-                                <div className="min-w-0">
-                                    <p className="break-words text-sm font-semibold text-gray-800 transition-colors group-hover:text-amber-700">{att.file_name}</p>
-                                    <div className="mt-1 flex items-center gap-2">
-                                        <span className="text-xs uppercase text-gray-400">{isPdf ? "PDF Document" : "Document"}</span>
-                                        {fileSize && (
-                                            <>
-                                                <span className="h-1 w-1 rounded-full bg-gray-300" />
-                                                <span className="text-xs text-gray-400">{fileSize}</span>
-                                            </>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
-                                <span className="text-xs text-amber-600 opacity-0 transition-opacity group-hover:opacity-100">Download</span>
-                                <Download className="h-4 w-4 text-gray-400 transition-colors group-hover:text-amber-600" />
-                            </div>
-
-                            {/* Decorative Line */}
-                            <div className="absolute bottom-0 left-0 right-0 h-0.5 origin-left scale-x-0 transform bg-gradient-to-r from-amber-400 to-transparent transition-transform duration-300 group-hover:scale-x-100" />
-                        </a>
-                    );
-                })}
+                {attachments.map((a, i) => (a.attachment ? <GemstoneDocumentCard key={a.attachment.attachment_id ?? i} att={a.attachment} label={a.label} preview={preview} /> : null))}
             </div>
         </div>
+    );
+}
+
+/** One gemstone document; clicking it opens the document in a viewer on the page. */
+function GemstoneDocumentCard({ att, label, preview }: { att: NonNullable<DocAttachment>; label?: string; preview: boolean }) {
+    const t = useTranslations("document_viewer");
+    const [open, setOpen] = useState(false);
+    const isPdf = att.file_name?.toLowerCase().endsWith(".pdf");
+    const fileSize = att.file_size ? `${(att.file_size / 1024).toFixed(1)} KB` : "";
+    const name = documentDisplayName(label, att.file_name);
+    return (
+        <>
+            <button
+                type="button"
+                disabled={!att.file_path || preview}
+                onClick={() => setOpen(true)}
+                aria-haspopup="dialog"
+                aria-label={t("view_document", { name })}
+                className="group relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border border-gray-200 bg-white px-4 py-4 text-left transition-all duration-300 hover:border-golden-dark hover:shadow-md focus-visible:outline-none focus-visible:border-golden-dark disabled:pointer-events-none sm:flex-row sm:items-center sm:justify-between sm:px-5"
+            >
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-golden-dark20 sm:h-12 sm:w-12">
+                        <FileIcon className="h-5 w-5 text-golden-dark" />
+                    </div>
+                    <div className="min-w-0">
+                        <p className="break-words text-sm font-semibold text-gray-800 transition-colors group-hover:text-golden-dark">{name}</p>
+                        <div className="mt-1 flex items-center gap-2">
+                            <span className="text-xs uppercase text-gray-400">{isPdf ? "PDF Document" : "Document"}</span>
+                            {fileSize && (
+                                <>
+                                    <span className="h-1 w-1 rounded-full bg-gray-300" />
+                                    <span className="text-xs text-gray-400">{fileSize}</span>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </div>
+                <span className="flex shrink-0 items-center gap-1.5 self-end rounded-lg border border-golden-dark20 bg-golden-dark10 px-3 py-1.5 text-sm font-semibold text-golden-dark transition-colors group-hover:border-golden-dark group-hover:bg-golden-dark group-hover:text-white sm:self-auto">
+                    <Eye className="h-4 w-4" aria-hidden />
+                    {t("view")}
+                </span>
+            </button>
+            {att.file_path && <DocumentViewerDialog open={open} onOpenChange={setOpen} name={name} attachment={att} />}
+        </>
     );
 }

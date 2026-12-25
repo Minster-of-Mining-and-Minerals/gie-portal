@@ -100,7 +100,7 @@ export default function MiningApplicationProcessList() {
             header: "Title",
             cell: ({ row }) => (
                 <div>
-                    <div className="font-medium text-[#094C81]">{row.original.title}</div>
+                    <div className="font-medium text-[#2E3679]">{row.original.title}</div>
                     <div className="text-xs text-gray-500">
                         {row.original.created_at ? new Date(row.original.created_at).toLocaleDateString() : ""}
                     </div>
@@ -179,7 +179,7 @@ export default function MiningApplicationProcessList() {
                                 title="Edit"
                                 onClick={() => router.push(`/admin/sectors/mining/application-processes/create?id=${id}`)}
                             >
-                                <Edit className="h-4 w-4 text-[#094C81]" />
+                                <Edit className="h-4 w-4 text-[#2E3679]" />
                             </Button>
                         </ComponentGuard>
                         <ComponentGuard anyPermissions={["MINING_APPLICATION_PROCESSES:DELETE"]}>
