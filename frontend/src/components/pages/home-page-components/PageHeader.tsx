@@ -1,108 +1,121 @@
-import InteractiveGrid from '../../ui/interactive-grid'
+import type { CSSProperties, ReactNode } from 'react'
+import { useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
+import { HEADER_IMAGES } from '@/lib/page-header-images'
 
 export type PageHeaderCrumb = { label: string; href?: string }
 export type PageHeaderTab = { label: string; href: string; active?: boolean }
 
 type PageHeaderProps = {
     title: string
-    /** Optional: the tabbed section pages leave it out. */
-    icon?: React.ReactNode
+    /** Kept for older pages; the photo-title header doesn't show an icon. */
+    icon?: ReactNode
     description: string
-    /** Optional breadcrumb above the icon. The last crumb is the current page. */
+    /** Breadcrumb; the last crumb is the current page. Without one, "Home / <title>" is shown. */
     breadcrumb?: PageHeaderCrumb[]
-    /** Optional folder tabs on the header's bottom edge, joined to a bg-slate-50 content area below. */
+    /** The other pages of this section, shown as slash-separated links. */
     tabs?: PageHeaderTab[]
     tabsLabel?: string
+    /** Photo that shows through the title. Defaults to a GIE canyon photo. */
+    image?: string
+    /** Brown wash over the photo (0–1) so pale photos still read as letters. */
+    imageTint?: number
 }
 
-const HeaderBody = ({ title, icon, description, align = 'center' }: Pick<PageHeaderProps, 'title' | 'icon' | 'description'> & { align?: 'center' | 'left' }) => (
-    <div className={`flex mt-10 mb-10 flex-col justify-center gap-4 ${align === 'left' ? 'items-start' : 'items-center px-4'}`}>
-        {/* Icon */}
-        {icon ? (
-            <span className="font-bold border rounded-xl border-[rgba(228,180,83,0.45)] bg-[rgba(57,35,20,0.6)] text-golden-classic w-[72px] h-[72px] flex items-center justify-center text-3xl sm:text-4xl md:text-5xl">
-                {icon}
-            </span>
-        ) : null}
+const ETHIOPIC = /[\u1200-\u137F]/
 
-        {/* Title */}
-        {/* Title in the logo's cream, with a short gold bar like the home page section headings */}
-        <div className={`flex flex-col gap-3 ${align === 'left' ? 'items-start' : 'items-center'}`}>
-            <h1 className={`text-2xl md:text-3xl lg:text-5xl font-bold text-[#FAF4EA] ${align === 'left' ? 'text-left' : 'text-center'}`}>
-                {title}
-            </h1>
-            <span aria-hidden="true" className="h-1 w-20 rounded-full bg-golden-classic" />
-        </div>
-
-        {/* Description, in warm sand */}
-        <p className={`text-sm md:text-lg lg:text-xl text-[#E8D9C0] max-w-3xl ${align === 'left' ? 'text-left' : 'text-center'}`}>
-            {description}
-        </p>
-    </div>
-)
-
-const PageHeader = ({ title, icon, description, breadcrumb, tabs, tabsLabel }: PageHeaderProps) => {
-    // Plain header, unchanged for every page that passes no breadcrumb or tabs
-    if (!breadcrumb?.length && !tabs?.length) {
-        return (
-            <InteractiveGrid>
-                <HeaderBody title={title} icon={icon} description={description} />
-            </InteractiveGrid>
-        )
+/**
+ * Title size that fits the content column: one line when it fits at a large size,
+ * otherwise the title wraps and is sized so its longest word fits.
+ * Amharic titles stay solid: the Ethiopic font has no extra-bold weight, and its thin strokes
+ * don't show enough of the photo to read.
+ */
+function titleStyle(title: string, image: string, tint: number): CSSProperties {
+    const ethiopic = ETHIOPIC.test(title)
+    const charW = ethiopic ? 0.9 : 0.56
+    const words = title.split(/\s+/).filter(Boolean)
+    const longest = Math.max(...words.map((w) => w.length), 1)
+    const column = 'min(100vw, 1280px) - 64px'
+    const oneLine = 1216 / (title.length * charW) >= 110
+    const fontSize = oneLine
+        ? `clamp(40px, calc((${column}) / ${(title.length * charW).toFixed(2)}), ${ethiopic ? 120 : 190}px)`
+        : `clamp(32px, calc((${column}) / ${(longest * (charW + 0.06)).toFixed(2)}), ${title.length > 40 ? 64 : 110}px)`
+    if (ethiopic) return { fontSize }
+    const wash = `rgba(57,35,20,${tint})`
+    return {
+        fontSize,
+        backgroundImage: `linear-gradient(${wash}, ${wash}), url("${image.replace(/"/g, '%22')}")`,
     }
+}
+
+const PageHeader = ({ title, description, breadcrumb, tabs, tabsLabel, image, imageTint = 0.22 }: PageHeaderProps) => {
+    const lang = useLocale()
+    const crumbs: PageHeaderCrumb[] = breadcrumb?.length
+        ? breadcrumb
+        : [{ label: lang === 'am' ? 'መነሻ' : 'Home', href: '/' }, { label: title }]
 
     return (
-        <InteractiveGrid contentClassName="self-stretch py-0 pt-10 md:pt-12">
-            <div className="flex flex-1 flex-col w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                {breadcrumb?.length ? (
-                    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 text-xs md:text-sm text-[#CDB894]">
-                        {breadcrumb.map((crumb, i) => {
-                            const isLast = i === breadcrumb.length - 1
-                            return (
-                                <span key={`${crumb.label}-${i}`} className="flex items-center gap-x-2">
-                                    {isLast || !crumb.href ? (
-                                        <span className={isLast ? 'text-golden-classic' : undefined} aria-current={isLast ? 'page' : undefined}>
-                                            {crumb.label}
-                                        </span>
-                                    ) : (
-                                        <Link href={crumb.href} className="hover:text-golden-classic transition-colors">
-                                            {crumb.label}
+        <section aria-labelledby="page-title" className="w-full bg-secondary">
+            <div className="mx-auto max-w-7xl px-5 pb-8 pt-8 sm:px-8 md:pb-10 md:pt-11">
+                <nav aria-label="Breadcrumb" className="gie-rise flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 md:text-sm">
+                    {crumbs.map((crumb, i) => {
+                        const isLast = i === crumbs.length - 1
+                        return (
+                            <span key={`${crumb.label}-${i}`} className="flex items-center gap-x-2">
+                                {isLast || !crumb.href ? (
+                                    <span className={isLast ? 'font-semibold text-golden-dark' : undefined} aria-current={isLast ? 'page' : undefined}>
+                                        {crumb.label}
+                                    </span>
+                                ) : (
+                                    <Link href={crumb.href} className="transition-colors hover:text-golden-dark">
+                                        {crumb.label}
+                                    </Link>
+                                )}
+                                {!isLast && <span aria-hidden="true" className="text-slate-400">/</span>}
+                            </span>
+                        )
+                    })}
+                </nav>
+
+                {/* The photo shows through the letters (falls back to plain earth-brown text) */}
+                <h1
+                    id="page-title"
+                    className={`${ETHIOPIC.test(title) ? '' : 'gie-photo-title'} gie-rise mt-5 w-fit max-w-full font-extrabold leading-none tracking-[-0.035em] text-earth-dark [overflow-wrap:break-word] md:mt-6`}
+                    style={titleStyle(title, image || HEADER_IMAGES.default, imageTint)}
+                >
+                    {title}
+                </h1>
+
+                {(description || tabs?.length) ? (
+                    <div className="gie-rise gie-rise-late mt-5 flex flex-col gap-4 border-t border-slate-200 pt-5 md:mt-6 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-12 md:pt-6">
+                        {description ? (
+                            <p className="max-w-xl text-base leading-relaxed text-slate-700 md:text-lg lg:text-[19px]">{description}</p>
+                        ) : <span />}
+
+                        {tabs?.length ? (
+                            <nav aria-label={tabsLabel ?? title} className="flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-2 text-sm md:justify-end md:text-[15px]">
+                                {tabs.map((tab, i) => (
+                                    <span key={tab.href} className="flex items-center gap-x-3">
+                                        <Link
+                                            href={tab.href}
+                                            aria-current={tab.active ? 'page' : undefined}
+                                            className={`whitespace-nowrap rounded-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-golden-dark focus-visible:ring-offset-2 ${
+                                                tab.active
+                                                    ? 'font-bold text-earth-dark underline decoration-golden-classic decoration-[3px] underline-offset-[6px]'
+                                                    : 'text-slate-600 hover:text-golden-dark'
+                                            }`}
+                                        >
+                                            {tab.label}
                                         </Link>
-                                    )}
-                                    {!isLast && <span aria-hidden="true">/</span>}
-                                </span>
-                            )
-                        })}
-                    </nav>
-                ) : null}
-
-                <div className="flex flex-1 flex-col justify-center">
-                    <HeaderBody title={title} icon={icon} description={description} align="left" />
-                </div>
-
-                {tabs?.length ? (
-                    <nav
-                        aria-label={tabsLabel ?? title}
-                        className="flex gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
-                    >
-                        {tabs.map((tab) => (
-                            <Link
-                                key={tab.href}
-                                href={tab.href}
-                                aria-current={tab.active ? 'page' : undefined}
-                                className={`shrink-0 whitespace-nowrap rounded-t-lg px-4 md:px-5 py-3 text-sm transition-colors ${
-                                    tab.active
-                                        ? 'bg-slate-50 text-golden-dark font-semibold border-t-2 border-golden-dark'
-                                        : 'text-[#D9C7A6] hover:text-golden-classic hover:bg-white/5'
-                                }`}
-                            >
-                                {tab.label}
-                            </Link>
-                        ))}
-                    </nav>
+                                        {i < tabs.length - 1 && <span aria-hidden="true" className="text-slate-300">/</span>}
+                                    </span>
+                                ))}
+                            </nav>
+                        ) : null}
+                    </div>
                 ) : null}
             </div>
-        </InteractiveGrid>
+        </section>
     )
 }
 

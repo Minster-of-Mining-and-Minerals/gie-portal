@@ -40,7 +40,7 @@ export default async function PublicationPage({ params }: Props) {
   const title = (lang === "am" && publication.title_am) || publication.title;
   const series = publication.category ? (lang === "am" && publication.category.name_am) || publication.category.name : null;
   const subtitle = [series, publication.year].filter(Boolean).join(" · ");
-  const { tabs, breadcrumb } = sectionHeader(section, SECTION_SLUG, lang);
+  const { tabs, breadcrumb, image } = sectionHeader(section, SECTION_SLUG, lang);
   // Publications becomes a link back to the library; the title is the current page.
   const crumbs = [
     ...breadcrumb.slice(0, -1),
@@ -50,7 +50,7 @@ export default async function PublicationPage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <PageHeader title={title} description={subtitle} breadcrumb={crumbs} tabs={tabs} tabsLabel={section.title[lang]} />
+      <PageHeader title={title} description={subtitle} breadcrumb={crumbs} tabs={tabs} tabsLabel={section.title[lang]} image={image} />
       <PublicationDetailView publication={publication} related={related} lang={lang} />
     </main>
   );

@@ -2,6 +2,7 @@
 
 import { signIn, signOut, auth } from "@/auth";
 import { AuthError } from "next-auth";
+import { headers } from "next/headers";
 import { AUTH_LOGIN } from "@/constants/authRoutes";
 
 export const login = async (email: string, password: string) => {
@@ -45,6 +46,26 @@ export const login = async (email: string, password: string) => {
 };
 
 export const logout = async () => {
+  // Tell the backend first, so the audit log records who signed out (best effort).
+  try {
+    const session = (await auth()) as { accessToken?: string } | null;
+    const base = process.env.INTERNAL_API_URL || (process.env.NODE_ENV === "production" ? "http://backend:4000/api" : process.env.NEXT_PUBLIC_BASE_URL);
+    if (session?.accessToken && base) {
+      const h = await headers();
+      const ip = (h.get("x-forwarded-for") || "").split(",")[0].trim();
+      await fetch(`${base}/auth/logout`, {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${session.accessToken}`,
+          ...(ip && { "X-Forwarded-For": ip }),
+          ...(h.get("user-agent") && { "User-Agent": h.get("user-agent")!.slice(0, 500) }),
+        },
+        signal: AbortSignal.timeout(3000),
+      });
+    }
+  } catch {
+    /* signing out goes ahead regardless */
+  }
   await signOut({ redirectTo: AUTH_LOGIN });
 };
 

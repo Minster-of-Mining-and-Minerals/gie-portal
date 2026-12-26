@@ -1,4 +1,4 @@
-import { signOut } from "next-auth/react";
+import { getSession, signOut } from "next-auth/react";
 import { AUTH_LOGIN } from "@/constants/authRoutes";
 
 /**
@@ -6,6 +6,20 @@ import { AUTH_LOGIN } from "@/constants/authRoutes";
  * This ensures no stale data remains in localStorage, sessionStorage, or cookies.
  */
 export const performLogout = async (callbackUrl: string = AUTH_LOGIN) => {
+  // 0. Tell the backend, so the audit log records the sign-out (best effort, never blocks).
+  try {
+    const session = (await getSession()) as { accessToken?: string } | null;
+    if (session?.accessToken && process.env.NEXT_PUBLIC_BASE_URL) {
+      await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/auth/logout`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${session.accessToken}` },
+        signal: AbortSignal.timeout(3000),
+      });
+    }
+  } catch {
+    /* signing out goes ahead regardless */
+  }
+
   // 1. Clear all browser storage
   if (typeof window !== "undefined") {
     localStorage.clear();

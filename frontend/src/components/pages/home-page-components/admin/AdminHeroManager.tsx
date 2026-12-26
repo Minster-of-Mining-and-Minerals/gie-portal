@@ -44,7 +44,7 @@ type Buttons = { button_name: string; button_url: string; button2_name: string; 
 
 const DEFAULT_BUTTONS: Buttons = {
     button_name: "Invest in Ethiopia",
-    button_url: "/investigating-in-ethiopia",
+    button_url: "/about",
     button2_name: "Our Services",
     button2_url: "/services",
 };

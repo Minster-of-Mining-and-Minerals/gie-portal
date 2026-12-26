@@ -380,3 +380,171 @@ form button[type="submit"]:disabled {
     overflow-x: auto;
   }
 }
+
+/* Page header: the page photo shows through the title (PageHeader.tsx) */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .gie-photo-title {
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    background-size: 100% 100%, cover;
+    background-position: 0 0, 55% 65%;
+    background-repeat: no-repeat;
+    /* Room below the baseline so descenders (g, y, p) keep their photo */
+    padding-bottom: 0.06em;
+    animation: gie-title-pan 12s ease-in-out infinite alternate, gie-rise 0.8s ease both 0.1s;
+  }
+}
+
+.gie-rise {
+  animation: gie-rise 0.6s ease both 0.05s;
+}
+
+.gie-rise-late {
+  animation-delay: 0.3s;
+}
+
+@keyframes gie-title-pan {
+  from { background-position: 0 0, 40% 70%; }
+  to { background-position: 0 0, 70% 60%; }
+}
+
+@keyframes gie-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gie-photo-title,
+  .gie-rise {
+    animation: none !important;
+  }
+}
+
+/* Research pages: map frames that zoom in on a target (components/pages/research/ZoomStages.tsx) */
+.gie-zoom-map {
+  transform-box: view-box;
+  transform-origin: 118px 96px;
+  transform: scale(1);
+  transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.gie-zoom[data-seen] .gie-zoom-map {
+  transform: scale(var(--z, 1));
+}
+.gie-zoom-target {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  border: 2px solid #f0c060;
+  border-radius: 6px;
+  box-shadow: 0 0 0 999px rgba(44, 27, 16, 0.28);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.6);
+  transition: opacity 0.6s ease 0.9s, transform 0.6s ease 0.9s;
+}
+.gie-zoom[data-seen] .gie-zoom-target {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+.gie-zoom[data-seen] .gie-zoom-pulse {
+  animation: gie-zoom-pulse 2.4s ease-in-out 2s infinite;
+}
+@keyframes gie-zoom-pulse {
+  0%, 100% { box-shadow: 0 0 0 999px rgba(44, 27, 16, 0.28), 0 0 0 0 rgba(240, 192, 96, 0.6); }
+  50% { box-shadow: 0 0 0 999px rgba(44, 27, 16, 0.28), 0 0 0 10px rgba(240, 192, 96, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gie-zoom-map,
+  .gie-zoom-target {
+    transition: none !important;
+  }
+  .gie-zoom-pulse {
+    animation: none !important;
+  }
+}
+
+/* Research pages: survey timeline entrance (components/pages/research/SurveyTimeline.tsx) */
+.gie-tline-item {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.gie-tline:not([data-seen]) .gie-tline-item {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.gie-tline-bar {
+  transform-origin: left;
+  transition: transform 1s ease;
+}
+.gie-tline:not([data-seen]) .gie-tline-bar {
+  transform: translateY(-50%) scaleX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gie-tline-item,
+  .gie-tline-bar {
+    transition: none !important;
+  }
+}
+
+/* Research pages: process track (components/pages/research/ProcessTrack.tsx) */
+.gie-track-step {
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.gie-track:not([data-seen]) .gie-track-step {
+  opacity: 0;
+  transform: translateY(12px);
+}
+/* The bag waits at each of the four steps in turn (gap between columns: 28px) */
+.gie-track-bag {
+  left: 0;
+  animation: gie-track-carry 8s ease-in-out infinite;
+}
+@keyframes gie-track-carry {
+  0%, 20% { left: 0; }
+  33%, 45% { left: calc(25% + 7px); }
+  58%, 70% { left: calc(50% + 14px); }
+  83%, 100% { left: calc(75% + 21px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gie-track-step {
+    transition: none !important;
+  }
+  .gie-track-bag {
+    animation: none !important;
+  }
+}
+
+/* Research pages: map sheet index (components/pages/research/SheetIndex.tsx) */
+.gie-sheet {
+  outline: none;
+  cursor: default;
+}
+.gie-sheet rect {
+  transition: opacity 0.25s ease, stroke-width 0.2s ease;
+}
+.gie-sheet:hover rect,
+.gie-sheet:focus-visible rect {
+  stroke: #392314;
+  stroke-width: 2.5;
+}
+.gie-sheets[data-dim] .gie-sheet rect {
+  opacity: 0.22;
+}
+.gie-sheets[data-dim] .gie-sheet[data-on] rect {
+  opacity: 1;
+}
+.gie-sheets:not([data-seen]) .gie-sheet-fill {
+  fill: #ffffff;
+}
+.gie-sheets-play .gie-sheet-fill {
+  animation: gie-sheet-fill 0.5s ease both;
+}
+@keyframes gie-sheet-fill {
+  from { fill: #ffffff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gie-sheets-play .gie-sheet-fill {
+    animation: none !important;
+  }
+}

@@ -113,7 +113,7 @@ export default function RoleList() {
 
   return (
     <TableLayout
-      title="Role Management"
+      title="Roles"
       description="View and manage user roles"
       actions={actions}
       filters={filters}

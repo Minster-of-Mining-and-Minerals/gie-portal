@@ -9,7 +9,7 @@ import type { UpdateServicePagePayload } from "@/redux/types/servicePage";
 import { PREVIEW_MSG } from "@/components/pages/service-pages-admin/previewMessages";
 
 /**
- * Shown inside the frame on the admin "Edit service page" screen. The editor posts its unsaved
+ * Shown inside the frame on the admin page editors (Services and Geological Research). The editor posts its unsaved
  * content here (same origin only) and this renders it with the public page's own component.
  * Links are inert, so a click can't move the frame away from the preview.
  */
@@ -17,7 +17,7 @@ function Preview() {
     const params = useSearchParams();
     const slug = params.get("slug") ?? "";
     const lang = toLocale(params.get("lang") ?? "en");
-    const section = GIE_SECTIONS.services;
+    const section = params.get("section") === "research" ? GIE_SECTIONS.research : GIE_SECTIONS.services;
     const builtIn = section.pages.find((p) => p.slug === slug);
     const [page, setPage] = useState<SectionPageContent | null>(null);
 

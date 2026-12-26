@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ReportsPage({ params }: Props) {
   const { locale } = await params;
   const lang = toLocale(locale);
-  const { tabs, breadcrumb } = sectionHeader(section, SLUG, lang);
+  const { tabs, breadcrumb, image } = sectionHeader(section, SLUG, lang);
 
   return (
     <main className="min-h-screen bg-slate-50">
@@ -36,6 +36,7 @@ export default async function ReportsPage({ params }: Props) {
         description={page.summary[lang]}
         breadcrumb={breadcrumb}
         tabs={tabs}
+        image={image}
         tabsLabel={section.title[lang]}
       />
       {/* The filters live in the URL, which is read on the client */}

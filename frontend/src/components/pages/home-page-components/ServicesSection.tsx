@@ -3,21 +3,13 @@ import { ArrowRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getLiveSection } from "@/lib/service-pages";
-import { toLocale, type SectionImage, type SectionPageContent } from "@/lib/gie-sections";
+import { toLocale } from "@/lib/gie-sections";
+import { coverOf } from "@/lib/page-header-images";
 
 const LABELS = {
     en: { all: "All services", more: "Learn more" },
     am: { all: "ሁሉም አገልግሎቶች", more: "ተጨማሪ ይመልከቱ" },
 };
-
-/** The first photo a service page has: its gallery, then the other image blocks. */
-function coverOf(page: SectionPageContent): SectionImage | undefined {
-    const d = page.details;
-    if (!d) return undefined;
-    return [d.gallery?.[0], d.band?.image, d.introFigure, d.sideList?.image ?? undefined, d.callout?.image].find(
-        (img): img is SectionImage => !!img?.src,
-    );
-}
 
 /**
  * Home page: the four services as photo-and-text cards, two per row.

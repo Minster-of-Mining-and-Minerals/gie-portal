@@ -1,6 +1,18 @@
 import CredentialsProvider from "next-auth/providers/credentials";
 import type { NextAuthConfig } from "next-auth";
 
+/** The visitor's first IP (from the proxy chain) and browser, for the backend's audit log. */
+function clientHeaders(request: Request | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  const h = request?.headers;
+  if (!h) return out;
+  const ip = (h.get("x-forwarded-for") || "").split(",")[0].trim() || h.get("x-real-ip") || "";
+  if (ip) out["X-Forwarded-For"] = ip;
+  const ua = h.get("user-agent");
+  if (ua) out["User-Agent"] = ua.slice(0, 500);
+  return out;
+}
+
 export default {
   providers: [
     CredentialsProvider({
@@ -9,7 +21,7 @@ export default {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials) return null;
 
         const { email, password } = credentials;
@@ -17,8 +29,9 @@ export default {
         try {
           // 🔥 FIX: Use the correct backend URL for Docker
           // In Docker, backend service is accessible via service name
-          const backendUrl =
-            process.env.NODE_ENV === "production"
+          const backendUrl = process.env.INTERNAL_API_URL
+            ? `${process.env.INTERNAL_API_URL}/auth/login`
+            : process.env.NODE_ENV === "production"
               ? "http://backend:4000/api/auth/login"
               : `${process.env.NEXT_PUBLIC_BASE_URL}/auth/login`;
 
@@ -33,6 +46,9 @@ export default {
             headers: {
               "Content-Type": "application/json",
               "Accept": "application/json",
+              // Sign-in reaches the backend from this server; pass on the visitor's IP and
+              // browser so the audit log shows who signed in from where.
+              ...clientHeaders(request),
             },
             body: JSON.stringify({ email, password }),
             signal: controller.signal,

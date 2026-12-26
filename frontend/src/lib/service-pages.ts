@@ -1,7 +1,7 @@
 /**
  * Section pages with the admin-managed content applied.
  *
- * Pages edited under Admin → Service Pages live in the `service_pages` table. This reads them
+ * Pages edited in the admin (Services and Geological Research) live in the `service_pages` table. This reads them
  * from the API and lays them over the built-in content in gie-sections.ts, page by page. If the
  * API is unreachable, or a page has no row yet, the built-in content is shown as before.
  */
@@ -13,7 +13,8 @@ const resolveImage = <T extends SectionImage | null | undefined>(img: T): T =>
     (img ? { ...img, src: resolveSiteImage(img.src) } : img) as T;
 
 async function fetchSectionRows(sectionKey: Section["key"]): Promise<ServicePage[]> {
-    const base = process.env.NEXT_PUBLIC_BASE_URL;
+    // Server-side: in Docker, INTERNAL_API_URL reaches the backend directly.
+    const base = process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
     if (!base) return [];
     try {
         const res = await fetch(`${base}/service-pages?section=${sectionKey}`, {
@@ -45,6 +46,17 @@ export function applyServicePage(
         intro: c.intro,
         highlightsTitle: c.highlightsTitle,
         highlights: c.highlights,
+        research: c.research
+            ? {
+                  ...c.research,
+                  mapFeature: c.research.mapFeature
+                      ? { ...c.research.mapFeature, image: resolveImage(c.research.mapFeature.image) }
+                      : undefined,
+                  coverage: c.research.coverage
+                      ? { ...c.research.coverage, image: resolveImage(c.research.coverage.image) }
+                      : undefined,
+              }
+            : undefined,
         details: d
             ? {
                   ...d,
@@ -63,8 +75,8 @@ export function applyServicePage(
 /** The section, with every page that has a saved row replaced by that row. */
 export async function getLiveSection(sectionKey: Section["key"]): Promise<Section> {
     const section = GIE_SECTIONS[sectionKey];
-    // Only the Services section is managed from the admin so far.
-    if (sectionKey !== "services") return section;
+    // Services and Geological Research are managed from the admin; Products pages are not.
+    if (sectionKey !== "services" && sectionKey !== "research") return section;
     const rows = await fetchSectionRows(sectionKey);
     if (!rows.length) return section;
     const bySlug = new Map(rows.map((r) => [r.slug, r]));

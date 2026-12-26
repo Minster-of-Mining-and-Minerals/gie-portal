@@ -1,6 +1,7 @@
 "use client";
 
 import PageHeader from "@/components/pages/home-page-components/PageHeader";
+import { HEADER_IMAGES } from "@/lib/page-header-images";
 import { MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { useCallback, useEffect, useMemo } from "react";
@@ -98,6 +99,7 @@ export default function NewsPageClient() {
             <>
                 <PageHeader
                     title="News"
+                    image={HEADER_IMAGES.news}
                     icon={<MessageCircle />}
                     description="News and updates from the Geological Institute of Ethiopia"
                 />
@@ -123,6 +125,7 @@ export default function NewsPageClient() {
             <>
                 <PageHeader
                     title="News"
+                    image={HEADER_IMAGES.news}
                     icon={<MessageCircle />}
                     description="News and updates from the Geological Institute of Ethiopia"
                 />
@@ -140,6 +143,7 @@ export default function NewsPageClient() {
         <>
             <PageHeader
                 title="News"
+                image={HEADER_IMAGES.news}
                 icon={<MessageCircle />}
                 description="News and updates from the Geological Institute of Ethiopia"
             />

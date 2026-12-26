@@ -13,6 +13,8 @@ const DEVICES = {
 type Device = keyof typeof DEVICES;
 
 type Props = {
+    /** "services" (default) or "research". */
+    section?: string;
     slug: string;
     draft: UpdateServicePagePayload;
     /** The part being edited; the preview scrolls to it. */
@@ -24,7 +26,7 @@ type Props = {
  * Live preview of the page being edited: the public page component rendered in a frame at a
  * real screen width, scaled to fit. It shows unsaved changes as they are typed.
  */
-export default function ServicePagePreview({ slug, draft, part, onHide }: Props) {
+export default function ServicePagePreview({ section = "services", slug, draft, part, onHide }: Props) {
     const [device, setDevice] = useState<Device>("desktop");
     const [lang, setLang] = useState<"en" | "am">("en");
     const [full, setFull] = useState(false);
@@ -83,7 +85,7 @@ export default function ServicePagePreview({ slug, draft, part, onHide }: Props)
 
     const { width } = DEVICES[device];
     const scale = box.w ? Math.min(1, box.w / width) : 0;
-    const src = `/${lang}/admin/service-page-preview?slug=${encodeURIComponent(slug)}&lang=${lang}`;
+    const src = `/${lang}/admin/service-page-preview?section=${encodeURIComponent(section)}&slug=${encodeURIComponent(slug)}&lang=${lang}`;
 
     const segment = (on: boolean) =>
         `inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] font-bold transition ${

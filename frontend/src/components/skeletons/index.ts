@@ -17,20 +17,8 @@ export { PartnersSkeleton } from "./public/home/PartnersSkeleton";
 // News
 export { NewsListSkeleton, NewsDetailSkeleton } from "./public/news/NewsSkeletons";
 
-
-// Mining
-export {
-    GemstonesListSkeleton,
-    GemstoneDetailSkeleton,
-    SectorSnapshotSkeleton,
-    ResourcePageSkeleton,
-} from "./public/mining/MiningSkeletons";
-
 // Contact
 export { ContactPageSkeleton, RegionalOfficesSkeleton } from "./public/contact/ContactSkeletons";
-
-// Services
-export { ServicesGridSkeleton } from "./public/services/ServicesGridSkeleton";
 
 // About
 export { AboutSectionsSkeleton } from "./public/about/AboutSectionsSkeleton";
@@ -40,9 +28,3 @@ export {
     TenderVacancyListSkeleton,
     TenderVacancyDetailSkeleton,
 } from "./public/tenders/TenderVacancySkeletons";
-
-// Invest
-export { InvestPageSkeleton } from "./public/invest/InvestPageSkeleton";
-
-// ASM
-export { AsmPageSkeleton } from "./public/asm/AsmPageSkeleton";

@@ -23,7 +23,8 @@ export default function PrivateLayout({
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      {/* min-w-0: wide content scrolls inside its own box instead of widening the page. */}
+      <SidebarInset className="min-w-0">
         <Header title={title || "Dashboard"} />
         <div className="p-6">{children}</div>
       </SidebarInset>

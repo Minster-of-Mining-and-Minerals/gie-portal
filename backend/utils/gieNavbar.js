@@ -38,24 +38,14 @@ const GIE_NAVBAR = [
   {
     path: null, en: "Geological Research", am: "የጂኦሎጂ ምርምር",
     children: [
-      { path: "/research/geological-mapping", en: "Geological Mapping", am: "የጂኦሎጂ ካርታ ሥራ" },
       { path: "/research/mineral-exploration", en: "Mineral Exploration", am: "የማዕድን ፍለጋ" },
       { path: "/research/geophysics", en: "Geophysics", am: "ጂኦፊዚክስ" },
       { path: "/research/geochemistry", en: "Geochemistry", am: "ጂኦኬሚስትሪ" },
-      { path: "/research/hydrogeology", en: "Hydrogeology", am: "ሀይድሮጂኦሎጂ" },
       { path: "/research/engineering-geology-geohazards", en: "Engineering Geology & Geohazards", am: "ኢንጂነሪንግ ጂኦሎጂና የጂኦ አደጋዎች" },
     ],
   },
   { path: "/news", en: "News", am: "ዜና" },
   { path: "/contact", en: "Contact", am: "አግኙን" },
-
-  // Pages inherited from the MoM site: kept, but hidden from the navbar.
-  { path: "/services", en: "Services Overview", am: "የአገልግሎቶች አጠቃላይ እይታ", show: false },
-  { path: "/mining", en: "Mining", am: "ማዕድን", show: false },
-  { path: "/geothermal", en: "Geothermal", am: "ጂኦተርማል", show: false },
-  { path: "/petroleum", en: "Petroleum", am: "ነዳጅ", show: false },
-  { path: "/asm", en: "ASM", am: "ASM", show: false },
-  { path: "/investigating-in-ethiopia", en: "Investigating in Ethiopia", am: "በኢትዮጵያ ምርመራ", show: false },
 ];
 
 /** Replace every route and translation with `definition`. */

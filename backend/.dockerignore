@@ -1,8 +1,15 @@
 node_modules
 npm-debug.log
 .env
+.env.*
+!example.env
 logs
 *.log
+uploads
+storage
+tmp
+db-snapshot*.sql
+*.tar.gz
 .DS_Store
 .git
 .gitignore

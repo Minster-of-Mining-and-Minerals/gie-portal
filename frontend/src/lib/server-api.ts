@@ -1,7 +1,8 @@
 /** Server-side API helpers for metadata generation (no auth required for public data). */
 
 function getApiBaseUrl(): string | null {
-  return process.env.NEXT_PUBLIC_BASE_URL ?? null;
+  // In Docker, INTERNAL_API_URL reaches the backend directly (http://backend:4000/api).
+  return process.env.INTERNAL_API_URL ?? process.env.NEXT_PUBLIC_BASE_URL ?? null;
 }
 
 export async function fetchPublicNewsById(id: string) {

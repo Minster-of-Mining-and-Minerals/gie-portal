@@ -1,4 +1,4 @@
-// config/routes.ts
+// Admin sidebar: the menu, grouped like the public website, and the permissions each page needs.
 export type PermissionKey = `${string}:${string}`;
 
 export interface RouteConfig {
@@ -10,378 +10,82 @@ export interface RouteConfig {
         allPermissions?: PermissionKey[];
         onlyPermissions?: PermissionKey[];
     };
-    children?: RouteConfig[];
-    /** Sidebar category; set on top-level routes only. */
-    section?: SidebarSectionId;
+    /** Sidebar group. */
+    section: SidebarSectionId;
 }
 
-export type SidebarSectionId = "overview" | "content" | "sectors" | "engagement" | "administration";
+export type SidebarSectionId = "overview" | "pages" | "services" | "products" | "research" | "news" | "contact" | "administration";
 
-/** Sidebar categories, in display order. */
+/** Sidebar groups, in display order; they follow the public website's menus. */
 export const SIDEBAR_SECTIONS: { id: SidebarSectionId; label: string }[] = [
     { id: "overview", label: "Overview" },
-    { id: "content", label: "Website Content" },
-    { id: "sectors", label: "Sectors" },
-    { id: "engagement", label: "Engagement" },
+    { id: "pages", label: "Pages" },
+    { id: "services", label: "Services" },
+    { id: "products", label: "Products" },
+    { id: "research", label: "Geological Research" },
+    { id: "news", label: "News" },
+    { id: "contact", label: "Contact & footer" },
     { id: "administration", label: "Administration" },
 ];
 
+const SERVICE_PAGES = { anyPermissions: ["SERVICE_PAGES:READ"] as PermissionKey[] };
+
 export const routePermissions: RouteConfig[] = [
-    // ---------------- MAIN ----------------
-    {
-        path: "/admin/dashboard",
-        label: "Dashboard",
-        section: "overview",
-        icon: "LayoutDashboard",
-        permissions: {
-            anyPermissions: ["DASHBOARD:VIEW"],
-        },
-    },
-    {
-        path: "/admin/hero-section",
-        label: "Hero Section",
-        section: "content",
-        icon: "Image",
-        permissions: {
-            anyPermissions: ["HERO:READ"],
-        },
-    },
-    {
-        path: "/admin/about",
-        label: "About",
-        section: "content",
-        icon: "Info",
-        permissions: {
-            anyPermissions: ["ABOUT:READ"],
-        },
-    },
-    {
-        path: "/admin/services",
-        label: "Services",
-        section: "content",
-        icon: "Briefcase",
-        permissions: {
-            anyPermissions: ["SERVICES:READ"],
-        },
-    },
-    {
-        path: "/admin/publications",
-        label: "Publications",
-        section: "content",
-        icon: "BookOpen",
-        permissions: {
-            anyPermissions: ["PUBLICATIONS:READ"],
-        },
-    },
-    {
-        path: "/admin/maps",
-        label: "Geological Maps",
-        section: "content",
-        icon: "MapIcon",
-        permissions: {
-            anyPermissions: ["MAPS:READ"],
-        },
-    },
-    {
-        path: "/admin/reports",
-        label: "Reports",
-        section: "content",
-        icon: "ScrollText",
-        permissions: {
-            anyPermissions: ["REPORTS:READ"],
-        },
-    },
-    {
-        path: "/admin/service-pages",
-        label: "Service Pages",
-        section: "content",
-        icon: "FileText",
-        permissions: {
-            anyPermissions: ["SERVICE_PAGES:READ"],
-        },
-    },
-    {
-        path: "/admin/contacts",
-        label: "Contacts",
-        section: "engagement",
-        icon: "Phone",
-        permissions: {
-            anyPermissions: ["CONTACT:READ", "TENDERS:READ", "VACANCIES:READ"],
-        },
-        children: [
-            {
-                path: "/admin/contacts",
-                label: "Contact Management",
-                icon: "Phone",
-                permissions: { anyPermissions: ["CONTACT:READ"] },
-            },
-            {
-                path: "/admin/tenders",
-                label: "Tender Management",
-                icon: "FileText",
-                permissions: { anyPermissions: ["TENDERS:READ"] },
-            },
-            {
-                path: "/admin/vacancies",
-                label: "Vacancy Management",
-                icon: "Briefcase",
-                permissions: { anyPermissions: ["VACANCIES:READ"] },
-            },
-        ],
-    },
-    {
-        path: "/admin/footer",
-        label: "Footer",
-        section: "content",
-        icon: "Layout",
-        permissions: {
-            anyPermissions: ["FOOTER:READ"],
-        },
-    },
+    // Overview
+    { path: "/admin/dashboard", label: "Dashboard", section: "overview", icon: "LayoutDashboard", permissions: { anyPermissions: ["DASHBOARD:VIEW"] } },
 
-    // ---------------- USERS ----------------
-    {
-        path: "/admin/users",
-        label: "Users",
-        section: "administration",
-        icon: "Users",
-        permissions: {
-            anyPermissions: ["USERS:READ", "ROLES:READ", "PERMISSIONS:READ"],
-        },
-        children: [
-            {
-                path: "/admin/users",
-                label: "User Accounts",
-                icon: "User",
-                permissions: { anyPermissions: ["USERS:READ"] },
-            },
-            {
-                path: "/admin/users/roles",
-                label: "Role Management",
-                icon: "ShieldCheck",
-                permissions: { anyPermissions: ["ROLES:READ"] },
-            },
-            {
-                path: "/admin/users/permissions",
-                label: "Permission Management",
-                icon: "Key",
-                permissions: { anyPermissions: ["PERMISSIONS:READ"] },
-            },
-        ],
-    },
+    // Pages
+    { path: "/admin/hero-section", label: "Home page", section: "pages", icon: "House", permissions: { anyPermissions: ["HERO:READ"] } },
+    { path: "/admin/about", label: "About", section: "pages", icon: "Info", permissions: { anyPermissions: ["ABOUT:READ"] } },
 
-    // ---------------- NEWS ----------------
-    {
-        path: "/admin/news",
-        label: "News",
-        section: "content",
-        icon: "Newspaper",
-        permissions: {
-            anyPermissions: ["NEWS:READ", "TAGS:READ"],
-        },
-        children: [
-            {
-                path: "/admin/news",
-                label: "News",
-                icon: "Newspaper",
-                permissions: { anyPermissions: ["NEWS:READ"] },
-            },
-            {
-                path: "/admin/news/tags",
-                label: "Tags",
-                icon: "Tag",
-                permissions: { anyPermissions: ["TAGS:READ"] },
-            },
-        ],
-    },
+    // Services: one editor per service page
+    { path: "/admin/service-pages/drilling", label: "Drilling", section: "services", icon: "Drill", permissions: SERVICE_PAGES },
+    { path: "/admin/service-pages/laboratory", label: "Laboratory", section: "services", icon: "FlaskConical", permissions: SERVICE_PAGES },
+    { path: "/admin/service-pages/geoscience-data", label: "Geoscience Data", section: "services", icon: "Database", permissions: SERVICE_PAGES },
+    { path: "/admin/service-pages/consultancy", label: "Consultancy", section: "services", icon: "Handshake", permissions: SERVICE_PAGES },
 
-    // ---------------- MINING ----------------
-    {
-        path: "/admin/sectors/mining",
-        label: "Mining",
-        section: "sectors",
-        icon: "Gem",
-        permissions: {
-            anyPermissions: ["MINING_SNAPSHOTS:READ", "MINING_GAMESTONES:READ", "MINING_RESOURCES:READ", "MINING_APPLICATION_PROCESSES:READ", "MINING_REGULATION_PROCESSES:READ"],
-        },
-        children: [
-            {
-                path: "/admin/sectors/mining/snapshots",
-                label: "Snapshots",
-                icon: "Camera",
-                permissions: { anyPermissions: ["MINING_SNAPSHOTS:READ"] },
-            },
-            {
-                path: "/admin/sectors/mining/gamestones",
-                label: "Gemstones",
-                icon: "Diamond",
-                permissions: { anyPermissions: ["MINING_GAMESTONES:READ"] },
-            },
-            {
-                path: "/admin/sectors/mining/resources",
-                label: "Resources",
-                icon: "Layers",
-                permissions: { anyPermissions: ["MINING_RESOURCES:READ"] },
-            },
-            {
-                path: "/admin/sectors/mining/application-processes",
-                label: "Application Processes",
-                icon: "ClipboardList",
-                permissions: { anyPermissions: ["MINING_APPLICATION_PROCESSES:READ"] },
-            },
-            {
-                path: "/admin/sectors/mining/regulation-processes",
-                label: "Regulation Processes",
-                icon: "FileText",
-                permissions: { anyPermissions: ["MINING_REGULATION_PROCESSES:READ"] },
-            },
-        ],
-    },
+    // Products
+    { path: "/admin/publications", label: "Publications", section: "products", icon: "BookOpen", permissions: { anyPermissions: ["PUBLICATIONS:READ"] } },
+    { path: "/admin/maps", label: "Geological Maps", section: "products", icon: "MapIcon", permissions: { anyPermissions: ["MAPS:READ"] } },
+    { path: "/admin/reports", label: "Reports", section: "products", icon: "ScrollText", permissions: { anyPermissions: ["REPORTS:READ"] } },
 
-    // ---------------- GEOTHERMAL ----------------
-    {
-        path: "/admin/sectors/geothermal",
-        label: "Geothermal",
-        section: "sectors",
-        icon: "Thermometer",
-        permissions: {
-            anyPermissions: ["GEOTHERMAL_SNAPSHOTS:READ", "GEOTHERMAL_RESOURCES:READ"],
-        },
-        children: [
-            {
-                path: "/admin/sectors/geothermal/snapshots",
-                label: "Snapshots",
-                icon: "Camera",
-                permissions: { anyPermissions: ["GEOTHERMAL_SNAPSHOTS:READ"] },
-            },
-            {
-                path: "/admin/sectors/geothermal/resources",
-                label: "Resources",
-                icon: "Layers",
-                permissions: { anyPermissions: ["GEOTHERMAL_RESOURCES:READ"] },
-            },
-        ],
-    },
+    // Geological Research
+    { path: "/admin/research-pages/mineral-exploration", label: "Mineral Exploration", section: "research", icon: "Gem", permissions: SERVICE_PAGES },
+    { path: "/admin/research-pages/geophysics", label: "Geophysics", section: "research", icon: "Activity", permissions: SERVICE_PAGES },
+    { path: "/admin/research-pages/geochemistry", label: "Geochemistry", section: "research", icon: "FlaskConical", permissions: SERVICE_PAGES },
+    { path: "/admin/research-pages/engineering-geology-geohazards", label: "Engineering Geology & Geohazards", section: "research", icon: "Mountain", permissions: SERVICE_PAGES },
 
-    // ---------------- PETROLEUM ----------------
-    {
-        path: "/admin/sectors/petroleum",
-        label: "Petroleum",
-        section: "sectors",
-        icon: "Droplets",
-        permissions: {
-            anyPermissions: ["PETROLEUM_SNAPSHOTS:READ", "PETROLEUM_PROCESSES:READ", "PETROLEUM_REGULATION_PROCESSES:READ", "PETROLEUM_RESOURCES:READ"],
-        },
-        children: [
-            {
-                path: "/admin/sectors/petroleum/objectives",
-                label: "Objectives",
-                icon: "Target",
-                permissions: { anyPermissions: ["PETROLEUM_PROCESSES:READ"] },
-            },
-            {
-                path: "/admin/sectors/petroleum/processes",
-                label: "Application process",
-                icon: "Activity",
-                permissions: { anyPermissions: ["PETROLEUM_PROCESSES:READ"] },
-            },
-            {
-                path: "/admin/sectors/petroleum/regulation-processes",
-                label: "Legislation & regulation",
-                icon: "FileText",
-                permissions: { anyPermissions: ["PETROLEUM_REGULATION_PROCESSES:READ"] },
-            },
-            {
-                path: "/admin/sectors/petroleum/resources",
-                label: "Resources",
-                icon: "Layers",
-                permissions: { anyPermissions: ["PETROLEUM_RESOURCES:READ"] },
-            },
-        ],
-    },
+    // News
+    { path: "/admin/news", label: "Articles", section: "news", icon: "Newspaper", permissions: { anyPermissions: ["NEWS:READ"] } },
+    { path: "/admin/news/tags", label: "Tags", section: "news", icon: "Tag", permissions: { anyPermissions: ["TAGS:READ"] } },
 
-    // ---------------- ASM ----------------
-    {
-        path: "/admin/asm",
-        label: "Artisanal Mining",
-        section: "sectors",
-        icon: "Hammer",
-        permissions: {
-            anyPermissions: ["ASM:READ"],
-        },
-        children: [
-            {
-                path: "/admin/asm",
-                label: "Overview",
-                icon: "Globe",
-                permissions: { anyPermissions: ["ASM:READ"] },
-            },
-        ],
-    },
+    // Contact & footer
+    { path: "/admin/contacts", label: "Contact page & messages", section: "contact", icon: "Phone", permissions: { anyPermissions: ["CONTACT:READ"] } },
+    { path: "/admin/tenders", label: "Tenders", section: "contact", icon: "FileText", permissions: { anyPermissions: ["TENDERS:READ"] } },
+    { path: "/admin/vacancies", label: "Vacancies", section: "contact", icon: "Briefcase", permissions: { anyPermissions: ["VACANCIES:READ"] } },
+    { path: "/admin/footer", label: "Footer", section: "contact", icon: "PanelBottom", permissions: { anyPermissions: ["FOOTER:READ"] } },
 
-    // ---------------- INVEST ETHIOPIA ----------------
-    {
-        path: "/admin/investigate-ethiopia",
-        label: "Investigate Ethiopia",
-        section: "sectors",
-        icon: "Search",
-        permissions: {
-            anyPermissions: ["INVESTIGATE_ETHIOPIA:READ"],
-        },
-        children: [
-            {
-                path: "/admin/investigate-ethiopia",
-                label: "Overview",
-                icon: "Globe",
-                permissions: { anyPermissions: ["INVESTIGATE_ETHIOPIA:READ"] },
-            },
-        ],
-    },
-
-    // ---------------- SYSTEM ----------------
-    {
-        path: "/admin/system",
-        label: "System",
-        section: "administration",
-        icon: "ShieldCheck",
-        permissions: {
-            anyPermissions: ["AUDIT_LOGS:READ", "ROUTES:READ"],
-        },
-        children: [
-            {
-                path: "/admin/system/audit-logs",
-                label: "Audit Logs",
-                icon: "ClipboardList",
-                permissions: { anyPermissions: ["AUDIT_LOGS:READ"] },
-            },
-            {
-                path: "/admin/system/routes",
-                label: "Routes Management",
-                icon: "Map",
-                // permissions: { anyPermissions: ["ROUTES:READ"] },
-            },
-        ],
-    },
+    // Administration
+    { path: "/admin/users", label: "User accounts", section: "administration", icon: "Users", permissions: { anyPermissions: ["USERS:READ"] } },
+    { path: "/admin/users/roles", label: "Roles", section: "administration", icon: "ShieldCheck", permissions: { anyPermissions: ["ROLES:READ"] } },
+    { path: "/admin/users/permissions", label: "Permissions", section: "administration", icon: "Key", permissions: { anyPermissions: ["PERMISSIONS:READ"] } },
+    { path: "/admin/system/audit-logs", label: "Audit logs", section: "administration", icon: "ClipboardList", permissions: { anyPermissions: ["AUDIT_LOGS:READ"] } },
+    { path: "/admin/system/routes", label: "Navbar menu", section: "administration", icon: "Menu" },
 ];
 
-
-// ---------------- HELPER ----------------
-
-// Find route (including children)
-export function getPermissionsForPath(path: string) {
-    for (const route of routePermissions) {
-        if (route.path === path) return route.permissions;
-
-        if (route.children) {
-            const child = route.children.find((c) => c.path === path);
-            if (child) return child.permissions;
-        }
+/**
+ * The menu item for a pathname: the one with the longest path that the pathname equals or sits under,
+ * so "/admin/users/roles/new" picks "Roles", not "User accounts".
+ */
+export function findActiveRoute(pathname: string) {
+    let best: RouteConfig | undefined;
+    for (const r of routePermissions) {
+        if ((pathname === r.path || pathname.startsWith(r.path + "/")) && (!best || r.path.length > best.path.length)) best = r;
     }
-    return undefined;
+    return best;
 }
 
-
-// Get children for tabs (🔥 THIS IS WHAT YOU WANT)
-export function getChildRoutes(parentPath: string) {
-    return routePermissions.find((r) => r.path === parentPath)?.children || [];
+/** Permissions for a page path, if it is in the menu. */
+export function getPermissionsForPath(path: string) {
+    return routePermissions.find((r) => r.path === path)?.permissions;
 }

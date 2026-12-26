@@ -41,7 +41,7 @@ export default async function ReportPage({ params }: Props) {
   const title = (lang === "am" && report.title_am) || report.title;
   const area = (lang === "am" && report.area_am) || report.area;
   const subtitle = [typeName(report.type, lang), area, report.year].filter(Boolean).join(" · ");
-  const { tabs, breadcrumb } = sectionHeader(section, SECTION_SLUG, lang);
+  const { tabs, breadcrumb, image } = sectionHeader(section, SECTION_SLUG, lang);
   // Reports becomes a link back to the list; the report title is the current page.
   const crumbs = [
     ...breadcrumb.slice(0, -1),
@@ -51,7 +51,7 @@ export default async function ReportPage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <PageHeader title={title} description={subtitle} breadcrumb={crumbs} tabs={tabs} tabsLabel={section.title[lang]} />
+      <PageHeader title={title} description={subtitle} breadcrumb={crumbs} tabs={tabs} tabsLabel={section.title[lang]} image={image} />
       <ReportDetailView report={report} related={related} lang={lang} />
     </main>
   );

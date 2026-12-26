@@ -113,6 +113,7 @@ Key variables:
 | `EMAIL_*` | Password reset / notifications |
 | `FRONTEND_URL` | CORS and email links |
 | `PORT` | API port (default `4000`) |
+| `AUDIT_RETENTION_DAYS` | Days audit log entries are kept before nightly removal (default `730`, at least `30`) |
 
 ### Frontend `frontend/.env`
 

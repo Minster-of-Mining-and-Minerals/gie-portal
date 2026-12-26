@@ -6,7 +6,7 @@
 .env
 /frontend/.env.local
 
-# Local uploads (not versioned — use deploy-uploads.tar.gz for production)
+# Local uploads (not versioned; scripts/export-local-data.sh packs them for the server)
 uploads/
 **/uploads/
 # Publication PDFs (protected storage, served only through the API)
@@ -20,8 +20,11 @@ uploads/
 /backend/db-snapshot.sql.*.bak
 /backend/tmp/
 
-# Server backups created by deploy script
+# Server backups (deploy.sh and the gie_backup container)
 /backups/
+
+# Data packed for the server by scripts/export-local-data.sh
+/deploy-data/
 
 # Logs
 logs/

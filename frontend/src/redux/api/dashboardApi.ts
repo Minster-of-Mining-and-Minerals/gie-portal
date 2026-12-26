@@ -34,7 +34,6 @@ export interface DashboardOverview {
       comments: number;
     }[];
   };
-  events: { id: string; title: string; start: string; location: string | null; category: string | null }[];
   /** Only for users who can see the user list. */
   users: { active: number; inactive: number } | null;
 }
@@ -44,7 +43,7 @@ export const dashboardApi = baseApi.injectEndpoints({
     getDashboardOverview: builder.query<DashboardOverview, DashboardRange>({
       query: (range) => `/dashboard-analytics/overview?range=${range}`,
       transformResponse: (res: { data: DashboardOverview }) => res.data,
-      providesTags: ["AuditLogs", "User", "Message", "News", "Event", "Tender", "Vacancy"],
+      providesTags: ["AuditLogs", "User", "Message", "News", "Tender", "Vacancy"],
       keepUnusedDataFor: 60,
     }),
   }),

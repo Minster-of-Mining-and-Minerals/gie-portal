@@ -206,8 +206,8 @@ export default function RouteList() {
   return (
     <>
       <TableLayout
-        title="Route Management"
-        description="Manage system routes, labels, and visibility"
+        title="Navbar menu"
+        description="The public website's navbar: labels, order and which items show"
         actions={actions}
         filters={filters}
         filterColumnsPerRow={2}

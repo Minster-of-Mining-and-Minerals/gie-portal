@@ -42,6 +42,38 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.JSONB,
         allowNull: true,
       },
+      /** The item's name when it was logged, e.g. a page title or a user's name. */
+      record_label: {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+      },
+      /** One readable line, e.g. Updated service page “Drilling”: title, content. */
+      summary: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      /** success, failed (e.g. a wrong password) or denied (no permission). */
+      status: {
+        type: DataTypes.STRING(20),
+        allowNull: false,
+        defaultValue: "success",
+      },
+      ip_address: {
+        type: DataTypes.STRING(64),
+        allowNull: true,
+      },
+      user_agent: {
+        type: DataTypes.STRING(500),
+        allowNull: true,
+      },
+      method: {
+        type: DataTypes.STRING(10),
+        allowNull: true,
+      },
+      path: {
+        type: DataTypes.STRING(500),
+        allowNull: true,
+      },
       created_at: {
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW,

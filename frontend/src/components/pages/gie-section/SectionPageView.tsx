@@ -22,10 +22,12 @@ import {
 } from "lucide-react";
 import PageHeader from "@/components/pages/home-page-components/PageHeader";
 import ScrollGallery from "@/components/pages/gie-section/ScrollGallery";
+import ResearchBody from "@/components/pages/research/ResearchBody";
 import { Link } from "@/i18n/navigation";
 import type { Locale, Section, SectionDetails, SectionIcon, SectionPageContent } from "@/lib/gie-sections";
+import { sectionHeaderImage } from "@/lib/page-header-images";
 
-/** Breadcrumb and folder tabs for a section page header; shared with pages that have their own body (e.g. Publications). */
+/** Breadcrumb, sibling links and title photo for a section page header; shared with pages that have their own body (e.g. Publications). */
 export function sectionHeader(section: Section, slug: string, lang: Locale) {
   const tabs = [
     ...(section.leadingTabs ?? []).map((t) => ({ label: t.label[lang], href: t.href, active: false })),
@@ -42,7 +44,7 @@ export function sectionHeader(section: Section, slug: string, lang: Locale) {
     { label: section.title[lang], href: firstHref },
     { label: page ? page.title[lang] : slug },
   ];
-  return { tabs, breadcrumb };
+  return { tabs, breadcrumb, image: sectionHeaderImage(section, slug) };
 }
 
 /**
@@ -57,7 +59,7 @@ export default function SectionPageView({ section, page, lang }: { section: Sect
   const figure = details?.introFigure?.src ? details.introFigure : undefined;
   // With a photo band, the introduction and the figures are shown on the photo instead.
   const band = details?.band;
-  const { tabs, breadcrumb } = sectionHeader(section, slug, lang);
+  const { tabs, breadcrumb, image } = sectionHeader(section, slug, lang);
 
   return (
     <main className="min-h-screen bg-slate-50" data-preview="header">
@@ -68,8 +70,12 @@ export default function SectionPageView({ section, page, lang }: { section: Sect
         breadcrumb={breadcrumb}
         tabs={tabs}
         tabsLabel={section.title[lang]}
+        image={image}
       />
 
+      {page.research ? (
+        <ResearchBody page={page} research={page.research} />
+      ) : (
       <div className="bg-slate-50">
         <div className="max-w-7xl mx-auto px-6 py-12 md:py-16 space-y-14" lang="en">
           {band ? (
@@ -165,6 +171,7 @@ export default function SectionPageView({ section, page, lang }: { section: Sect
           {details ? <SectionDetailsBlocks details={details} galleryLabel={`${page.title.en} photos`} /> : null}
         </div>
       </div>
+      )}
     </main>
   );
 }

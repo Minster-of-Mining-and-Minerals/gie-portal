@@ -1,7 +1,7 @@
 "use strict";
 
 // One call that feeds the admin dashboard: the "needs your attention" counts,
-// how the news is read in a time range, and upcoming events.
+// and how the news is read in a time range.
 
 const db = require("../../models");
 const { Op, fn, col, QueryTypes } = require("sequelize");
@@ -59,7 +59,6 @@ const getDashboardOverview = async (req, res) => {
             published,
             perDayRows,
             topRows,
-            upcomingEvents,
             users,
         ] = await Promise.all([
             /* needs your attention */
@@ -102,18 +101,6 @@ const getDashboardOverview = async (req, res) => {
                       LIMIT 5`,
                     { replacements: { since }, type: QueryTypes.SELECT }
                 ),
-                []
-            ),
-
-            /* upcoming events */
-            safe(
-                db.Event.findAll({
-                    where: { start_time: { [Op.gte]: now } },
-                    attributes: ["event_id", "title", "start_time", "location"],
-                    include: [{ model: db.EventCategory, as: "category", attributes: ["name"], required: false }],
-                    order: [["start_time", "ASC"]],
-                    limit: 5,
-                }),
                 []
             ),
 
@@ -205,13 +192,6 @@ const getDashboardOverview = async (req, res) => {
                     readersPerDay,
                     topArticles,
                 },
-                events: upcomingEvents.map((e) => ({
-                    id: e.event_id,
-                    title: e.title,
-                    start: e.start_time,
-                    location: e.location,
-                    category: e.category?.name || null,
-                })),
                 users: users ? { active: users[0], inactive: users[1] } : null,
             },
         });

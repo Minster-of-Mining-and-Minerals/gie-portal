@@ -59,15 +59,15 @@ const toDraft = (p: ServicePage): Draft => ({
     content: structuredClone(p.content),
 });
 
-const move = <T,>(list: T[], from: number, to: number): T[] => {
+export const move = <T,>(list: T[], from: number, to: number): T[] => {
     if (to < 0 || to >= list.length) return list;
     const next = [...list];
     const [item] = next.splice(from, 1);
     next.splice(to, 0, item);
     return next;
 };
-const replaceAt = <T,>(list: T[], i: number, value: T): T[] => list.map((x, j) => (j === i ? value : x));
-const removeAt = <T,>(list: T[], i: number): T[] => list.filter((_, j) => j !== i);
+export const replaceAt = <T,>(list: T[], i: number, value: T): T[] => list.map((x, j) => (j === i ? value : x));
+export const removeAt = <T,>(list: T[], i: number): T[] => list.filter((_, j) => j !== i);
 const blank = (s: string | undefined | null) => !s || !s.trim();
 
 /** IDs of uploaded images the page uses, so replaced uploads can be cleaned up after saving. */
@@ -221,10 +221,10 @@ function clean(d: Draft): Draft {
 /* Small building blocks                                                */
 /* ------------------------------------------------------------------ */
 
-const selectClass =
+export const selectClass =
     "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
-function Panel({ title, hint, actions, children }: { title: string; hint?: string; actions?: ReactNode; children: ReactNode }) {
+export function Panel({ title, hint, actions, children }: { title: string; hint?: string; actions?: ReactNode; children: ReactNode }) {
     return (
         <section className="rounded-xl border border-[#E6E8EC] bg-white">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EEF0F3] px-5 py-4">
@@ -239,7 +239,7 @@ function Panel({ title, hint, actions, children }: { title: string; hint?: strin
     );
 }
 
-function RowTools({ i, count, onMove, onRemove, what }: { i: number; count: number; onMove: (to: number) => void; onRemove: () => void; what: string }) {
+export function RowTools({ i, count, onMove, onRemove, what }: { i: number; count: number; onMove: (to: number) => void; onRemove: () => void; what: string }) {
     const n = i + 1;
     return (
         <div className="flex flex-none items-center gap-0.5">
@@ -256,7 +256,7 @@ function RowTools({ i, count, onMove, onRemove, what }: { i: number; count: numb
     );
 }
 
-function AddButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+export function AddButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
     return (
         <Button type="button" variant="outline" size="sm" onClick={onClick} className="text-[#7A5418]">
             <Plus className="mr-1 h-4 w-4" /> {children}
@@ -264,7 +264,7 @@ function AddButton({ onClick, children }: { onClick: () => void; children: React
     );
 }
 
-function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
+export function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
     return (
         <div className="min-w-0 space-y-1.5">
             <Label htmlFor={id}>{label}</Label>
@@ -275,7 +275,7 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
 }
 
 /** Editable list of single lines (or paragraphs). */
-function TextList({ id, items, onChange, what, multiline, addLabel }: { id: string; items: string[]; onChange: (v: string[]) => void; what: string; multiline?: boolean; addLabel: string }) {
+export function TextList({ id, items, onChange, what, multiline, addLabel }: { id: string; items: string[]; onChange: (v: string[]) => void; what: string; multiline?: boolean; addLabel: string }) {
     return (
         <div className="space-y-2.5">
             {items.map((item, i) => (
@@ -295,7 +295,7 @@ function TextList({ id, items, onChange, what, multiline, addLabel }: { id: stri
 }
 
 /** One uploaded image with its description: preview, add or replace, and the alt text. */
-function ImagePicker({
+export function ImagePicker({
     id,
     label = "Image",
     image,

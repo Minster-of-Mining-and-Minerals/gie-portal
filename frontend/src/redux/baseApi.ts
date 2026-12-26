@@ -6,7 +6,8 @@ import { AUTH_LOGIN } from "@/constants/authRoutes";
 
 // Custom base query with authentication
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: `${process.env.NEXT_PUBLIC_BASE_URL}`,
+  // On the server (rendering), INTERNAL_API_URL reaches the backend directly inside Docker.
+  baseUrl: typeof window === "undefined" && process.env.INTERNAL_API_URL ? process.env.INTERNAL_API_URL : `${process.env.NEXT_PUBLIC_BASE_URL}`,
   prepareHeaders: async (headers) => {
     const session: any = await getSession();
     if (session?.accessToken) {
@@ -47,7 +48,6 @@ export const baseApi = createApi({
     "News",
     "Tag",
     "Attachment",
-    "Service",
     "Background",
     "Leadership",
     "Strategy",
@@ -60,19 +60,7 @@ export const baseApi = createApi({
     "Card",
     "Slider",
     "Partner",
-    "Gamestone",
-    "Resource",
-    "Snapshot",
-    "ASM",
-    "InvestigateEthiopia",
-    "PetroleumObjective",
-    "PetroleumProcess",
-    "PetroleumRegulationProcess",
-    "MiningApplicationProcess",
-    "MiningRegulationProcess",
     "AuditLogs",
-    "Event",
-    "EventCategory",
     "Tender",
     "Vacancy",
     "Route",

@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const { User } = require("../../models");
+const { writeAudit } = require("../../utils/audit");
 
 const MIN_PASSWORD_LENGTH = 8; // same rule as password reset
 
@@ -61,6 +62,14 @@ exports.changePassword = async (req, res) => {
     const isMatch = await bcrypt.compare(current_password, user.password);
     if (!isMatch) {
       await t.rollback();
+      await writeAudit({
+        action: "PASSWORD_CHANGE_FAILED",
+        model_name: "User",
+        record_id: user.user_id,
+        record_label: user.full_name || user.email,
+        status: "failed",
+        summary: "Tried to change the password: wrong current password",
+      });
       return res
         .status(400)
         .json({ success: false, message: "Incorrect current password" });
@@ -86,6 +95,10 @@ exports.changePassword = async (req, res) => {
         is_first_logged_in: false,
         updated_at: new Date(),
       },
+      { transaction: t, audit: false }
+    );
+    await writeAudit(
+      { action: "PASSWORD_CHANGED", model_name: "User", record_id: user.user_id, record_label: user.full_name || user.email, summary: "Changed the password" },
       { transaction: t }
     );
 

@@ -8,7 +8,7 @@ type Messages = {
 const LINKS: { key: string; path: string }[] = [
   { key: "services", path: "/services" },
   { key: "products", path: "/products/publications" },
-  { key: "research", path: "/research/geological-mapping" },
+  { key: "research", path: "/research/mineral-exploration" },
   { key: "news", path: "/news" },
   { key: "about", path: "/about" },
   { key: "contact", path: "/contact" },

@@ -18,7 +18,7 @@ export function getSiteUrl(): string {
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;
   }
-  return "https://www.mom.gov.et";
+  return (process.env.NEXT_PUBLIC_BASE || "http://localhost:3000").replace(/\/$/, "");
 }
 
 export type PageSeoInput = {

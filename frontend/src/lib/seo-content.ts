@@ -13,12 +13,7 @@ export const PAGE_SEO: Record<string, { title: string; description: string }> = 
   "/services": {
     title: "Our Services",
     description:
-      "Mineral licensing, geological information, laboratory services, petroleum support, and investment promotion from the Geological Institute of Ethiopia.",
-  },
-  "/investigating-in-ethiopia": {
-    title: "Investing in Ethiopia",
-    description:
-      "Discover investment opportunities in Ethiopia's mining, petroleum, and geothermal sectors with the Geological Institute of Ethiopia.",
+      "Drilling, laboratory, geoscience data and consultancy services from the Geological Institute of Ethiopia.",
   },
   "/news": {
     title: "News & Updates",
@@ -39,26 +34,6 @@ export const PAGE_SEO: Record<string, { title: string; description: string }> = 
     title: "Tenders and Vacancies",
     description:
       "Browse current tenders and job vacancies published by the Geological Institute of Ethiopia.",
-  },
-  "/mining": {
-    title: "Mining Sector",
-    description:
-      "Overview of Ethiopia's mining sector, licensing, data, gemstones, and application processes.",
-  },
-  "/geothermal": {
-    title: "Geothermal Sector",
-    description:
-      "Geothermal resources, research, laboratories, and training programs under the Geological Institute of Ethiopia.",
-  },
-  "/petroleum": {
-    title: "Petroleum Sector",
-    description:
-      "Petroleum legislation, resources, and application guidance from the Geological Institute of Ethiopia.",
-  },
-  "/asm": {
-    title: "Artisanal & Small-Scale Mining",
-    description:
-      "Information on artisanal and small-scale mining (ASM) programs and support in Ethiopia.",
   },
 };
 

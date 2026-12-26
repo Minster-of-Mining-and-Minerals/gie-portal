@@ -1,107 +1,109 @@
-# Production deploy
+# Deploying the GIE portal
 
-Deploy the upgraded **v2 database** and **reprocessed uploads** to `www.mom.gov.et`.
+The portal runs in Docker on the shared server, next to MIDI and the other projects.
+One script, `./deploy.sh`, installs it the first time and updates it afterwards.
 
-## What goes in git (push / pull)
+## Ports
 
-| Artifact | Path | Size (approx.) |
+Only **one port** is opened on the server. Everything else stays inside Docker.
+
+| Part | Port on the server | Inside Docker |
 |---|---|---|
-| Upgraded database | `backend/db-snapshot.sql` | ~0.9 MB |
-| Application code | entire repo on `website-update` | — |
+| Website and admin (nginx) | **3003** (`GIE_PORT`) | 80 |
+| Website (Next.js) | not opened | 3000 |
+| API (Express) | not opened, reached through nginx at `/api` and `/uploads` | 4000 |
+| Database (PostgreSQL 16) | not opened | 5432 |
 
-## What to transfer separately (too large for git)
+Other projects on the server use 80, 443, 3001, 3002, 3004–3007, 4004–4007, 5004, 5005,
+8082, 8084–8086 and 9007. GIE takes the free "3" set.
 
-| Artifact | Path | Size (approx.) |
-|---|---|---|
-| Reprocessed uploads | `backend/deploy-uploads.tar.gz` | ~1.8 GB |
+- Website: `http://<server-ip>:3003`
+- Admin: `http://<server-ip>:3003/en/access/identity/gateway`
 
-Create or refresh the tarball locally:
+## First install
 
-```bash
-cd backend
-npm run deploy:pack
-```
-
-Copy to the server (from your machine):
+**1. On your computer: pack the content** (database, images and PDFs):
 
 ```bash
-scp backend/deploy-uploads.tar.gz user@your-server:/path/to/website/backend/
+./scripts/export-local-data.sh        # creates deploy-data/gie_portal.sql.gz and files.tar.gz
 ```
 
----
+**2. Put the project on the server**, in `~/gie-portal`. Either clone it from GitHub
+(`git clone https://github.com/Minster-of-Mining-and-Minerals/gie-portal.git`), or copy the
+folder without `node_modules` and `.next`.
 
-## Server deploy steps
-
-SSH into the server, then:
+**3. Copy the packed content** into the project folder on the server:
 
 ```bash
-cd /path/to/website
-
-# 1. Backup live DB (optional but recommended)
-mkdir -p backups/manual
-docker exec -e PGPASSWORD="$DB_PASSWORD" gie_postgres \
-  pg_dump -U postgres -d gie_portal --clean --if-exists --no-owner \
-  > backups/manual/pre-deploy-$(date +%Y%m%d).sql
-
-# 2. Pull latest code + db snapshot
-git pull origin website-update
-
-# 3. Ensure uploads tarball is present (from scp above)
-ls -lh backend/deploy-uploads.tar.gz
-
-# 4. Run deploy script
-chmod +x scripts/deploy-production.sh
-./scripts/deploy-production.sh
+scp -r deploy-data server-mom@<server-ip>:~/gie-portal/
 ```
 
-The script will:
+**4. On the server: run the script**
 
-1. Back up the current database (if Postgres is running)
-2. Start Postgres
-3. Import `backend/db-snapshot.sql`
-4. Extract `backend/deploy-uploads.tar.gz` → `backend/uploads/`
-5. `docker compose up -d --build`
+```bash
+cd ~/gie-portal
+chmod +x deploy.sh scripts/*.sh
+./deploy.sh
+```
 
-Uploads are mounted from `./backend/uploads` into the backend container (persist across rebuilds).
+On the first run it asks for the server address (it suggests one) and the port (3003). It then
+writes `.env` with new random passwords. It loads `deploy-data/` into the empty database,
+builds the website and API, and starts everything. The first build takes about 5–10 minutes.
 
----
+Without `deploy-data/` the site starts empty. Then create the first admin:
 
-## After deploy
+```bash
+./deploy.sh create-admin you@example.com "Your Name"
+```
 
-| Check | URL |
+## Updating
+
+Get the new code (`git pull`, or copy the changed files), then run:
+
+```bash
+./deploy.sh
+```
+
+It backs up the database first, rebuilds, and restarts. Content, uploads and settings are kept.
+New database changes (migrations) are applied automatically when the API starts.
+
+## Everyday commands
+
+| Command | What it does |
 |---|---|
-| Public site | https://www.mom.gov.et |
-| Admin login | https://www.mom.gov.et/en/access/identity/gateway |
-| API | https://www.mom.gov.et/api |
+| `./deploy.sh status` | What's running, and the site's address |
+| `./deploy.sh logs backend` | Follow the API's log (also `frontend`, `nginx`, `db`, `backup`) |
+| `./deploy.sh backup` | Back up the database and files now |
+| `./deploy.sh restore backups/db/<file>.sql.gz` | Put a database backup back (asks first) |
+| `./deploy.sh create-admin <email> "Name"` | Create an admin, or reset a forgotten admin password |
+| `./deploy.sh stop` | Stop GIE; data is kept |
 
-Migrations run on backend start; with the imported snapshot they should be a no-op.  
-`seed:production` is idempotent (safe if permissions already exist).
+## Where the data lives
 
----
+| What | Where | Backed up |
+|---|---|---|
+| Database | Docker volume `gie_postgres_data` | Daily at 02:00 into `backups/db/`, kept 14 days |
+| Uploaded images and files | `backend/uploads/` | Weekly (Sunday) into `backups/files/`, last 4 kept |
+| Publication, map and report files | `backend/storage/` | Same, weekly |
+| Settings and secrets | `.env` (keep it private) | Not backed up: keep a copy somewhere safe |
 
-## Removed / do not use
+Copy `backups/` to another machine now and then. A backup on the same disk doesn't help if the disk fails.
 
-These were from the migration workflow and are **not** part of deploy:
+**Never run** `docker compose down -v` or `docker volume prune`: they delete the database.
 
-- `backend/db-snapshot-v1-original.sql` — raw server backup (local only)
-- `backend/db-snapshot-v2-final.sql` — duplicate of `db-snapshot.sql`
-- `backend/server-uploads.tar.gz` — old uncleaned server uploads
-- `backend/db-snapshot.sql.*.bak` — export backups (now under `backend/tmp/`)
+## Settings (`.env`)
 
----
+| Setting | Meaning |
+|---|---|
+| `GIE_PORT` | The port opened on the server (3003) |
+| `GIE_PUBLIC_URL` | The address people type, e.g. `http://10.100.14.6:3003`. It's built into the website, so run `./deploy.sh` again after changing it |
+| `DB_PASSWORD`, `JWT_SECRET`, `AUTH_SECRET` | Created randomly on the first run. Don't change them later: changing `DB_PASSWORD` locks the API out of the database, and the secrets sign everyone out |
+| `EMAIL_*` | Mail server for password reset codes. Empty means no email |
+| `BACKUP_KEEP_DAYS`, `AUDIT_RETENTION_DAYS` | How long database backups (14) and audit log entries (730) are kept |
 
-## Local upgrade pipeline (reference)
+## If something goes wrong
 
-To regenerate deploy artifacts from a fresh server export:
-
-```bash
-# Place raw server files locally (gitignored):
-#   backend/db-snapshot.sql          (v1 export from server)
-#   backend/server-uploads.tar.gz  (docker cp from gie_backend:/app/uploads)
-
-cd backend
-npm run db:upgrade-from-server   # imports v1, migrates, reprocesses, exports v2
-npm run deploy:pack              # creates deploy-uploads.tar.gz
-```
-
-Then commit `db-snapshot.sql`, push code, and `scp` the uploads tarball.
+- **"Port 3003 is already used"**: set another free port in `.env` (`GIE_PORT`, and the same port in `GIE_PUBLIC_URL`), then run `./deploy.sh`.
+- **The site doesn't answer after the build**: the script prints the last log lines. See more with `./deploy.sh logs backend`.
+- **`bash\r: No such file or directory`**: the scripts were copied with Windows line endings. Fix them with `sed -i 's/\r$//' deploy.sh scripts/*.sh`.
+- **Images missing, or sign-in fails after changing the address**: `GIE_PUBLIC_URL` must match the address in the browser exactly, port included. Fix it and run `./deploy.sh`.

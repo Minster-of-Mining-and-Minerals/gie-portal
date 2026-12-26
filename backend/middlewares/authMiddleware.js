@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 const db = require("../models");
 const auditContext = require("../utils/auditContext");
+const { writeAudit } = require("../utils/audit");
 
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers["authorization"];
@@ -68,9 +69,10 @@ const authenticateToken = async (req, res, next) => {
       permissions: flattenedPermissions,
     };
 
-    // Run the remainder of the request within an ALS context
-    const store = new Map();
+    // Name the signed-in user in the request's audit context (see utils/audit.js).
+    const store = req.auditStore || new Map();
     store.set("userId", user.user_id);
+    req.auditStore = store;
 
     auditContext.run(store, () => {
       next();
@@ -97,6 +99,13 @@ const checkPermission = (resource, action) => {
     }
 
     if (!req.user.permissions.includes(requiredPermission)) {
+      writeAudit({
+        user_id: req.user.user_id,
+        action: "ACCESS_DENIED",
+        model_name: resource,
+        status: "denied",
+        summary: `Tried to ${action} ${resource.replace(/_/g, " ")} without permission (${requiredPermission})`,
+      });
       return res.status(403).json({
         success: false,
         message: `Access denied: Required permission ${requiredPermission}`,

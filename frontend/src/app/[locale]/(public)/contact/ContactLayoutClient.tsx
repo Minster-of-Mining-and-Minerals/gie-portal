@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Quote } from "lucide-react";
 import { usePathname } from "next/navigation";
 import PageHeader from "@/components/pages/home-page-components/PageHeader";
+import { HEADER_IMAGES } from "@/lib/page-header-images";
 
 const tabs = [
     { key: "federal", label: "Federal Office", slug: "/contact" },
@@ -45,6 +46,7 @@ export default function ContactLayoutClient({
         <>
             <PageHeader
                 title={title}
+                image={HEADER_IMAGES.contact}
                 icon={<Quote />}
                 description="Contact us for more information"
             />

@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 
 const upload = require("../../middlewares/uploadMiddleware");
+const { authenticateToken } = require("../../middlewares/authMiddleware");
+const { rebindAuditContext } = require("../../utils/audit");
 const {
     uploadFiles,
     getAllAttachments,
@@ -60,7 +62,8 @@ const {
  *       500:
  *         description: Internal server error
  */
-router.post("/", upload.array("files", 10), uploadFiles);
+// Signed-in admins only. The upload loses the request context, so it is re-entered after it.
+router.post("/", authenticateToken, upload.array("files", 10), rebindAuditContext, uploadFiles);
 
 /**
  * @swagger
@@ -150,6 +153,6 @@ router.get("/", getAllAttachments);
  *       500:
  *         description: Internal server error
  */
-router.delete("/:attachment_id", deleteAttachment);
+router.delete("/:attachment_id", authenticateToken, deleteAttachment);
 
 module.exports = router;

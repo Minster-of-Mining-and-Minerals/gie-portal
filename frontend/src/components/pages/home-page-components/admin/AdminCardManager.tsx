@@ -169,7 +169,7 @@ export default function AdminCardManager() {
                             <input
                                 className={inputClass}
                                 value={card.button_url}
-                                placeholder="/investigating-in-ethiopia"
+                                placeholder="/services/drilling"
                                 onChange={(e) => set({ button_url: e.target.value })}
                             />
                         </Field>

@@ -3,39 +3,31 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  Users,
-  User,
-  ShieldCheck,
-  Key,
-  ChevronRight,
-  Phone,
-  Briefcase,
-  Building2,
-  Megaphone,
-  Tag,
-  Newspaper,
-  Image as ImageIcon,
-  Info,
-  Layout,
-  MessageSquare,
-  Gem,
-  Camera,
-  Diamond,
-  Layers,
-  ClipboardList,
-  FileText,
-  BookOpen,
-  Map as MapIcon,
-  ScrollText,
-  Thermometer,
-  Droplets,
-  Target,
   Activity,
-  Hammer,
-  Globe,
-  Search,
-  Calendar,
+  BookOpen,
+  Briefcase,
+  ClipboardList,
+  Database,
+  Drill,
+  FileText,
+  FlaskConical,
+  Gem,
+  Handshake,
+  House,
+  Info,
+  Key,
+  LayoutDashboard,
+  Map as MapIcon,
+  Menu,
+  Mountain,
+  Newspaper,
+  PanelBottom,
+  Phone,
+  ScrollText,
+  ShieldCheck,
+  Tag,
+  Users,
+  type LucideIcon,
 } from "lucide-react";
 
 import {
@@ -48,24 +40,15 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 
 import Image from "next/image";
 import { hasDirectPermission } from "@/lib/permissions";
 import { useGetUserRolesAndPermissionsQuery } from "@/redux/api/userApi";
-import { routePermissions, SIDEBAR_SECTIONS, type RouteConfig } from "@/utils/routes";
+import { findActiveRoute, routePermissions, SIDEBAR_SECTIONS } from "@/utils/routes";
 
-/* ---------------- LOCALE STRIPPER ---------------- */
+/** Drop the locale prefix: "/en/admin/news" -> "/admin/news". */
 const stripLocale = (pathname: string) => {
   const segments = pathname.split("/");
   if (segments.length > 1 && ["en", "am"].includes(segments[1])) {
@@ -74,240 +57,46 @@ const stripLocale = (pathname: string) => {
   return pathname;
 };
 
-/* ---------------- ICON MAP ---------------- */
-const getIconComponent = (iconName?: string, label?: string) => {
-  const iconMap: Record<string, any> = {
-    LayoutDashboard,
-    Image: ImageIcon,
-    Info,
-    Briefcase,
-    Phone,
-    Layout,
-    Users,
-    User,
-    ShieldCheck,
-    Key,
-    Newspaper,
-    Tag,
-    MessageSquare,
-    Gem,
-    Camera,
-    Diamond,
-    Layers,
-    ClipboardList,
-    FileText,
-    BookOpen,
-    MapIcon,
-    ScrollText,
-    Thermometer,
-    Droplets,
-    Target,
-    Activity,
-    Hammer,
-    Globe,
-    Search,
-    // Legacy maps based on labels if needed
-    Dashboard: LayoutDashboard,
-    "Hero Section": ImageIcon,
-    About: Info,
-    Services: Briefcase,
-    Contacts: Phone,
-    Footer: Layout,
-    Mining: Gem,
-    "Artisanal Mining": Hammer,
-    "Investigate Ethiopia": Search,
-    Geothermal: Thermometer,
-    Petroleum: Droplets,
-    Calendar,
-  };
-
-  if (iconName && iconMap[iconName]) return iconMap[iconName];
-  if (label && iconMap[label]) return iconMap[label];
-  
-  return Tag; // Default fallback
+const ICONS: Record<string, LucideIcon> = {
+  Activity,
+  BookOpen,
+  Briefcase,
+  ClipboardList,
+  Database,
+  Drill,
+  FileText,
+  FlaskConical,
+  Gem,
+  Handshake,
+  House,
+  Info,
+  Key,
+  LayoutDashboard,
+  MapIcon,
+  Menu,
+  Mountain,
+  Newspaper,
+  PanelBottom,
+  Phone,
+  ScrollText,
+  ShieldCheck,
+  Tag,
+  Users,
 };
 
-/* ---------------- MENU ITEM COMPONENT ---------------- */
-interface MenuItemProps {
-  item: {
-    path: string;
-    label: string;
-    icon?: string;
-    permissions?: any;
-  };
-  pathname: string;
-  isNested?: boolean;
-}
-
-const MenuItem = ({ item, pathname, isNested = false }: MenuItemProps) => {
-  const { data: permissionData } = useGetUserRolesAndPermissionsQuery();
-
-  // Check permissions if they exist
-  if (item.permissions) {
-    const hasAccess = hasDirectPermission(permissionData?.permissions, item.permissions);
-    if (!hasAccess) return null;
-  }
-
-  const Icon = getIconComponent(item.icon, item.label);
-  const isActive = isNested ? pathname === item.path : pathname.startsWith(item.path);
-  const isExactActive = pathname === item.path;
-
-  if (isNested) {
-    return (
-      <SidebarMenuSubItem key={item.path}>
-        <SidebarMenuSubButton
-          asChild
-          isActive={isExactActive}
-          className="h-8 text-sm text-primary hover:bg-golden-dark20
-            group-data-[collapsible=icon]:justify-center
-            data-[active=true]:bg-golden-dark
-            data-[active=true]:font-medium
-            data-[active=true]:text-primary-foreground"
-        >
-          <Link href={item.path}>
-            <Icon className="h-4 w-4" />
-            <span>{item.label}</span>
-          </Link>
-        </SidebarMenuSubButton>
-      </SidebarMenuSubItem>
-    );
-  }
-
-  return (
-    <SidebarMenuItem
-      key={item.path}
-      className="group-data-[collapsible=icon]:w-fit"
-    >
-      <SidebarMenuButton
-        asChild
-        isActive={isActive}
-        tooltip={item.label}
-        className="h-9 px-3 text-sm font-normal text-primary hover:bg-golden-dark20
-          group-data-[collapsible=icon]:px-2
-          group-data-[collapsible=icon]:justify-center
-          data-[active=true]:bg-golden-dark
-          data-[active=true]:font-medium
-          data-[active=true]:text-primary-foreground"
-      >
-        <Link
-          href={item.path}
-          className="flex group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center"
-        >
-          <Icon className="!size-[18px]" />
-          <span className="group-data-[collapsible=icon]:hidden">
-            {item.label}
-          </span>
-        </Link>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  );
-};
-
-/* ---------------- COLLAPSIBLE MENU SECTION ---------------- */
-interface CollapsibleSectionProps {
-  route: {
-    path: string;
-    label: string;
-    icon?: string;
-    children?: any[];
-    permissions?: any;
-  };
-  pathname: string;
-}
-
-const CollapsibleSection = ({ route, pathname }: CollapsibleSectionProps) => {
-  const { data: permissionData } = useGetUserRolesAndPermissionsQuery();
-
-  // Check parent permissions
-  if (route.permissions) {
-    const hasAccess = hasDirectPermission(permissionData?.permissions, route.permissions);
-    if (!hasAccess) return null;
-  }
-
-  // Filter children based on permissions
-  const visibleChildren = route.children?.filter(child => {
-    if (child.permissions) {
-      return hasDirectPermission(permissionData?.permissions, child.permissions);
-    }
-    return true;
-  }) || [];
-
-  if (visibleChildren.length === 0) return null;
-
-  const Icon = getIconComponent(route.icon, route.label);
-  const isActive = pathname.startsWith(route.path);
-
-  return (
-    <Collapsible
-      asChild
-      defaultOpen={isActive}
-      className="group/collapsible"
-    >
-      <SidebarMenuItem className="group-data-[collapsible=icon]:w-fit">
-        <CollapsibleTrigger asChild>
-          <SidebarMenuButton
-            tooltip={route.label}
-            className={`h-9 px-3 text-sm font-normal text-primary hover:bg-golden-dark20
-              group-data-[collapsible=icon]:px-2
-              group-data-[collapsible=icon]:justify-center
-              ${isActive
-                ? "text-golden-dark font-medium group-data-[collapsible=icon]:bg-golden-dark group-data-[collapsible=icon]:text-primary-foreground"
-                : ""}`}
-          >
-            <Icon className="!size-[18px]" />
-            <span className="group-data-[collapsible=icon]:hidden">
-              {route.label}
-            </span>
-            <ChevronRight
-              className="ml-auto transition-transform duration-200
-                group-data-[state=open]/collapsible:rotate-90
-                group-data-[collapsible=icon]:hidden"
-            />
-          </SidebarMenuButton>
-        </CollapsibleTrigger>
-
-        <CollapsibleContent>
-          <SidebarMenuSub className="mt-0.5 gap-0.5">
-            {visibleChildren.map((child) => (
-              <MenuItem
-                key={child.path}
-                item={child}
-                pathname={pathname}
-                isNested={true}
-              />
-            ))}
-          </SidebarMenuSub>
-        </CollapsibleContent>
-      </SidebarMenuItem>
-    </Collapsible>
-  );
-};
-
-/* ---------------- VISIBILITY ---------------- */
-// A route shows if the user may see it and, for a section, at least one of its children.
-const isRouteVisible = (route: RouteConfig, permissions: any): boolean => {
-  if (route.permissions && !hasDirectPermission(permissions, route.permissions)) return false;
-  if (route.children?.length) {
-    return route.children.some(
-      (child) => !child.permissions || hasDirectPermission(permissions, child.permissions)
-    );
-  }
-  return true;
-};
-
-/* ---------------- MAIN SIDEBAR COMPONENT ---------------- */
+/* ---------------- SIDEBAR ---------------- */
+// Groups follow the public website's menus; each group lists its pages directly.
 export function AppSidebar() {
-  const rawPathname = usePathname();
-  const pathname = stripLocale(rawPathname);
+  const pathname = stripLocale(usePathname());
   const { data: permissionData } = useGetUserRolesAndPermissionsQuery();
+  const active = findActiveRoute(pathname);
 
-  // Top-level routes grouped by sidebar category; empty categories are dropped.
   const sections = SIDEBAR_SECTIONS.map((section) => ({
     ...section,
     routes: routePermissions.filter(
       (route) =>
         route.section === section.id &&
-        isRouteVisible(route, permissionData?.permissions)
+        (!route.permissions || hasDirectPermission(permissionData?.permissions, route.permissions))
     ),
   })).filter((section) => section.routes.length > 0);
 
@@ -353,22 +142,34 @@ export function AppSidebar() {
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5 group-data-[collapsible=icon]:items-center">
-                {section.routes.map((route) =>
-                  route.children?.length ? (
-                    <CollapsibleSection
-                      key={route.path}
-                      route={route}
-                      pathname={pathname}
-                    />
-                  ) : (
-                    <MenuItem
-                      key={route.path}
-                      item={route}
-                      pathname={pathname}
-                      isNested={false}
-                    />
-                  )
-                )}
+                {section.routes.map((route) => {
+                  const Icon = (route.icon && ICONS[route.icon]) || FileText;
+                  const isActive = active?.path === route.path;
+                  return (
+                    <SidebarMenuItem key={route.path} className="group-data-[collapsible=icon]:w-fit">
+                      <SidebarMenuButton
+                        asChild
+                        isActive={isActive}
+                        tooltip={route.label}
+                        className="h-9 px-3 text-sm font-normal text-primary hover:bg-golden-dark20
+                          group-data-[collapsible=icon]:px-2
+                          group-data-[collapsible=icon]:justify-center
+                          data-[active=true]:bg-golden-dark
+                          data-[active=true]:font-medium
+                          data-[active=true]:text-primary-foreground"
+                      >
+                        <Link
+                          href={route.path}
+                          aria-current={isActive ? "page" : undefined}
+                          className="flex group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center"
+                        >
+                          <Icon className="!size-[18px]" />
+                          <span className="group-data-[collapsible=icon]:hidden">{route.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>

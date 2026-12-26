@@ -1,25 +1,18 @@
-FROM node:20-alpine
-
-# Set working directory
+# GIE portal API (Express). Built by docker compose; see ../docker-compose.yml.
+FROM node:24-alpine
 WORKDIR /app
 
-# Install build dependencies for native modules (like bcrypt)
+# Build tools for native modules (bcrypt, sharp).
 RUN apk add --no-cache python3 make g++ libc6-compat
 
-# Copy package files
 COPY package*.json ./
+# sequelize-cli (needed at start-up) is a dev dependency, so dev packages are kept.
+RUN npm ci --no-audit --no-fund
 
-# Install dependencies
-RUN npm install
-
-# Copy the rest of the application code
 COPY . .
+# Uploaded and protected files are mounted from the server (see docker-compose.yml).
+RUN mkdir -p uploads storage
 
-# Set permissions for uploads (if needed)
-RUN mkdir -p uploads && chmod -R 777 uploads
-
-# Expose the backend port
 EXPOSE 4000
-
-# Start command with migration
+# On every start: apply new database changes, make sure permissions exist, then start.
 CMD ["sh", "-c", "npx sequelize-cli db:migrate && npx sequelize-cli db:seed --seed 20260622130000-seed-production-permissions.js && npm start"]

@@ -3,6 +3,7 @@ import NewsPageClient from "./NewsPageClient";
 import { SkeletonMediaCard, TagFilterSkeleton } from "@/components/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/pages/home-page-components/PageHeader";
+import { HEADER_IMAGES } from "@/lib/page-header-images";
 import { MessageCircle } from "lucide-react";
 
 function NewsPageFallback() {
@@ -10,6 +11,7 @@ function NewsPageFallback() {
         <>
             <PageHeader
                 title="News"
+                image={HEADER_IMAGES.news}
                 icon={<MessageCircle />}
                 description="News and updates from the Geological Institute of Ethiopia"
             />

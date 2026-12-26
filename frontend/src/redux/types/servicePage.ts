@@ -1,4 +1,4 @@
-import type { SectionDetails, SectionImage } from "@/lib/gie-sections";
+import type { ResearchDetails, SectionDetails, SectionImage } from "@/lib/gie-sections";
 
 export type Bilingual = { en: string; am: string };
 
@@ -13,11 +13,22 @@ export type ServicePageDetails = Omit<SectionDetails, "gallery" | "sideList" | "
     band?: { image: ServicePageImage };
 };
 
+/** A map image on a research page, with its size in pixels (needed to lay it out without a jump). */
+export type ResearchPageImage = ServicePageImage & { width: number; height: number };
+
+export type ResearchPageDetails = Omit<ResearchDetails, "mapFeature" | "coverage"> & {
+    mapFeature?: Omit<NonNullable<ResearchDetails["mapFeature"]>, "image"> & { image: ResearchPageImage };
+    coverage?: Omit<NonNullable<ResearchDetails["coverage"]>, "image"> & { image: ResearchPageImage };
+};
+
 export type ServicePageBody = {
     intro: string[];
     highlightsTitle: string;
     highlights: { title: string; text: string }[];
+    /** Service pages. */
     details?: ServicePageDetails;
+    /** Geological Research pages (section "research"). */
+    research?: ResearchPageDetails;
 };
 
 export type ServicePage = {

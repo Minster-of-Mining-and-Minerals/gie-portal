@@ -218,7 +218,7 @@ export default function NewsList() {
     ----------------------------------- */
     return (
         <TableLayout
-            title="Manage News"
+            title="News articles"
             description="View and manage all news articles"
             actions={actions}
             filters={filters}
