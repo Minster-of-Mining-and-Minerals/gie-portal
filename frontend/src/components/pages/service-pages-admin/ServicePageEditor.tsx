@@ -35,11 +35,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import HeaderImageField from "@/components/common/HeaderImageField";
 import { ComponentGuard } from "@/components/auth/ComponentGuard";
 import { useGetServicePageQuery, useUpdateServicePageMutation } from "@/redux/api/servicePageApi";
 import { useDeleteAttachmentMutation, useUploadAttachmentsMutation } from "@/redux/api/attachementApi";
 import type { ServicePage, ServicePageDetails, ServicePageImage, UpdateServicePagePayload } from "@/redux/types/servicePage";
-import type { SectionIcon } from "@/lib/gie-sections";
+import type { HeaderImage } from "@/redux/types/pageHeader";
+import { defaultSectionHeaderImage } from "@/lib/service-pages";
+import type { Section, SectionIcon } from "@/lib/gie-sections";
 import { resolveSiteImage } from "@/utils/fileUrl";
 import ServicePagePreview from "./ServicePagePreview";
 
@@ -51,7 +54,7 @@ type Draft = UpdateServicePagePayload;
 type Details = ServicePageDetails;
 type BlockKey = keyof Required<Details>;
 type PanelKey = "header" | "intro" | "offer" | BlockKey;
-type UploadTarget = "gallery" | "sideList" | "introFigure" | "callout" | "band";
+type UploadTarget = "header" | "gallery" | "sideList" | "introFigure" | "callout" | "band";
 
 const toDraft = (p: ServicePage): Draft => ({
     title: { en: p.title.en ?? "", am: p.title.am ?? "" },
@@ -73,6 +76,7 @@ const blank = (s: string | undefined | null) => !s || !s.trim();
 /** IDs of uploaded images the page uses, so replaced uploads can be cleaned up after saving. */
 const uploadIds = (d: Draft): string[] => {
     const ids = (d.content.details?.gallery ?? []).map((g) => g.attachment_id);
+    ids.push(d.content.headerImage?.attachment_id);
     ids.push(d.content.details?.sideList?.image?.attachment_id);
     ids.push(d.content.details?.introFigure?.attachment_id);
     ids.push(d.content.details?.callout?.image?.attachment_id);
@@ -100,7 +104,7 @@ const NEW_BLOCK: { [K in BlockKey]: () => NonNullable<Details[K]> } = {
 };
 
 const PANELS: { key: PanelKey; label: string; meta: string; optional?: boolean }[] = [
-    { key: "header", label: "Title and summary", meta: "Page header, English and Amharic" },
+    { key: "header", label: "Title, image and summary", meta: "Page header, English and Amharic" },
     { key: "intro", label: "Introduction", meta: "Opening paragraphs" },
     { key: "band", label: "Photo band", meta: "Introduction and figures on a photo", optional: true },
     { key: "offer", label: "What we offer", meta: "Ticked list beside the introduction" },
@@ -412,12 +416,19 @@ export default function ServicePageEditor({ section, slug }: { section: string; 
             return { ...x, content: { ...x.content, details } };
         });
 
-    const dropUpload = (img: ServicePageImage | null | undefined) => {
+    const dropUpload = (img: { attachment_id?: string } | null | undefined) => {
         const id = img?.attachment_id;
         if (id && fresh.current.has(id)) {
             fresh.current.delete(id);
             deleteAttachment(id).catch(() => undefined);
         }
+    };
+
+    const setHeaderImage = (image: HeaderImage | null) => {
+        dropUpload(draft.content.headerImage);
+        if (image) fresh.current.add(image.attachment_id);
+        // undefined is left out of the saved page, which then shows its default photo.
+        setContent({ headerImage: image ?? undefined });
     };
 
     const upload = async (files: FileList | null, target: UploadTarget) => {
@@ -454,7 +465,7 @@ export default function ServicePageEditor({ section, slug }: { section: string; 
     };
 
     const discard = () => {
-        uploadIds(draft).forEach((id) => dropUpload({ src: "", alt: "", attachment_id: id }));
+        uploadIds(draft).forEach((id) => dropUpload({ attachment_id: id }));
         setDraft(saved);
     };
 
@@ -580,7 +591,7 @@ export default function ServicePageEditor({ section, slug }: { section: string; 
                 <div className={`min-w-0 ${showPreview ? "flex-[1_1_420px]" : "flex-[999_1_560px]"}`}>
                     {/* Title and summary */}
                     {panel === "header" && (
-                        <Panel title="Title and summary" hint="Shown in the dark header and used as the tab name. Leave Amharic empty to show the English text.">
+                        <Panel title="Title, image and summary" hint="Shown in the page header and used as the tab name. Leave Amharic empty to show the English text.">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <Field id="title-en" label="Title (English)">
                                     <Input id="title-en" value={draft.title.en} onChange={(e) => set((x) => ({ ...x, title: { ...x.title, en: e.target.value } }))} />
@@ -595,6 +606,12 @@ export default function ServicePageEditor({ section, slug }: { section: string; 
                                     <Textarea id="summary-am" lang="am" rows={3} value={draft.summary.am} onChange={(e) => set((x) => ({ ...x, summary: { ...x.summary, am: e.target.value } }))} />
                                 </Field>
                             </div>
+                            <HeaderImageField
+                                image={draft.content.headerImage ?? null}
+                                defaultSrc={defaultSectionHeaderImage(section as Section["key"], slug, draft)}
+                                onChange={setHeaderImage}
+                                onBusyChange={(busy) => setUploading(busy ? "header" : null)}
+                            />
                         </Panel>
                     )}
 

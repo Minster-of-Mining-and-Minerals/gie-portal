@@ -132,6 +132,8 @@ export type ResearchDetails = {
 
 export type SectionPageContent = {
   slug: string;
+  /** URL of the photo uploaded for the page title, if any. */
+  headerImage?: string;
   title: Text;
   summary: Text;
   intro: string[];

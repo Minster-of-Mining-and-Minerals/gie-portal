@@ -1,6 +1,7 @@
 "use strict";
 
 const Joi = require("joi");
+const headerImage = require("../headerImage");
 
 /*
  * Shape of a service page. Mirrors SectionPageContent / SectionDetails in
@@ -226,6 +227,7 @@ const updateServicePageSchema = Joi.object({
   title: bilingual.required(),
   summary: bilingualLong.required(),
   content: Joi.object({
+    headerImage: headerImage.optional(),
     intro: Joi.array().min(1).max(10).items(reqStr(2000)).required(),
     highlightsTitle: reqStr(120),
     highlights: Joi.array()

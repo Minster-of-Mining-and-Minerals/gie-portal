@@ -2,7 +2,7 @@
 
 const { Model } = require("sequelize");
 
-/** Admin-edited title and summary shown in the header of one public page (About, Products, News, Contact). */
+/** Admin-edited title, summary and title photo shown in the header of one public page (About, Products, News, Contact). */
 module.exports = (sequelize, DataTypes) => {
   class PageHeader extends Model {
     static associate(models) {
@@ -18,6 +18,8 @@ module.exports = (sequelize, DataTypes) => {
       title: { type: DataTypes.JSONB, allowNull: false },
       /** { en, am } */
       summary: { type: DataTypes.JSONB, allowNull: false },
+      /** { src, attachment_id }, or null for the website's built-in photo */
+      image: { type: DataTypes.JSONB, allowNull: true },
       sort_order: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
       updated_by: { type: DataTypes.UUID, allowNull: true },
       created_at: { type: DataTypes.DATE, defaultValue: DataTypes.NOW },

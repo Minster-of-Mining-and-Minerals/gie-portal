@@ -35,7 +35,7 @@ export default async function AboutPage({ params }: Props) {
         <main className="min-h-screen bg-slate-50">
             <PageHeader
                 title={header.title}
-                image={HEADER_IMAGES.about}
+                image={header.image ?? HEADER_IMAGES.about}
                 description={header.description}
                 breadcrumb={[{ label: t.home, href: "/" }, { label: header.title }]}
             />

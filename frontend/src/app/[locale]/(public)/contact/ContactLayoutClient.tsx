@@ -48,11 +48,14 @@ export default function ContactLayoutClient({
     const title = header?.title ?? activeItem?.label ?? "Contact Us";
     const description = header?.description ?? headers["/contact"]?.description ?? "Contact us for more information";
 
+    // Pages without their own header (a single tender or vacancy) use the Federal Office tab's photo.
+    const image = (header ?? headers["/contact"])?.image ?? HEADER_IMAGES.contact;
+
     return (
         <>
             <PageHeader
                 title={title}
-                image={HEADER_IMAGES.contact}
+                image={image}
                 icon={<Quote />}
                 description={description}
             />

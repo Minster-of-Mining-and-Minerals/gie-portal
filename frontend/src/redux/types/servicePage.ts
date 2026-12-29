@@ -1,3 +1,4 @@
+import type { HeaderImage } from "./pageHeader";
 import type { ResearchDetails, SectionDetails, SectionImage } from "@/lib/gie-sections";
 
 export type Bilingual = { en: string; am: string };
@@ -22,6 +23,8 @@ export type ResearchPageDetails = Omit<ResearchDetails, "mapFeature" | "coverage
 };
 
 export type ServicePageBody = {
+    /** Uploaded photo shown through the page title; without one, a photo is chosen from the page. */
+    headerImage?: HeaderImage;
     intro: string[];
     highlightsTitle: string;
     highlights: { title: string; text: string }[];

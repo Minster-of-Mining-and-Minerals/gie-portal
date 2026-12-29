@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useLocale } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { HEADER_IMAGES } from '@/lib/page-header-images'
+import { HEADER_IMAGES, photoTitleBackground } from '@/lib/page-header-images'
 
 export type PageHeaderCrumb = { label: string; href?: string }
 export type PageHeaderTab = { label: string; href: string; active?: boolean }
@@ -41,11 +41,7 @@ function titleStyle(title: string, image: string, tint: number): CSSProperties {
         ? `clamp(40px, calc((${column}) / ${(title.length * charW).toFixed(2)}), ${ethiopic ? 120 : 190}px)`
         : `clamp(32px, calc((${column}) / ${(longest * (charW + 0.06)).toFixed(2)}), ${title.length > 40 ? 64 : 110}px)`
     if (ethiopic) return { fontSize }
-    const wash = `rgba(57,35,20,${tint})`
-    return {
-        fontSize,
-        backgroundImage: `linear-gradient(${wash}, ${wash}), url("${image.replace(/"/g, '%22')}")`,
-    }
+    return { fontSize, backgroundImage: photoTitleBackground(image, tint) }
 }
 
 const PageHeader = ({ title, description, breadcrumb, tabs, tabsLabel, image, imageTint = 0.22 }: PageHeaderProps) => {

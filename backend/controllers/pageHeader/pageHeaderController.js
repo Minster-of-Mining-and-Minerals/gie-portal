@@ -2,7 +2,7 @@
 
 const { PageHeader, User } = require("../../models");
 
-const PUBLIC_ATTRS = ["page_key", "title", "summary", "sort_order", "updated_at"];
+const PUBLIC_ATTRS = ["page_key", "title", "summary", "image", "sort_order", "updated_at"];
 
 /** GET /api/page-headers : every header (public; the website reads these). */
 const listPageHeaders = async (req, res) => {
@@ -31,14 +31,15 @@ const getPageHeader = async (req, res) => {
   }
 };
 
-/** PUT /api/page-headers/:key : change a header's title and summary (admin). */
+/** PUT /api/page-headers/:key : change a header's title, summary and photo (admin). */
 const updatePageHeader = async (req, res) => {
   try {
     const header = await PageHeader.findByPk(req.params.key);
     if (!header) return res.status(404).json({ success: false, message: "Page header not found." });
 
-    const { title, summary } = req.body;
-    await header.update({ title, summary, updated_by: req.user?.user_id ?? null });
+    const { title, summary, image } = req.body;
+    // image: null goes back to the built-in photo; left out, the saved photo is kept.
+    await header.update({ title, summary, ...(image !== undefined && { image }), updated_by: req.user?.user_id ?? null });
 
     return res.json({ success: true, message: "Page header saved.", data: header });
   } catch (error) {

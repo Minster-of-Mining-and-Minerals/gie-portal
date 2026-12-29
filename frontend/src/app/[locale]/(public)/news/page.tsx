@@ -19,7 +19,7 @@ function NewsPageFallback({ header }: { header: HeaderText }) {
         <>
             <PageHeader
                 title={header.title}
-                image={HEADER_IMAGES.news}
+                image={header.image ?? HEADER_IMAGES.news}
                 icon={<MessageCircle />}
                 description={header.description}
             />

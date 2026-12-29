@@ -6,6 +6,7 @@
  * API is unreachable, or a page has no row yet, the built-in content is shown as before.
  */
 import { GIE_SECTIONS, type Section, type SectionImage, type SectionPageContent } from "@/lib/gie-sections";
+import { sectionHeaderImage } from "@/lib/page-header-images";
 import type { ServicePage } from "@/redux/types/servicePage";
 import { resolveSiteImage } from "@/utils/fileUrl";
 
@@ -41,6 +42,7 @@ export function applyServicePage(
     const d = c.details;
     return {
         slug: page.slug,
+        headerImage: c.headerImage?.src ? resolveSiteImage(c.headerImage.src) : undefined,
         title: { en: row.title.en, am: withFallback(row.title.am, row.title.en) },
         summary: { en: row.summary.en, am: withFallback(row.summary.am, row.summary.en) },
         intro: c.intro,
@@ -70,6 +72,18 @@ export function applyServicePage(
               }
             : undefined,
     };
+}
+
+/** The photo a page's title shows when none is uploaded for it (for the admin editors). */
+export function defaultSectionHeaderImage(
+    sectionKey: Section["key"],
+    slug: string,
+    row: Pick<ServicePage, "title" | "summary" | "content">,
+): string {
+    const section = GIE_SECTIONS[sectionKey];
+    const withoutUpload = { ...row, content: { ...row.content, headerImage: undefined } };
+    const pages = section.pages.map((p) => (p.slug === slug ? applyServicePage(p, withoutUpload) : p));
+    return sectionHeaderImage({ ...section, pages }, slug);
 }
 
 /** The section, with every page that has a saved row replaced by that row. */

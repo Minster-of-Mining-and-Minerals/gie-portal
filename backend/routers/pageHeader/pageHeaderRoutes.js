@@ -25,7 +25,7 @@ router.put(
  * @swagger
  * tags:
  *   name: PageHeaders
- *   description: Title and description in the header of the About, Products, News and Contact pages
+ *   description: Title, description and title photo in the header of the About, Products, News and Contact pages
  *
  * /api/page-headers:
  *   get:
@@ -59,6 +59,7 @@ router.put(
  *             properties:
  *               title: { type: object, properties: { en: { type: string }, am: { type: string } } }
  *               summary: { type: object, properties: { en: { type: string }, am: { type: string } } }
+ *               image: { type: object, nullable: true, properties: { src: { type: string }, attachment_id: { type: string } } }
  *     responses:
  *       200: { description: Saved }
  *       400: { description: Invalid text }

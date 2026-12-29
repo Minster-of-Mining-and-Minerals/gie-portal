@@ -1,5 +1,5 @@
 /**
- * Header text (title and description) of the About, Products, News and Contact pages.
+ * Header text and title photo of the About, Products, News and Contact pages.
  *
  * Edited in the admin under Website pages → Page headers and stored in the `page_headers` table.
  * Each page passes its built-in wording as the fallback, which is shown if the API is unreachable,
@@ -7,6 +7,7 @@
  */
 import { GIE_SECTIONS, type Locale, type Section } from "@/lib/gie-sections";
 import type { PageHeaderRow } from "@/redux/types/pageHeader";
+import { resolveSiteImage } from "@/utils/fileUrl";
 
 export type PageHeaderKey =
     | "about"
@@ -18,7 +19,8 @@ export type PageHeaderKey =
     | "contact-regional-offices"
     | "contact-tenders-and-vacancies";
 
-export type HeaderText = { title: string; description: string };
+/** `image` is the uploaded title photo; without one the page shows its built-in photo. */
+export type HeaderText = { title: string; description: string; image?: string };
 
 /** All saved headers, keyed by page. Server-side only; not cached, so a saved edit shows on the next page load. */
 export async function getPageHeaders(): Promise<Partial<Record<PageHeaderKey, PageHeaderRow>>> {
@@ -43,6 +45,7 @@ export function headerText(row: PageHeaderRow | undefined, lang: Locale, fallbac
     return {
         title: pick(row?.title, lang, fallback.title),
         description: pick(row?.summary, lang, fallback.description),
+        image: row?.image?.src ? resolveSiteImage(row.image.src) : fallback.image,
     };
 }
 
@@ -53,8 +56,8 @@ export async function getPageHeader(key: PageHeaderKey, lang: Locale, fallback: 
 }
 
 /**
- * The Products section with each page's saved header title and description applied, so the section
- * tabs and the breadcrumb use the same wording as the page headers.
+ * The Products section with each page's saved header title, description and photo applied, so the
+ * section tabs and the breadcrumb use the same wording as the page headers.
  */
 export async function getProductsSection(): Promise<Section> {
     const rows = await getPageHeaders();
@@ -67,7 +70,7 @@ export async function getProductsSection(): Promise<Section> {
             const text = (lang: Locale) => headerText(row, lang, { title: page.title[lang], description: page.summary[lang] });
             const en = text("en");
             const am = text("am");
-            return { ...page, title: { en: en.title, am: am.title }, summary: { en: en.description, am: am.description } };
+            return { ...page, title: { en: en.title, am: am.title }, summary: { en: en.description, am: am.description }, headerImage: en.image };
         }),
     };
 }

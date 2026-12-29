@@ -101,7 +101,7 @@ export default function NewsPageClient({ header }: { header: HeaderText }) {
             <>
                 <PageHeader
                     title={header.title}
-                    image={HEADER_IMAGES.news}
+                    image={header.image ?? HEADER_IMAGES.news}
                     icon={<MessageCircle />}
                     description={header.description}
                 />
@@ -127,7 +127,7 @@ export default function NewsPageClient({ header }: { header: HeaderText }) {
             <>
                 <PageHeader
                     title={header.title}
-                    image={HEADER_IMAGES.news}
+                    image={header.image ?? HEADER_IMAGES.news}
                     icon={<MessageCircle />}
                     description={header.description}
                 />
@@ -145,7 +145,7 @@ export default function NewsPageClient({ header }: { header: HeaderText }) {
         <>
             <PageHeader
                 title={header.title}
-                image={HEADER_IMAGES.news}
+                image={header.image ?? HEADER_IMAGES.news}
                 icon={<MessageCircle />}
                 description={header.description}
             />

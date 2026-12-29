@@ -7,10 +7,13 @@ import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import HeaderImageField from "@/components/common/HeaderImageField";
 import { ComponentGuard } from "@/components/auth/ComponentGuard";
 import { useGetServicePageQuery, useUpdateServicePageMutation } from "@/redux/api/servicePageApi";
 import { useDeleteAttachmentMutation, useUploadAttachmentsMutation } from "@/redux/api/attachementApi";
 import type { ResearchPageImage, ServicePage, UpdateServicePagePayload } from "@/redux/types/servicePage";
+import type { HeaderImage } from "@/redux/types/pageHeader";
+import { defaultSectionHeaderImage } from "@/lib/service-pages";
 import type { ResearchIcon } from "@/lib/gie-sections";
 import { resolveSiteImage } from "@/utils/fileUrl";
 import { ICONS } from "@/components/pages/research/icons";
@@ -378,6 +381,13 @@ export default function ResearchPageEditor({ slug }: { slug: string }) {
             }
         });
 
+    const setHeaderImage = (image: HeaderImage | null) => {
+        dropIds(draft.content.headerImage);
+        if (image) fresh.current.add(image.attachment_id);
+        // undefined is left out of the saved page, which then shows its default photo.
+        set((x) => ({ ...x, content: { ...x.content, headerImage: image ?? undefined } }));
+    };
+
     const img: ImageCtx = {
         busy: uploading,
         upload: async (files, id, prev, put) => {
@@ -425,7 +435,7 @@ export default function ResearchPageEditor({ slug }: { slug: string }) {
     };
 
     const discard = () => {
-        dropIds(draft.content.research);
+        dropIds(draft.content);
         setDraft(saved);
     };
 
@@ -440,8 +450,8 @@ export default function ResearchPageEditor({ slug }: { slug: string }) {
         try {
             await updatePage({ section: SECTION, slug, data: body }).unwrap();
             // Remove uploads the saved page no longer uses.
-            const keep = new Set(uploadIds(body.content.research));
-            uploadIds(saved.content.research)
+            const keep = new Set(uploadIds(body.content));
+            uploadIds(saved.content)
                 .filter((id) => !keep.has(id))
                 .forEach((id) => deleteAttachment(id).catch(() => undefined));
             fresh.current.clear();
@@ -453,7 +463,7 @@ export default function ResearchPageEditor({ slug }: { slug: string }) {
 
     // Parts already on the page first, in page order; the rest after them.
     const nav: { key: PanelKey; label: string; meta: string; shown: boolean }[] = [
-        { key: "header", label: "Title and summary", meta: "Page header, English and Amharic", shown: true },
+        { key: "header", label: "Title, image and summary", meta: "Page header, English and Amharic", shown: true },
         { key: "intro", label: "Introduction", meta: "Heading and opening paragraphs", shown: true },
         ...BLOCKS.filter((b) => r[b.key] !== undefined).map((b) => ({ key: b.key, label: b.label, meta: b.meta, shown: true })),
         ...BLOCKS.filter((b) => r[b.key] === undefined).map((b) => ({ key: b.key, label: b.label, meta: b.meta, shown: false })),
@@ -528,7 +538,7 @@ export default function ResearchPageEditor({ slug }: { slug: string }) {
 
                 <div className={`min-w-0 ${showPreview ? "flex-[1_1_420px]" : "flex-[999_1_560px]"}`}>
                     {panel === "header" && (
-                        <Panel title="Title and summary" hint="Shown in the page header and used as the tab name. Leave Amharic empty to show the English text.">
+                        <Panel title="Title, image and summary" hint="Shown in the page header and used as the tab name. Leave Amharic empty to show the English text.">
                             <div className="grid gap-4 md:grid-cols-2">
                                 <Field id="title-en" label="Title (English)">
                                     <Input id="title-en" value={draft.title.en} onChange={(e) => set((x) => ({ ...x, title: { ...x.title, en: e.target.value } }))} />
@@ -543,6 +553,12 @@ export default function ResearchPageEditor({ slug }: { slug: string }) {
                                     <Textarea id="summary-am" lang="am" rows={3} value={draft.summary.am} onChange={(e) => set((x) => ({ ...x, summary: { ...x.summary, am: e.target.value } }))} />
                                 </Field>
                             </div>
+                            <HeaderImageField
+                                image={draft.content.headerImage ?? null}
+                                defaultSrc={defaultSectionHeaderImage(SECTION, slug, draft)}
+                                onChange={setHeaderImage}
+                                onBusyChange={(busy) => setUploading(busy ? "header" : null)}
+                            />
                         </Panel>
                     )}
 
