@@ -117,6 +117,7 @@ const LABEL_FIELDS = ["title", "name", "full_name", "label", "heading", "email",
 /** Readable names for item types; others are derived from the model name. */
 const MODEL_NAMES = {
   ServicePage: "service page",
+  PageHeader: "page header",
   GeoMap: "geological map",
   UserRoles: "user role",
   RolePermission: "role permission",

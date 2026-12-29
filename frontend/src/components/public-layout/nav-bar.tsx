@@ -19,6 +19,7 @@ import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 
 import { useGetRoutesQuery } from "@/redux/api/routeApi";
+import { useGetPageHeadersQuery } from "@/redux/api/pageHeaderApi";
 import type { Route, RouteTranslation } from "@/redux/types/route";
 
 interface NavItem {
@@ -34,6 +35,8 @@ export default function PublicNavbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     const { data: routes = [] } = useGetRoutesQuery();
+    // Products menu items use the page titles saved in the admin (Page headers), like the pages' own tabs.
+    const { data: pageHeaders = [] } = useGetPageHeadersQuery();
 
     // ✅ detect language safely (fallback en)
     const locale = useMemo(() => {
@@ -49,6 +52,14 @@ export default function PublicNavbar() {
     const navItems = useMemo(() => {
         const getLabel = (translations: RouteTranslation[] = []) =>
             translations?.find((t) => t.language_code === locale)?.label || "";
+
+        // "/products/<page>" → its saved header title in this language (else the saved English).
+        const productTitles = new Map<string, string>();
+        for (const h of pageHeaders) {
+            if (!["publications", "geological-maps", "reports"].includes(h.page_key)) continue;
+            const title = (locale === "am" && h.title.am?.trim()) || h.title.en?.trim();
+            if (title) productTitles.set(`/products/${h.page_key}`, title);
+        }
 
         // Create a Set to track route IDs that have been processed as children
         const processedChildIds = new Set<string>();
@@ -77,7 +88,7 @@ export default function PublicNavbar() {
             const children = route.children
                 ?.filter((child: Route) => child.is_active && child.show_in_navbar)
                 .map((child: Route) => ({
-                    name: getLabel(child.translations),
+                    name: (child.path && productTitles.get(child.path)) || getLabel(child.translations),
                     link: child.path || "#",
                 })) || [];
 
@@ -119,7 +130,7 @@ export default function PublicNavbar() {
         };
 
         return allNavItems.sort((a, b) => (getOrder(a) - getOrder(b)));
-    }, [routes, locale]);
+    }, [routes, pageHeaders, locale]);
 
     return (
         <Navbar className="lg:py-3 z-[1000]">

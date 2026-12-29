@@ -5,6 +5,7 @@ import { Quote } from "lucide-react";
 import { usePathname } from "next/navigation";
 import PageHeader from "@/components/pages/home-page-components/PageHeader";
 import { HEADER_IMAGES } from "@/lib/page-header-images";
+import type { HeaderText } from "@/lib/page-headers";
 
 const tabs = [
     { key: "federal", label: "Federal Office", slug: "/contact" },
@@ -12,10 +13,13 @@ const tabs = [
     { key: "tenders", label: "Tenders and Vacancies", slug: "/contact/tenders-and-vacancies" },
 ];
 
+/** `headers`: each tab's header text (from the admin, or the built-in wording), keyed by its path. */
 export default function ContactLayoutClient({
     children,
+    headers,
 }: {
     children: React.ReactNode;
+    headers: Record<string, HeaderText>;
 }) {
     const [isMobile, setIsMobile] = useState(false);
     const pathname = usePathname();
@@ -40,7 +44,9 @@ export default function ContactLayoutClient({
     }, [pathname, isMobile]);
 
     const activeItem = tabs.find((item) => item.slug === normalizedPathname);
-    const title = activeItem?.label ?? "Contact Us";
+    const header = activeItem ? headers[activeItem.slug] : undefined;
+    const title = header?.title ?? activeItem?.label ?? "Contact Us";
+    const description = header?.description ?? headers["/contact"]?.description ?? "Contact us for more information";
 
     return (
         <>
@@ -48,7 +54,7 @@ export default function ContactLayoutClient({
                 title={title}
                 image={HEADER_IMAGES.contact}
                 icon={<Quote />}
-                description="Contact us for more information"
+                description={description}
             />
             {children}
         </>

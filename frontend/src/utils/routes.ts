@@ -37,6 +37,7 @@ export const routePermissions: RouteConfig[] = [
     // Pages
     { path: "/admin/hero-section", label: "Home page", section: "pages", icon: "House", permissions: { anyPermissions: ["HERO:READ"] } },
     { path: "/admin/about", label: "About", section: "pages", icon: "Info", permissions: { anyPermissions: ["ABOUT:READ"] } },
+    { path: "/admin/page-headers", label: "Page headers", section: "pages", icon: "Heading", permissions: { anyPermissions: ["PAGE_HEADERS:READ"] } },
 
     // Services: one editor per service page
     { path: "/admin/service-pages/drilling", label: "Drilling", section: "services", icon: "Drill", permissions: SERVICE_PAGES },

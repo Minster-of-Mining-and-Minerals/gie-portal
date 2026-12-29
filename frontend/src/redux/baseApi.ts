@@ -65,6 +65,7 @@ export const baseApi = createApi({
     "Vacancy",
     "Route",
     "ServicePage",
+    "PageHeader",
     "Publication",
     "PublicationCategory",
     "GeoMap",

@@ -1,6 +1,7 @@
 "use client";
 
 import PageHeader from "@/components/pages/home-page-components/PageHeader";
+import type { HeaderText } from "@/lib/page-headers";
 import { HEADER_IMAGES } from "@/lib/page-header-images";
 import { MessageCircle } from "lucide-react";
 import { motion } from "framer-motion";
@@ -25,7 +26,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 const PAGE_SIZE = 9;
 const ALL_NEWS = "All News";
 
-export default function NewsPageClient() {
+/** Header text from the admin (Page headers), with the built-in wording as the fallback. */
+export default function NewsPageClient({ header }: { header: HeaderText }) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -98,10 +100,10 @@ export default function NewsPageClient() {
         return (
             <>
                 <PageHeader
-                    title="News"
+                    title={header.title}
                     image={HEADER_IMAGES.news}
                     icon={<MessageCircle />}
-                    description="News and updates from the Geological Institute of Ethiopia"
+                    description={header.description}
                 />
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                     <div className="mb-8 space-y-4">
@@ -124,10 +126,10 @@ export default function NewsPageClient() {
         return (
             <>
                 <PageHeader
-                    title="News"
+                    title={header.title}
                     image={HEADER_IMAGES.news}
                     icon={<MessageCircle />}
-                    description="News and updates from the Geological Institute of Ethiopia"
+                    description={header.description}
                 />
                 <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                     <PublicEmptyState
@@ -142,10 +144,10 @@ export default function NewsPageClient() {
     return (
         <>
             <PageHeader
-                title="News"
+                title={header.title}
                 image={HEADER_IMAGES.news}
                 icon={<MessageCircle />}
-                description="News and updates from the Geological Institute of Ethiopia"
+                description={header.description}
             />
 
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

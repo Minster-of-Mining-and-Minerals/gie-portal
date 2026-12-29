@@ -54,24 +54,26 @@ const PageHeader = ({ title, description, breadcrumb, tabs, tabsLabel, image, im
         ? breadcrumb
         : [{ label: lang === 'am' ? 'መነሻ' : 'Home', href: '/' }, { label: title }]
 
+    // Footer-brown wash (option K): medium earth tint at the top fading to light sand.
+    // The breadcrumb is one shade darker so it stays readable on the darker top.
     return (
-        <section aria-labelledby="page-title" className="w-full bg-secondary">
+        <section aria-labelledby="page-title" className="w-full bg-[linear-gradient(180deg,hsl(25_32%_78%),hsl(28_38%_91%))]">
             <div className="mx-auto max-w-7xl px-5 pb-8 pt-8 sm:px-8 md:pb-10 md:pt-11">
-                <nav aria-label="Breadcrumb" className="gie-rise flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 md:text-sm">
+                <nav aria-label="Breadcrumb" className="gie-rise flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-700 md:text-sm">
                     {crumbs.map((crumb, i) => {
                         const isLast = i === crumbs.length - 1
                         return (
                             <span key={`${crumb.label}-${i}`} className="flex items-center gap-x-2">
                                 {isLast || !crumb.href ? (
-                                    <span className={isLast ? 'font-semibold text-golden-dark' : undefined} aria-current={isLast ? 'page' : undefined}>
+                                    <span className={isLast ? 'font-semibold text-[#6B4710]' : undefined} aria-current={isLast ? 'page' : undefined}>
                                         {crumb.label}
                                     </span>
                                 ) : (
-                                    <Link href={crumb.href} className="transition-colors hover:text-golden-dark">
+                                    <Link href={crumb.href} className="transition-colors hover:text-[#6B4710]">
                                         {crumb.label}
                                     </Link>
                                 )}
-                                {!isLast && <span aria-hidden="true" className="text-slate-400">/</span>}
+                                {!isLast && <span aria-hidden="true" className="text-slate-500">/</span>}
                             </span>
                         )
                     })}
@@ -87,7 +89,7 @@ const PageHeader = ({ title, description, breadcrumb, tabs, tabsLabel, image, im
                 </h1>
 
                 {(description || tabs?.length) ? (
-                    <div className="gie-rise gie-rise-late mt-5 flex flex-col gap-4 border-t border-slate-200 pt-5 md:mt-6 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-12 md:pt-6">
+                    <div className="gie-rise gie-rise-late mt-5 flex flex-col gap-4 border-t border-[hsl(25_22%_72%)] pt-5 md:mt-6 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-12 md:pt-6">
                         {description ? (
                             <p className="max-w-xl text-base leading-relaxed text-slate-700 md:text-lg lg:text-[19px]">{description}</p>
                         ) : <span />}

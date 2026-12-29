@@ -4,6 +4,7 @@ import PageHeader from "@/components/pages/home-page-components/PageHeader";
 import { sectionHeader } from "@/components/pages/gie-section/SectionPageView";
 import PublicationDetailView from "@/components/pages/publications/PublicationDetailView";
 import { GIE_SECTIONS, toLocale } from "@/lib/gie-sections";
+import { getProductsSection } from "@/lib/page-headers";
 import { buildPageMetadata } from "@/lib/seo";
 import { fetchPublicPublication } from "@/lib/server-api";
 
@@ -40,11 +41,14 @@ export default async function PublicationPage({ params }: Props) {
   const title = (lang === "am" && publication.title_am) || publication.title;
   const series = publication.category ? (lang === "am" && publication.category.name_am) || publication.category.name : null;
   const subtitle = [series, publication.year].filter(Boolean).join(" · ");
-  const { tabs, breadcrumb, image } = sectionHeader(section, SECTION_SLUG, lang);
+  // Saved header titles also rename the section tabs and the link back to the list.
+  const live = await getProductsSection();
+  const liveList = live.pages.find((p) => p.slug === SECTION_SLUG) ?? listPage;
+  const { tabs, breadcrumb, image } = sectionHeader(live, SECTION_SLUG, lang);
   // Publications becomes a link back to the library; the title is the current page.
   const crumbs = [
     ...breadcrumb.slice(0, -1),
-    { label: listPage.title[lang], href: `${section.base}/${SECTION_SLUG}` },
+    { label: liveList.title[lang], href: `${section.base}/${SECTION_SLUG}` },
     { label: title },
   ];
 

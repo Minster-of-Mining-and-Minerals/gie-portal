@@ -5,6 +5,7 @@ import { sectionHeader } from "@/components/pages/gie-section/SectionPageView";
 import ReportDetailView from "@/components/pages/reports/ReportDetailView";
 import { typeName } from "@/components/pages/reports/reportUi";
 import { GIE_SECTIONS, toLocale } from "@/lib/gie-sections";
+import { getProductsSection } from "@/lib/page-headers";
 import { buildPageMetadata } from "@/lib/seo";
 import { fetchPublicReport } from "@/lib/server-api";
 
@@ -41,11 +42,14 @@ export default async function ReportPage({ params }: Props) {
   const title = (lang === "am" && report.title_am) || report.title;
   const area = (lang === "am" && report.area_am) || report.area;
   const subtitle = [typeName(report.type, lang), area, report.year].filter(Boolean).join(" · ");
-  const { tabs, breadcrumb, image } = sectionHeader(section, SECTION_SLUG, lang);
+  // Saved header titles also rename the section tabs and the link back to the list.
+  const live = await getProductsSection();
+  const liveList = live.pages.find((p) => p.slug === SECTION_SLUG) ?? listPage;
+  const { tabs, breadcrumb, image } = sectionHeader(live, SECTION_SLUG, lang);
   // Reports becomes a link back to the list; the report title is the current page.
   const crumbs = [
     ...breadcrumb.slice(0, -1),
-    { label: listPage.title[lang], href: `${section.base}/${SECTION_SLUG}` },
+    { label: liveList.title[lang], href: `${section.base}/${SECTION_SLUG}` },
     { label: title },
   ];
 

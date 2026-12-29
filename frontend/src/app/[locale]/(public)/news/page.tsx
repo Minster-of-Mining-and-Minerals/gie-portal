@@ -5,15 +5,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/pages/home-page-components/PageHeader";
 import { HEADER_IMAGES } from "@/lib/page-header-images";
 import { MessageCircle } from "lucide-react";
+import { toLocale } from "@/lib/gie-sections";
+import { getPageHeader, type HeaderText } from "@/lib/page-headers";
 
-function NewsPageFallback() {
+/** Built-in wording, shown until the header is edited in the admin. */
+const NEWS_HEADER: HeaderText = {
+    title: "News",
+    description: "News and updates from the Geological Institute of Ethiopia",
+};
+
+function NewsPageFallback({ header }: { header: HeaderText }) {
     return (
         <>
             <PageHeader
-                title="News"
+                title={header.title}
                 image={HEADER_IMAGES.news}
                 icon={<MessageCircle />}
-                description="News and updates from the Geological Institute of Ethiopia"
+                description={header.description}
             />
             <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
                 <div className="mb-8 space-y-4">
@@ -32,10 +40,12 @@ function NewsPageFallback() {
     );
 }
 
-export default function NewsPage() {
+export default async function NewsPage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
+    const header = await getPageHeader("news", toLocale(locale), NEWS_HEADER);
     return (
-        <Suspense fallback={<NewsPageFallback />}>
-            <NewsPageClient />
+        <Suspense fallback={<NewsPageFallback header={header} />}>
+            <NewsPageClient header={header} />
         </Suspense>
     );
 }

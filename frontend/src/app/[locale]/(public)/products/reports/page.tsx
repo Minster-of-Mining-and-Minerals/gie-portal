@@ -5,6 +5,7 @@ import { sectionHeader } from "@/components/pages/gie-section/SectionPageView";
 import ReportList from "@/components/pages/reports/ReportList";
 import { GIE_SECTIONS, toLocale } from "@/lib/gie-sections";
 import { buildPageMetadata } from "@/lib/seo";
+import { getProductsSection } from "@/lib/page-headers";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -27,13 +28,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ReportsPage({ params }: Props) {
   const { locale } = await params;
   const lang = toLocale(locale);
-  const { tabs, breadcrumb, image } = sectionHeader(section, SLUG, lang);
+  // Saved header titles also rename this page's tab and breadcrumb item.
+  const live = await getProductsSection();
+  const livePage = live.pages.find((p) => p.slug === SLUG) ?? page;
+  const { tabs, breadcrumb, image } = sectionHeader(live, SLUG, lang);
 
   return (
     <main className="min-h-screen bg-slate-50">
       <PageHeader
-        title={page.title[lang]}
-        description={page.summary[lang]}
+        title={livePage.title[lang]}
+        description={livePage.summary[lang]}
         breadcrumb={breadcrumb}
         tabs={tabs}
         image={image}

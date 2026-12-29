@@ -4,6 +4,7 @@ import { HEADER_IMAGES } from "@/lib/page-header-images";
 import AboutPageView from "@/components/pages/about/AboutPageView";
 import { ABOUT_TEXT } from "@/components/pages/about/aboutContent";
 import { toLocale } from "@/lib/gie-sections";
+import { getPageHeader } from "@/lib/page-headers";
 import { buildPageMetadata } from "@/lib/seo";
 import { PAGE_SEO } from "@/lib/seo-content";
 
@@ -28,14 +29,15 @@ export default async function AboutPage({ params }: Props) {
     const { locale } = await params;
     const lang = toLocale(locale);
     const t = ABOUT_TEXT[lang];
+    const header = await getPageHeader("about", lang, { title: t.title, description: t.tagline });
 
     return (
         <main className="min-h-screen bg-slate-50">
             <PageHeader
-                title={t.title}
+                title={header.title}
                 image={HEADER_IMAGES.about}
-                description={t.tagline}
-                breadcrumb={[{ label: t.home, href: "/" }, { label: t.title }]}
+                description={header.description}
+                breadcrumb={[{ label: t.home, href: "/" }, { label: header.title }]}
             />
             <AboutPageView lang={lang} />
         </main>
